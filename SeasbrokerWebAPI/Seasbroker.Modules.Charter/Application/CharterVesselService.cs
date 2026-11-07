@@ -1,0 +1,429 @@
+using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
+using Seasbroker.Infrastructure.Persistence;
+using Seasbroker.Infrastructure.Persistence.Entities;
+using Seasbroker.Modules.Forms.Application.Services;
+
+namespace Seasbroker.Modules.Charter.Application;
+
+public record VesselSearch(
+    string? Area,
+    string? VesselType,
+    double? MinCapacity,
+    DateTime? StartDate,
+    int? DurationDays,
+    Guid? CompanyId,
+    string? Status,
+    int Page,
+    int PerPage);
+
+public interface ICharterVesselService
+{
+    Task<PagedResult<CharterVesselDto>> SearchPublicAsync(VesselSearch search, CancellationToken ct);
+    Task<CharterVesselDto> GetPublicAsync(Guid id, DateTime? start, int? days, CancellationToken ct);
+    Task<PagedResult<CharterVesselDto>> ListForCompanyAsync(Company company, int page, int perPage, CancellationToken ct);
+    /// <summary>The company's own vessel in any approval state; other companies' vessels are NotFound.</summary>
+    Task<CharterVesselDto> GetForCompanyAsync(Company company, Guid id, CancellationToken ct);
+    Task<CharterVesselDto> CreateAsync(Company company, SaveVesselRequest request, CancellationToken ct);
+    Task<CharterVesselDto> UpdateAsync(Company company, Guid id, SaveVesselRequest request, CancellationToken ct);
+    Task DeactivateAsync(Company company, Guid id, CancellationToken ct);
+    Task<CharterVesselDto> AddImageAsync(Company company, Guid id, IFormFile file, CancellationToken ct);
+    Task RemoveImageAsync(Company company, Guid id, Guid imageId, CancellationToken ct);
+    Task<(Stream Stream, string ContentType)> OpenImageAsync(Guid vesselId, Guid imageId, CancellationToken ct);
+    Task<IReadOnlyList<AvailabilityWindowDto>> ListWindowsAsync(Company company, Guid id, CancellationToken ct);
+    Task<AvailabilityWindowDto> AddWindowAsync(Company company, Guid id, SaveAvailabilityRequest request, CancellationToken ct);
+    Task RemoveWindowAsync(Company company, Guid id, Guid windowId, CancellationToken ct);
+
+    /// <summary>Maps vessels to DTOs; when a range is given, AvailabilityStatus reflects it.</summary>
+    Task<List<CharterVesselDto>> MapAsync(IReadOnlyCollection<Vessel> vessels, DateTime? start, DateTime? end, CancellationToken ct);
+
+    /// <summary>Reason each vessel can't be chartered for the range (null = available).</summary>
+    Task<Dictionary<Guid, string?>> UnavailableReasonsAsync(IReadOnlyCollection<Vessel> vessels, DateTime start, DateTime end, CancellationToken ct);
+}
+
+public class CharterVesselService : ICharterVesselService
+{
+    private readonly SeasbrokerDbContext _db;
+    private readonly ICharterSettings _settings;
+    private readonly IFileStorageService _storage;
+
+    public CharterVesselService(SeasbrokerDbContext db, ICharterSettings settings, IFileStorageService storage)
+    {
+        _db = db;
+        _settings = settings;
+        _storage = storage;
+    }
+
+    // ---- public marketplace ------------------------------------------------------------------
+
+    public async Task<PagedResult<CharterVesselDto>> SearchPublicAsync(VesselSearch s, CancellationToken ct)
+    {
+        var query = _db.Vessels.AsNoTracking()
+            .Where(v => v.CompanyId != null
+                        && v.ApprovalStatus == ApprovalState.Approved
+                        && v.Status != VesselStatus.Inactive
+                        && _db.Companies.Any(c => c.Id == v.CompanyId && c.ApprovalStatus == ApprovalState.Approved));
+
+        if (!string.IsNullOrWhiteSpace(s.Area)) query = query.Where(v => v.OperatingArea == s.Area);
+        if (!string.IsNullOrWhiteSpace(s.VesselType) && s.VesselType != CharterVesselTypes.Any)
+            query = query.Where(v => v.VesselType == s.VesselType);
+        if (s.MinCapacity is > 0) query = query.Where(v => v.Dwt >= s.MinCapacity);
+        if (s.CompanyId is not null) query = query.Where(v => v.CompanyId == s.CompanyId);
+        var stored = VesselStatusLabels.ToStored(s.Status);
+        if (stored is not null) query = query.Where(v => v.Status == stored);
+
+        var total = await query.CountAsync(ct);
+        var page = Math.Max(1, s.Page);
+        var perPage = Math.Clamp(s.PerPage, 1, CharterConstants.MaxPerPage);
+        var vessels = await query.OrderBy(v => v.Name).Skip((page - 1) * perPage).Take(perPage).ToListAsync(ct);
+
+        DateTime? start = null, end = null;
+        if (s.StartDate is not null && s.DurationDays is > 0)
+        {
+            start = CharterRules.NormalizeDate(s.StartDate.Value);
+            end = start.Value.AddDays(s.DurationDays.Value);
+        }
+
+        return new PagedResult<CharterVesselDto>
+        {
+            Page = page,
+            PerPage = perPage,
+            TotalItems = total,
+            TotalPages = total == 0 ? 0 : (int)Math.Ceiling(total / (double)perPage),
+            Items = await MapAsync(vessels, start, end, ct),
+        };
+    }
+
+    public async Task<CharterVesselDto> GetPublicAsync(Guid id, DateTime? start, int? days, CancellationToken ct)
+    {
+        var vessel = await _db.Vessels.AsNoTracking().FirstOrDefaultAsync(v => v.Id == id && v.CompanyId != null, ct)
+                     ?? throw CharterException.NotFound("The vessel");
+
+        var company = await _db.Companies.AsNoTracking().FirstOrDefaultAsync(c => c.Id == vessel.CompanyId, ct);
+        if (vessel.ApprovalStatus != ApprovalState.Approved || company?.ApprovalStatus != ApprovalState.Approved)
+        {
+            throw CharterException.NotFound("The vessel");
+        }
+
+        DateTime? s = null, e = null;
+        if (start is not null && days is > 0)
+        {
+            s = CharterRules.NormalizeDate(start.Value);
+            e = s.Value.AddDays(days.Value);
+        }
+
+        return (await MapAsync([vessel], s, e, ct))[0];
+    }
+
+    // ---- company management --------------------------------------------------------------------
+
+    public async Task<CharterVesselDto> GetForCompanyAsync(Company company, Guid id, CancellationToken ct)
+    {
+        var vessel = await _db.Vessels.AsNoTracking().FirstOrDefaultAsync(v => v.Id == id && v.CompanyId == company.Id, ct)
+                     ?? throw CharterException.NotFound("The vessel");
+        return (await MapAsync([vessel], null, null, ct))[0];
+    }
+
+    public async Task<PagedResult<CharterVesselDto>> ListForCompanyAsync(Company company, int page, int perPage, CancellationToken ct)
+    {
+        var query = _db.Vessels.AsNoTracking().Where(v => v.CompanyId == company.Id).OrderBy(v => v.Name);
+        var total = await query.CountAsync(ct);
+        page = Math.Max(1, page);
+        perPage = Math.Clamp(perPage, 1, CharterConstants.MaxPerPage);
+        var vessels = await query.Skip((page - 1) * perPage).Take(perPage).ToListAsync(ct);
+
+        return new PagedResult<CharterVesselDto>
+        {
+            Page = page,
+            PerPage = perPage,
+            TotalItems = total,
+            TotalPages = total == 0 ? 0 : (int)Math.Ceiling(total / (double)perPage),
+            Items = await MapAsync(vessels, null, null, ct),
+        };
+    }
+
+    public async Task<CharterVesselDto> CreateAsync(Company company, SaveVesselRequest r, CancellationToken ct)
+    {
+        await ValidateAsync(r, isCreate: true, ct);
+        await EnsureImoUniqueAsync(r.ImoNumber, null, ct);
+
+        var vessel = new Vessel
+        {
+            CompanyId = company.Id,
+            ApprovalStatus = ApprovalState.Pending,
+            Status = VesselStatus.Active,
+        };
+        Apply(vessel, r);
+        vessel.CurrentPort = vessel.OperatingArea ?? string.Empty;
+
+        _db.Vessels.Add(vessel);
+        await _db.SaveChangesAsync(ct);
+        return (await MapAsync([vessel], null, null, ct))[0];
+    }
+
+    public async Task<CharterVesselDto> UpdateAsync(Company company, Guid id, SaveVesselRequest r, CancellationToken ct)
+    {
+        var vessel = await GetOwnedAsync(company, id, ct);
+        await ValidateAsync(r, isCreate: false, ct);
+        if (r.ImoNumber is not null) await EnsureImoUniqueAsync(r.ImoNumber, vessel.Id, ct);
+
+        Apply(vessel, r);
+        if (vessel.OperatingArea is not null) vessel.CurrentPort = vessel.OperatingArea;
+        await _db.SaveChangesAsync(ct);
+        return (await MapAsync([vessel], null, null, ct))[0];
+    }
+
+    public async Task DeactivateAsync(Company company, Guid id, CancellationToken ct)
+    {
+        var vessel = await GetOwnedAsync(company, id, ct);
+        var hasLiveBookings = await _db.CharterBookings.AnyAsync(
+            b => b.VesselId == id && CharterBookingStatus.Blocking.Contains(b.Status), ct);
+        if (hasLiveBookings)
+        {
+            throw CharterException.Conflict("This vessel has active bookings. Cancel or complete them before deactivating it.");
+        }
+
+        vessel.Status = VesselStatus.Inactive;
+        await _db.SaveChangesAsync(ct);
+    }
+
+    public async Task<CharterVesselDto> AddImageAsync(Company company, Guid id, IFormFile file, CancellationToken ct)
+    {
+        var vessel = await GetOwnedAsync(company, id, ct);
+
+        if (file.Length == 0 || file.Length > CharterConstants.MaxImageBytes)
+            throw new CharterException($"Images must be between 1 byte and {CharterConstants.MaxImageBytes / 1024 / 1024} MB.");
+        if (!CharterConstants.AllowedImageTypes.Contains(file.ContentType, StringComparer.OrdinalIgnoreCase))
+            throw new CharterException("Only JPEG, PNG and WebP images are allowed.");
+
+        var existing = await _db.VesselImages.CountAsync(i => i.VesselId == id, ct);
+        if (existing >= CharterConstants.MaxVesselImages)
+            throw new CharterException($"A vessel can have at most {CharterConstants.MaxVesselImages} images.");
+
+        var key = await _storage.SaveAsync(file, $"vessels/{id:N}", ct);
+        _db.VesselImages.Add(new VesselImage
+        {
+            VesselId = id,
+            StorageKey = key,
+            ContentType = file.ContentType.ToLowerInvariant(),
+            SortOrder = existing,
+        });
+        await _db.SaveChangesAsync(ct);
+        return (await MapAsync([vessel], null, null, ct))[0];
+    }
+
+    public async Task RemoveImageAsync(Company company, Guid id, Guid imageId, CancellationToken ct)
+    {
+        await GetOwnedAsync(company, id, ct);
+        var image = await _db.VesselImages.FirstOrDefaultAsync(i => i.Id == imageId && i.VesselId == id, ct)
+                    ?? throw CharterException.NotFound("The image");
+        _db.VesselImages.Remove(image);
+        await _db.SaveChangesAsync(ct);
+    }
+
+    public async Task<(Stream Stream, string ContentType)> OpenImageAsync(Guid vesselId, Guid imageId, CancellationToken ct)
+    {
+        var image = await _db.VesselImages.AsNoTracking()
+                        .FirstOrDefaultAsync(i => i.Id == imageId && i.VesselId == vesselId, ct)
+                    ?? throw CharterException.NotFound("The image");
+        try
+        {
+            return (_storage.OpenRead(image.StorageKey), image.ContentType);
+        }
+        catch (IOException)
+        {
+            throw CharterException.NotFound("The image file");
+        }
+    }
+
+    public async Task<IReadOnlyList<AvailabilityWindowDto>> ListWindowsAsync(Company company, Guid id, CancellationToken ct)
+    {
+        await GetOwnedAsync(company, id, ct);
+        return await _db.VesselAvailabilities.AsNoTracking()
+            .Where(a => a.VesselId == id && a.IsActive)
+            .OrderBy(a => a.AvailableFrom)
+            .Select(a => new AvailabilityWindowDto { Id = a.Id, From = a.AvailableFrom, To = a.AvailableTo })
+            .ToListAsync(ct);
+    }
+
+    public async Task<AvailabilityWindowDto> AddWindowAsync(Company company, Guid id, SaveAvailabilityRequest r, CancellationToken ct)
+    {
+        var vessel = await GetOwnedAsync(company, id, ct);
+        var from = CharterRules.NormalizeDate(r.From);
+        var to = CharterRules.NormalizeDate(r.To);
+        if (to <= from) throw new CharterException("The end date must be after the start date.");
+
+        var overlaps = await _db.VesselAvailabilities.AnyAsync(
+            a => a.VesselId == id && a.IsActive && a.AvailableFrom < to && a.AvailableTo > from, ct);
+        if (overlaps) throw CharterException.Conflict("This window overlaps an existing availability window.");
+
+        var window = new VesselAvailability
+        {
+            VesselId = id,
+            AvailableFrom = from,
+            AvailableTo = to,
+            OpenPort = vessel.OperatingArea ?? vessel.CurrentPort,
+        };
+        _db.VesselAvailabilities.Add(window);
+        await _db.SaveChangesAsync(ct);
+        return new AvailabilityWindowDto { Id = window.Id, From = from, To = to };
+    }
+
+    public async Task RemoveWindowAsync(Company company, Guid id, Guid windowId, CancellationToken ct)
+    {
+        await GetOwnedAsync(company, id, ct);
+        var window = await _db.VesselAvailabilities.FirstOrDefaultAsync(a => a.Id == windowId && a.VesselId == id, ct)
+                     ?? throw CharterException.NotFound("The availability window");
+        window.IsActive = false;
+        await _db.SaveChangesAsync(ct);
+    }
+
+    // ---- mapping & availability -------------------------------------------------------------------
+
+    public async Task<Dictionary<Guid, string?>> UnavailableReasonsAsync(
+        IReadOnlyCollection<Vessel> vessels, DateTime start, DateTime end, CancellationToken ct)
+    {
+        var vesselIds = vessels.Select(v => v.Id).ToList();
+        var companyIds = vessels.Where(v => v.CompanyId != null).Select(v => v.CompanyId!.Value).Distinct().ToList();
+
+        var companies = await _db.Companies.AsNoTracking().Where(c => companyIds.Contains(c.Id)).ToDictionaryAsync(c => c.Id, ct);
+        var bookings = (await _db.CharterBookings.AsNoTracking()
+                .Where(b => vesselIds.Contains(b.VesselId)
+                            && CharterBookingStatus.Blocking.Contains(b.Status)
+                            && b.StartDate < end && b.EndDate > start)
+                .Select(b => new { b.VesselId, b.StartDate, b.EndDate })
+                .ToListAsync(ct))
+            .ToLookup(b => b.VesselId, b => (b.StartDate, b.EndDate));
+        var windows = (await _db.VesselAvailabilities.AsNoTracking()
+                .Where(a => vesselIds.Contains(a.VesselId) && a.IsActive)
+                .Select(a => new { a.VesselId, a.AvailableFrom, a.AvailableTo })
+                .ToListAsync(ct))
+            .ToLookup(a => a.VesselId, a => (a.AvailableFrom, a.AvailableTo));
+
+        return vessels.ToDictionary(
+            v => v.Id,
+            v => VesselAvailabilityRules.Unavailable(
+                v,
+                v.CompanyId is { } cid && companies.TryGetValue(cid, out var c) ? c : null,
+                start, end,
+                bookings[v.Id],
+                windows[v.Id].ToList()));
+    }
+
+    public async Task<List<CharterVesselDto>> MapAsync(
+        IReadOnlyCollection<Vessel> vessels, DateTime? start, DateTime? end, CancellationToken ct)
+    {
+        if (vessels.Count == 0) return [];
+
+        var currency = await _settings.GetCurrencyAsync(ct);
+        var ids = vessels.Select(v => v.Id).ToList();
+        var companyIds = vessels.Where(v => v.CompanyId != null).Select(v => v.CompanyId!.Value).Distinct().ToList();
+
+        var companyNames = await _db.Companies.AsNoTracking().Where(c => companyIds.Contains(c.Id))
+            .ToDictionaryAsync(c => c.Id, c => c.Name, ct);
+        var images = (await _db.VesselImages.AsNoTracking().Where(i => ids.Contains(i.VesselId))
+                .OrderBy(i => i.SortOrder).Select(i => new { i.VesselId, i.Id }).ToListAsync(ct))
+            .ToLookup(i => i.VesselId, i => $"/api/charter/vessels/{i.VesselId}/images/{i.Id}");
+
+        Dictionary<Guid, string?>? reasons = null;
+        if (start is not null && end is not null)
+        {
+            reasons = await UnavailableReasonsAsync(vessels, start.Value, end.Value, ct);
+        }
+
+        return vessels.Select(v =>
+        {
+            var label = VesselStatusLabels.ToLabel(v.Status);
+            return new CharterVesselDto
+            {
+                Id = v.Id,
+                Name = v.Name,
+                ImoNumber = v.ImoNumber,
+                VesselType = v.VesselType,
+                Capacity = v.Dwt,
+                OperatingArea = v.OperatingArea,
+                DailyRate = v.DailyRate,
+                MobilizationCost = v.MobilizationCost,
+                DemobilizationCost = v.DemobilizationCost,
+                Currency = currency,
+                Status = label,
+                // Not-yet-approved vessels keep their own status; "Inactive" would wrongly suggest the owner switched them off.
+                AvailabilityStatus = reasons is null || VesselAvailabilityRules.IsApprovalReason(reasons.GetValueOrDefault(v.Id))
+                    ? label
+                    : VesselAvailabilityRules.DisplayStatus(reasons.GetValueOrDefault(v.Id)),
+                ApprovalStatus = v.ApprovalStatus,
+                CompanyId = v.CompanyId,
+                CompanyName = v.CompanyId is { } cid ? companyNames.GetValueOrDefault(cid) : null,
+                FlagCountry = v.FlagCountry,
+                Notes = v.Notes,
+                ImageUrls = images[v.Id].ToList(),
+                Created = v.Created,
+            };
+        }).ToList();
+    }
+
+    // ---- helpers ----------------------------------------------------------------------------------
+
+    private async Task<Vessel> GetOwnedAsync(Company company, Guid id, CancellationToken ct) =>
+        // 404 (not 403) for other companies' vessels so ids can't be probed.
+        await _db.Vessels.FirstOrDefaultAsync(v => v.Id == id && v.CompanyId == company.Id, ct)
+        ?? throw CharterException.NotFound("The vessel");
+
+    private async Task EnsureImoUniqueAsync(string? imo, Guid? excludeId, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(imo)) return;
+        var trimmed = imo.Trim();
+        if (await _db.Vessels.AnyAsync(v => v.ImoNumber == trimmed && v.Id != excludeId, ct))
+            throw CharterException.Conflict("A vessel with this IMO number already exists.");
+    }
+
+    private async Task ValidateAsync(SaveVesselRequest r, bool isCreate, CancellationToken ct)
+    {
+        var errors = new List<string>();
+
+        if (isCreate && string.IsNullOrWhiteSpace(r.Name)) errors.Add("Name is required.");
+        if (r.Name is { Length: > 200 }) errors.Add("Name is too long.");
+
+        if (isCreate && string.IsNullOrWhiteSpace(r.VesselType)) errors.Add("Vessel type is required.");
+        if (r.VesselType is not null && !CharterVesselTypes.Concrete.Contains(r.VesselType))
+            errors.Add("Vessel type must be 'Supply Boat' or 'Tugboat'.");
+
+        if (isCreate && r.Capacity is null) errors.Add("Capacity is required.");
+        if (r.Capacity is <= 0) errors.Add("Capacity must be greater than zero.");
+
+        if (isCreate && string.IsNullOrWhiteSpace(r.OperatingArea)) errors.Add("Operating area is required.");
+        if (!string.IsNullOrWhiteSpace(r.OperatingArea))
+        {
+            var areas = await _settings.GetAreasAsync(ct);
+            if (!areas.Any(a => string.Equals(a.Name, r.OperatingArea.Trim(), StringComparison.OrdinalIgnoreCase)))
+                errors.Add("Operating area must be one of the configured areas.");
+        }
+
+        if (isCreate && r.DailyRate is null) errors.Add("Daily rental rate is required.");
+        if (r.DailyRate is <= 0) errors.Add("Daily rental rate must be greater than zero.");
+        if (r.MobilizationCost is < 0) errors.Add("Mobilization cost cannot be negative.");
+        if (r.DemobilizationCost is < 0) errors.Add("Demobilization cost cannot be negative.");
+
+        if (r.Status is not null && VesselStatusLabels.ToStored(r.Status) is null)
+            errors.Add($"Status must be one of: {string.Join(", ", VesselStatusLabels.All)}.");
+
+        if (errors.Count > 0) throw new CharterException(string.Join(" ", errors));
+    }
+
+    private static void Apply(Vessel v, SaveVesselRequest r)
+    {
+        if (r.Name is not null) v.Name = r.Name.Trim();
+        if (r.ImoNumber is not null) v.ImoNumber = string.IsNullOrWhiteSpace(r.ImoNumber) ? null : r.ImoNumber.Trim();
+        if (r.VesselType is not null) v.VesselType = r.VesselType;
+        if (r.Capacity is not null) v.Dwt = r.Capacity.Value;
+        if (r.OperatingArea is not null) v.OperatingArea = r.OperatingArea.Trim();
+        if (r.DailyRate is not null) v.DailyRate = r.DailyRate;
+        if (r.MobilizationCost is not null) v.MobilizationCost = r.MobilizationCost;
+        if (r.DemobilizationCost is not null) v.DemobilizationCost = r.DemobilizationCost;
+        if (r.Status is not null) v.Status = VesselStatusLabels.ToStored(r.Status)!;
+        if (r.FlagCountry is not null) v.FlagCountry = r.FlagCountry.Trim();
+        if (r.Notes is not null) v.Notes = r.Notes.Trim();
+        v.MobilizationCost ??= 0;
+        v.DemobilizationCost ??= 0;
+    }
+}

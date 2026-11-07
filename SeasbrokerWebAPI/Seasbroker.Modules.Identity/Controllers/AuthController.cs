@@ -52,6 +52,25 @@ public class AuthController : ControllerBase
         }
     }
 
+    /// <summary>Self-registration for Client and Company accounts (companies start Pending until approved by an admin).</summary>
+    [HttpPost("register")]
+    [AllowAnonymous]
+    [ProducesResponseType(typeof(AuthResponse), StatusCodes.Status200OK)]
+    public async Task<IActionResult> Register(
+        [FromBody] RegisterRequest request,
+        [FromServices] IRegistrationService registrationService,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            return Ok(await registrationService.RegisterAsync(request, cancellationToken));
+        }
+        catch (RegistrationException ex)
+        {
+            return BadRequest(new AuthErrorResponse { Message = ex.Message, Status = StatusCodes.Status400BadRequest });
+        }
+    }
+
     [HttpPost("refresh")]
     [AllowAnonymous]
     [ProducesResponseType(typeof(AuthResponse), StatusCodes.Status200OK)]

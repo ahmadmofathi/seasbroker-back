@@ -36,6 +36,18 @@ public class SeasbrokerDbContext : IdentityDbContext<User, Role, Guid>
 
     public DbSet<VesselReservation> VesselReservations => Set<VesselReservation>();
 
+    public DbSet<Company> Companies => Set<Company>();
+
+    public DbSet<VesselImage> VesselImages => Set<VesselImage>();
+
+    public DbSet<CharterRequest> CharterRequests => Set<CharterRequest>();
+
+    public DbSet<CharterMatchResult> CharterMatchResults => Set<CharterMatchResult>();
+
+    public DbSet<CharterQuotation> CharterQuotations => Set<CharterQuotation>();
+
+    public DbSet<CharterBooking> CharterBookings => Set<CharterBooking>();
+
     public DbSet<Notification> Notifications => Set<Notification>();
 
     public DbSet<SystemSetting> SystemSettings => Set<SystemSetting>();

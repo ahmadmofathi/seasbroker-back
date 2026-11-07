@@ -13,7 +13,8 @@ namespace Seasbroker.Modules.Notifications.Controllers;
 /// User notification inbox API.
 /// </summary>
 [ApiController]
-[Authorize(Policy = NotificationConstants.SuperuserPolicy)]
+// Any signed-in user (client, company or admin) may read their own inbox; every action is scoped to the caller's id.
+[Authorize]
 [Tags("Notifications")]
 [Route("api/notifications")]
 public class NotificationsController : ControllerBase

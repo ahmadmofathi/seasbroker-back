@@ -15,7 +15,7 @@ const Services: React.FC = () => {
             <div className="col-lg-12 col-md-12 col-sm-12 col-12">
               <div className="service_slider_home_two">
                 <Swiper
-                  spaceBetween={30}
+                  spaceBetween={24}
                   loop={false}
                   autoplay={{
                     delay: 2500,
@@ -25,7 +25,7 @@ const Services: React.FC = () => {
                     0: { slidesPerView: 1 },
                     600: { slidesPerView: 1 },
                     960: { slidesPerView: 2 },
-                    1200: { slidesPerView: 3 },
+                    1200: { slidesPerView: 4 },
                   }}
                   pagination={{ clickable: true }}
                 >

@@ -41,5 +41,21 @@ public class Vessel : AuditableEntity
     /// </summary>
     public bool ReeferPlugs { get; set; }
 
+    /// <summary>Owning company when the vessel is offered for charter; null for brokerage/cargo fleet vessels.</summary>
+    public Guid? CompanyId { get; set; }
+
+    public string? OperatingArea { get; set; }
+
+    public decimal? DailyRate { get; set; }
+
+    public decimal? MobilizationCost { get; set; }
+
+    public decimal? DemobilizationCost { get; set; }
+
+    /// <summary>Admin approval for the charter marketplace. Pre-existing vessels default to Approved.</summary>
+    public string ApprovalStatus { get; set; } = ApprovalState.Approved;
+
+    public ICollection<VesselImage> Images { get; set; } = new List<VesselImage>();
+
     public ICollection<VesselAvailability> Availabilities { get; set; } = new List<VesselAvailability>();
 }

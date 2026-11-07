@@ -49,6 +49,7 @@ public static class DependencyInjection
         services.AddScoped<IJwtTokenService, JwtTokenService>();
         services.AddScoped<IRefreshTokenService, RefreshTokenService>();
         services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<IRegistrationService, RegistrationService>();
 
         services.AddHostedService<SuperuserSeeder>();
 
@@ -155,6 +156,10 @@ public static class DependencyInjection
         {
             options.AddPolicy(SeasbrokerIdentityConstants.SuperuserPolicy, policy =>
                 policy.RequireRole(SeasbrokerIdentityConstants.SuperuserRole));
+            options.AddPolicy(SeasbrokerIdentityConstants.ClientPolicy, policy =>
+                policy.RequireRole(SeasbrokerIdentityConstants.ClientRole));
+            options.AddPolicy(SeasbrokerIdentityConstants.CompanyPolicy, policy =>
+                policy.RequireRole(SeasbrokerIdentityConstants.CompanyRole));
         });
 
         return services;

@@ -11,10 +11,10 @@ export function createChatHubConnection(accessToken?: string): signalR.HubConnec
     .build();
 }
 
-export function createNotificationsHubConnection(accessToken: string): signalR.HubConnection {
+export function createNotificationsHubConnection(accessToken: string | (() => string)): signalR.HubConnection {
   return new signalR.HubConnectionBuilder()
     .withUrl(`${resolveApiOrigin()}/hubs/notifications`, {
-      accessTokenFactory: () => accessToken,
+      accessTokenFactory: typeof accessToken === 'function' ? accessToken : () => accessToken,
     })
     .withAutomaticReconnect()
     .build();

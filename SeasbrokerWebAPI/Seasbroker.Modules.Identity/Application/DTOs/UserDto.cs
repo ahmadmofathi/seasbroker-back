@@ -10,6 +10,9 @@ public class UserDto
     [JsonPropertyName("email")]
     public string Email { get; set; } = string.Empty;
 
+    [JsonPropertyName("displayName")]
+    public string? DisplayName { get; set; }
+
     [JsonPropertyName("verified")]
     public bool Verified { get; set; }
 

@@ -47,6 +47,26 @@ public class VesselConfiguration : IEntityTypeConfiguration<Vessel>
             .IsRequired()
             .HasMaxLength(50);
 
+        builder.Property(v => v.OperatingArea)
+            .HasMaxLength(200);
+
+        builder.Property(v => v.DailyRate).HasPrecision(18, 2);
+        builder.Property(v => v.MobilizationCost).HasPrecision(18, 2);
+        builder.Property(v => v.DemobilizationCost).HasPrecision(18, 2);
+
+        builder.Property(v => v.ApprovalStatus)
+            .IsRequired()
+            .HasMaxLength(20)
+            .HasDefaultValue(ApprovalState.Approved);
+
+        builder.HasIndex(v => v.CompanyId)
+            .HasDatabaseName("IX_vessels_CompanyId");
+
+        builder.HasOne<Company>()
+            .WithMany()
+            .HasForeignKey(v => v.CompanyId)
+            .OnDelete(DeleteBehavior.Restrict);
+
         builder.Property(v => v.Notes)
             .HasMaxLength(2000);
 

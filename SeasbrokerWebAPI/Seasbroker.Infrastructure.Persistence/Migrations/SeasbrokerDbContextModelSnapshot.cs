@@ -221,6 +221,340 @@ namespace Seasbroker.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Seasbroker.Infrastructure.Persistence.Entities.CharterBooking", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal?>("CancellationFee")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("CancellationReason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<DateTime?>("CancelledAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("CancelledBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("CharterRequestId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ClientUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("Created")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<DateTime>("EndDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("EstimatedTotalCost")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<Guid>("QuotationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ReferenceNumber")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTime>("StartDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTime>("Updated")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("VesselId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CharterRequestId");
+
+                    b.HasIndex("ClientUserId")
+                        .HasDatabaseName("IX_charter_bookings_ClientUserId");
+
+                    b.HasIndex("CompanyId")
+                        .HasDatabaseName("IX_charter_bookings_CompanyId");
+
+                    b.HasIndex("QuotationId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_charter_bookings_QuotationId");
+
+                    b.HasIndex("ReferenceNumber")
+                        .IsUnique()
+                        .HasDatabaseName("IX_charter_bookings_ReferenceNumber");
+
+                    b.HasIndex("VesselId", "StartDate", "EndDate")
+                        .HasDatabaseName("IX_charter_bookings_Vessel_Dates");
+
+                    b.ToTable("charter_bookings", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_charter_bookings_Dates", "[EndDate] > [StartDate]");
+                        });
+                });
+
+            modelBuilder.Entity("Seasbroker.Infrastructure.Persistence.Entities.CharterMatchResult", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("CharterRequestId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("Created")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<decimal>("DailyRate")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("DemobilizationCost")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("DurationDays")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("EstimatedTotalCost")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Explanation")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<decimal>("MobilizationCost")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("Rank")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Score")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("decimal(6,2)");
+
+                    b.Property<string>("ScoreBreakdown")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("TotalRentalCost")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("Updated")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("VesselId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CharterRequestId")
+                        .HasDatabaseName("IX_charter_match_results_RequestId");
+
+                    b.HasIndex("VesselId");
+
+                    b.ToTable("charter_match_results", (string)null);
+                });
+
+            modelBuilder.Entity("Seasbroker.Infrastructure.Persistence.Entities.CharterQuotation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("CharterRequestId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("Created")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<decimal>("DailyRate")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("DemobilizationCost")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("DurationDays")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("EstimatedTotalCost")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<Guid?>("MatchResultId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("MobilizationCost")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<DateTime?>("RespondedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime?>("SubmittedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("TotalRentalCost")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("Updated")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ValidUntil")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("VesselId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CharterRequestId")
+                        .HasDatabaseName("IX_charter_quotations_RequestId");
+
+                    b.HasIndex("CompanyId")
+                        .HasDatabaseName("IX_charter_quotations_CompanyId");
+
+                    b.HasIndex("Status")
+                        .HasDatabaseName("IX_charter_quotations_Status");
+
+                    b.HasIndex("VesselId");
+
+                    b.HasIndex("CharterRequestId", "VesselId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_charter_quotations_Request_Vessel_Live")
+                        .HasFilter("[Status] IN ('Requested','Submitted','Accepted')");
+
+                    b.ToTable("charter_quotations", (string)null);
+                });
+
+            modelBuilder.Entity("Seasbroker.Infrastructure.Persistence.Entities.CharterRequest", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("AdditionalRequirements")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("Area")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<Guid>("ClientUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("Created")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("DurationDays")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("MatchedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ReferenceNumber")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<double>("RequiredCapacity")
+                        .HasColumnType("float");
+
+                    b.Property<DateTime>("StartDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTime?>("SubmittedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("Updated")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("VesselType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClientUserId")
+                        .HasDatabaseName("IX_charter_requests_ClientUserId");
+
+                    b.HasIndex("ReferenceNumber")
+                        .IsUnique()
+                        .HasDatabaseName("IX_charter_requests_ReferenceNumber");
+
+                    b.HasIndex("Status")
+                        .HasDatabaseName("IX_charter_requests_Status");
+
+                    b.ToTable("charter_requests", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_charter_requests_Capacity", "[RequiredCapacity] > 0");
+
+                            t.HasCheckConstraint("CK_charter_requests_Duration", "[DurationDays] > 0");
+                        });
+                });
+
             modelBuilder.Entity("Seasbroker.Infrastructure.Persistence.Entities.Chat", b =>
                 {
                     b.Property<Guid>("Id")
@@ -274,6 +608,63 @@ namespace Seasbroker.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("IX_chat_tokens_Token");
 
                     b.ToTable("chat_tokens", (string)null);
+                });
+
+            modelBuilder.Entity("Seasbroker.Infrastructure.Persistence.Entities.Company", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ApprovalStatus")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("ContactEmail")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("Country")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("Created")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<Guid>("OwnerUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Phone")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("RejectionReason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<DateTime>("Updated")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApprovalStatus")
+                        .HasDatabaseName("IX_companies_ApprovalStatus");
+
+                    b.HasIndex("OwnerUserId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_companies_OwnerUserId");
+
+                    b.ToTable("companies", (string)null);
                 });
 
             modelBuilder.Entity("Seasbroker.Infrastructure.Persistence.Entities.Customer", b =>
@@ -1141,6 +1532,10 @@ namespace Seasbroker.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("Created")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("DisplayName")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
                     b.Property<string>("Email")
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
@@ -1209,8 +1604,18 @@ namespace Seasbroker.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("ApprovalStatus")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasDefaultValue("Approved");
+
                     b.Property<double?>("Beam")
                         .HasColumnType("float");
+
+                    b.Property<Guid?>("CompanyId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("Created")
                         .HasColumnType("datetime2");
@@ -1222,6 +1627,14 @@ namespace Seasbroker.Infrastructure.Persistence.Migrations
 
                     b.Property<Guid?>("CustomerId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal?>("DailyRate")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("DemobilizationCost")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<double?>("Draft")
                         .HasColumnType("float");
@@ -1240,6 +1653,10 @@ namespace Seasbroker.Infrastructure.Persistence.Migrations
                     b.Property<double?>("LengthOverall")
                         .HasColumnType("float");
 
+                    b.Property<decimal?>("MobilizationCost")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -1248,6 +1665,10 @@ namespace Seasbroker.Infrastructure.Persistence.Migrations
                     b.Property<string>("Notes")
                         .HasMaxLength(2000)
                         .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("OperatingArea")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
 
                     b.Property<bool>("ReeferPlugs")
                         .ValueGeneratedOnAdd()
@@ -1274,6 +1695,9 @@ namespace Seasbroker.Infrastructure.Persistence.Migrations
                         .HasColumnType("nvarchar(100)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CompanyId")
+                        .HasDatabaseName("IX_vessels_CompanyId");
 
                     b.HasIndex("CurrentPort")
                         .HasDatabaseName("IX_vessels_CurrentPort");
@@ -1349,6 +1773,41 @@ namespace Seasbroker.Infrastructure.Persistence.Migrations
                         {
                             t.HasCheckConstraint("CK_vessel_availabilities_DateRange", "[AvailableFrom] < [AvailableTo]");
                         });
+                });
+
+            modelBuilder.Entity("Seasbroker.Infrastructure.Persistence.Entities.VesselImage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("Created")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.Property<string>("StorageKey")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime>("Updated")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("VesselId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("VesselId")
+                        .HasDatabaseName("IX_vessel_images_VesselId");
+
+                    b.ToTable("vessel_images", (string)null);
                 });
 
             modelBuilder.Entity("Seasbroker.Infrastructure.Persistence.Entities.VesselReservation", b =>
@@ -1468,6 +1927,71 @@ namespace Seasbroker.Infrastructure.Persistence.Migrations
                     b.Navigation("Customer");
 
                     b.Navigation("RequestedQuote");
+                });
+
+            modelBuilder.Entity("Seasbroker.Infrastructure.Persistence.Entities.CharterBooking", b =>
+                {
+                    b.HasOne("Seasbroker.Infrastructure.Persistence.Entities.CharterRequest", "CharterRequest")
+                        .WithMany()
+                        .HasForeignKey("CharterRequestId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Seasbroker.Infrastructure.Persistence.Entities.CharterQuotation", "Quotation")
+                        .WithMany()
+                        .HasForeignKey("QuotationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Seasbroker.Infrastructure.Persistence.Entities.Vessel", "Vessel")
+                        .WithMany()
+                        .HasForeignKey("VesselId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("CharterRequest");
+
+                    b.Navigation("Quotation");
+
+                    b.Navigation("Vessel");
+                });
+
+            modelBuilder.Entity("Seasbroker.Infrastructure.Persistence.Entities.CharterMatchResult", b =>
+                {
+                    b.HasOne("Seasbroker.Infrastructure.Persistence.Entities.CharterRequest", "CharterRequest")
+                        .WithMany("MatchResults")
+                        .HasForeignKey("CharterRequestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Seasbroker.Infrastructure.Persistence.Entities.Vessel", "Vessel")
+                        .WithMany()
+                        .HasForeignKey("VesselId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("CharterRequest");
+
+                    b.Navigation("Vessel");
+                });
+
+            modelBuilder.Entity("Seasbroker.Infrastructure.Persistence.Entities.CharterQuotation", b =>
+                {
+                    b.HasOne("Seasbroker.Infrastructure.Persistence.Entities.CharterRequest", "CharterRequest")
+                        .WithMany()
+                        .HasForeignKey("CharterRequestId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Seasbroker.Infrastructure.Persistence.Entities.Vessel", "Vessel")
+                        .WithMany()
+                        .HasForeignKey("VesselId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("CharterRequest");
+
+                    b.Navigation("Vessel");
                 });
 
             modelBuilder.Entity("Seasbroker.Infrastructure.Persistence.Entities.ChatToken", b =>
@@ -1653,6 +2177,11 @@ namespace Seasbroker.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Seasbroker.Infrastructure.Persistence.Entities.Vessel", b =>
                 {
+                    b.HasOne("Seasbroker.Infrastructure.Persistence.Entities.Company", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Seasbroker.Infrastructure.Persistence.Entities.Customer", "Customer")
                         .WithMany()
                         .HasForeignKey("CustomerId")
@@ -1707,6 +2236,17 @@ namespace Seasbroker.Infrastructure.Persistence.Migrations
                     b.Navigation("Vessel");
                 });
 
+            modelBuilder.Entity("Seasbroker.Infrastructure.Persistence.Entities.VesselImage", b =>
+                {
+                    b.HasOne("Seasbroker.Infrastructure.Persistence.Entities.Vessel", "Vessel")
+                        .WithMany("Images")
+                        .HasForeignKey("VesselId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Vessel");
+                });
+
             modelBuilder.Entity("Seasbroker.Infrastructure.Persistence.Entities.VesselReservation", b =>
                 {
                     b.HasOne("Seasbroker.Infrastructure.Persistence.Entities.CargoListing", "CargoListing")
@@ -1740,6 +2280,11 @@ namespace Seasbroker.Infrastructure.Persistence.Migrations
                     b.Navigation("Vessel");
 
                     b.Navigation("VesselAvailability");
+                });
+
+            modelBuilder.Entity("Seasbroker.Infrastructure.Persistence.Entities.CharterRequest", b =>
+                {
+                    b.Navigation("MatchResults");
                 });
 
             modelBuilder.Entity("Seasbroker.Infrastructure.Persistence.Entities.Chat", b =>
@@ -1791,6 +2336,8 @@ namespace Seasbroker.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Seasbroker.Infrastructure.Persistence.Entities.Vessel", b =>
                 {
                     b.Navigation("Availabilities");
+
+                    b.Navigation("Images");
                 });
 #pragma warning restore 612, 618
         }

@@ -848,3 +848,64 @@ These are **not** exposed on the production host.
 | Bearer | GET/POST/DELETE | `/api/notifications/*` |
 
 **SignalR:** `/hubs/chat`, `/hubs/notifications`
+
+---
+
+## Vessel Chartering (marketplace)
+
+Roles: **Client**, **Company** and **Superuser** (admin). Register with `POST /api/auth/register`
+(`accountType`: `"Client"` or `"Company"`; companies also send `companyName`), which returns the same
+`AuthResponse` as login. Companies are `Pending` until an admin approves them; vessels are `Pending`
+until approved. Only approved vessels of approved companies are ever matched or listed.
+All paths are under `/api/charter`. Lists use the standard `{page, perPage, totalItems, totalPages, items}` envelope.
+Errors use `{ "message", "status", "data" }`. Another user's record always returns **404**, a wrong role **403**, no token **401**.
+
+Dates are whole UTC days; a charter occupies `[startDate, startDate + durationDays)` (the end day is free for the next charter).
+Vessel statuses: `Available` (stored as `Active`), `Busy`, `UnderMaintenance`, `Inactive`. `availabilityStatus` on a vessel
+is computed for the `startDate`/`durationDays` you pass, so a future booking never makes a vessel permanently Busy.
+
+### Public (no token)
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/config` | currency, operating `areas` (`name`, `group`), vessel types/statuses, cancellation rules |
+| GET | `/vessels` | filters: `area`, `vesselType`, `minCapacity`, `startDate`+`durationDays`, `companyId`, `status`, `page`, `perPage` |
+| GET | `/vessels/{id}` | optional `startDate`, `durationDays` |
+| GET | `/vessels/{id}/images/{imageId}` | image bytes |
+| POST | `/matches/preview` | `{area, vesselType, durationDays, requiredCapacity, startDate}` -> up to 3 ranked matches, nothing stored |
+
+### Client (role `Client`)
+| Method | Path | Notes |
+|---|---|---|
+| POST | `/requests` | `{area, vesselType: "Supply Boat"\|"Tugboat"\|"Any", durationDays, requiredCapacity, startDate, additionalRequirements?, submit}`; `submit:true` submits and matches immediately |
+| PUT | `/requests/{id}` | edit a Draft |
+| POST | `/requests/{id}/submit` `/cancel` `/rematch` | |
+| GET | `/requests`, `/requests/{id}` | detail includes `matches[]` (rank, label, score, explanation, breakdown, vessel, `costs`) |
+| POST | `/requests/{id}/quotations` | `{matchResultId}` asks that vessel's company for a quotation |
+| GET | `/requests/{id}/quotations` | all quotations incl. history, cheapest first |
+| GET | `/quotations/{id}` | |
+| POST | `/quotations/{id}/accept` | returns the booking; 409 if the vessel was booked meanwhile or the quotation expired |
+| POST | `/quotations/{id}/reject` | `{reason?}` |
+| GET | `/bookings`, `/bookings/{id}` | |
+| POST | `/bookings/{id}/cancel` | `{reason?}`; response has `cancellationFee` |
+
+`costs` = `{dailyRate, durationDays, totalRentalCost, mobilizationCost, demobilizationCost, estimatedTotalCost, currency}`.
+
+### Company (role `Company`) - prefix `/company`
+`GET|PATCH /profile` - `GET|POST /vessels` - `PATCH|DELETE /vessels/{id}` - `POST /vessels/{id}/images` (multipart `file`, JPEG/PNG/WebP, 5 MB, 8 max) -
+`DELETE /vessels/{id}/images/{imageId}` - `GET|POST /vessels/{id}/availability`, `DELETE /vessels/{id}/availability/{windowId}` -
+`GET /requests`, `/requests/{id}` (only requests matched/quoted for your vessels) - `GET /quotations`, `/quotations/{id}` -
+`POST /quotations/{id}/submit` (`{dailyRate, mobilizationCost, demobilizationCost, validityDays?, notes?}`) -
+`POST /quotations/{id}/decline` - `GET /bookings`, `/bookings/{id}` - `POST /bookings/{id}/confirm|start|complete|cancel`.
+
+### Admin (Superuser) - prefix `/admin`
+`GET /stats` - `GET /companies`, `/companies/{id}`, `POST /companies/{id}/approve|reject` - `GET /vessels`, `/vessels/{id}`,
+`POST /vessels/{id}/approve|reject|status` - `GET /requests`, `/requests/{id}`, `POST /requests/{id}/status|rematch` -
+`GET /matches` - `GET /quotations` - `GET /bookings`, `/bookings/{id}`, `POST /bookings/{id}/confirm|start|complete|cancel`.
+
+### Configuration (`system_settings`, no code change needed)
+`charter.currency` (default `USD`) - `charter.areas` (JSON `[{"name":"Red Sea","group":"Middle East"}]`) -
+`charter.cancellation.freeDaysBeforeStart` (7) - `charter.cancellation.lateFeePercent` (25) -
+`charter.quotation.defaultValidityDays` (7) - `charter.matching.minScore` (0) - `charter.matching.maxResults` (3).
+Matching weights are `MatchingRules` rows `CharterArea` 35, `CharterCapacity` 20, `CharterPrice` 30, `CharterReliability` 15 (seeded, editable in Admin -> Matching).
+
+`GET /api/notifications` is now available to any signed-in user (it only ever returns the caller's own notifications).

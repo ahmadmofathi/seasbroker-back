@@ -14,6 +14,9 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
             .IsRequired()
             .HasDefaultValue(false);
 
+        builder.Property(u => u.DisplayName)
+            .HasMaxLength(200);
+
         builder.Property(u => u.Created)
             .IsRequired();
 

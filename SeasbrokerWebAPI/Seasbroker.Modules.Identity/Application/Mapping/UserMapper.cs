@@ -12,6 +12,7 @@ public static class UserMapper
         {
             Id = user.Id.ToString(),
             Email = user.Email ?? string.Empty,
+            DisplayName = user.DisplayName,
             Verified = user.Verified,
             Roles = roles,
             Created = user.Created,

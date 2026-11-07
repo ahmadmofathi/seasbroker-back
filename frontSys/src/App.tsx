@@ -44,6 +44,21 @@ import AdminSettings from './page/admin/AdminSettings';
 import AdminFaqs from './page/admin/AdminFaqs';
 import AdminServices from './page/admin/AdminServices';
 import AdminApiTest from './page/admin/AdminApiTest';
+import AdminCharter from './page/admin/AdminCharter';
+
+import { CharterAuthProvider } from './context/CharterAuthContext';
+import CharterLayout from './component/Charter/CharterLayout';
+import RequireRole from './component/Charter/RequireRole';
+import CharterHome from './page/charter/CharterHome';
+import CharterVessels from './page/charter/CharterVessels';
+import CharterVesselDetail from './page/charter/CharterVesselDetail';
+import CharterCompanies from './page/charter/CharterCompanies';
+import CharterAuth from './page/charter/CharterAuth';
+import CharterRequestNew from './page/charter/CharterRequestNew';
+import CharterMyRequests from './page/charter/CharterMyRequests';
+import CharterRequestDetail from './page/charter/CharterRequestDetail';
+import CharterBookingDetail from './page/charter/CharterBookingDetail';
+import CharterCompany from './page/charter/CharterCompany';
 
 const PublicLayout: React.FC = () => (
   <ScrollToTop>
@@ -75,6 +90,32 @@ const PublicLayout: React.FC = () => (
   </ScrollToTop>
 );
 
+const CharterRoutes: React.FC = () => (
+  <CharterAuthProvider>
+    <Routes>
+      <Route element={<CharterLayout />}>
+        <Route index element={<CharterHome />} />
+        <Route path="companies" element={<CharterCompanies />} />
+        <Route path="vessels" element={<CharterVessels />} />
+        <Route path="vessels/:id" element={<CharterVesselDetail />} />
+        <Route path="signin" element={<CharterAuth mode="signin" />} />
+        <Route path="signup" element={<CharterAuth mode="signup" />} />
+        <Route path="request/new" element={<CharterRequestNew />} />
+        <Route element={<RequireRole role="Client" />}>
+          <Route path="my-requests" element={<CharterMyRequests />} />
+          <Route path="requests/:id" element={<CharterRequestDetail />} />
+          <Route path="bookings/:id" element={<CharterBookingDetail as="client" />} />
+        </Route>
+        <Route element={<RequireRole role="Company" />}>
+          <Route path="company" element={<CharterCompany />} />
+          <Route path="company/vessels/:id" element={<CharterVesselDetail as="company" />} />
+          <Route path="company/bookings/:id" element={<CharterBookingDetail as="company" />} />
+        </Route>
+      </Route>
+    </Routes>
+  </CharterAuthProvider>
+);
+
 const AdminRoutes: React.FC = () => (
   <AdminAuthProvider>
     <AdminNotificationProvider>
@@ -93,6 +134,7 @@ const AdminRoutes: React.FC = () => (
             <Route path="settings" element={<AdminSettings />} />
             <Route path="faqs" element={<AdminFaqs />} />
             <Route path="services" element={<AdminServices />} />
+            <Route path="charter" element={<AdminCharter />} />
             <Route path="api-test" element={<AdminApiTest />} />
           </Route>
         </Route>
@@ -107,6 +149,7 @@ const App: React.FC = () => {
       <BrowserRouter>
         <Routes>
           <Route path="/admin/*" element={<AdminRoutes />} />
+          <Route path="/charter/*" element={<CharterRoutes />} />
           <Route path="/*" element={<PublicLayout />} />
         </Routes>
       </BrowserRouter>

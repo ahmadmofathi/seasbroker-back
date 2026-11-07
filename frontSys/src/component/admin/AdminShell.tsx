@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate, Link } from 'react-router';
+import { useAlert } from '../../context/AlertContext';
 import { useAdminAuth } from '../../context/AdminAuthContext';
 import { useAdminNotifications } from '../../context/AdminNotificationContext';
 import logo from '../../assets/img/Logo_trans.png';
@@ -11,6 +12,7 @@ const navItems = [
   { to: '/admin/chats', label: 'Chats', icon: 'ri-chat-3-line' },
   { to: '/admin/cargo', label: 'Cargo Listings', icon: 'ri-ship-line' },
   { to: '/admin/vessels', label: 'Vessels', icon: 'ri-anchor-line' },
+  { to: '/admin/charter', label: 'Vessel Chartering', icon: 'ri-ship-2-line' },
   { to: '/admin/matching', label: 'Matching', icon: 'ri-links-line' },
   { to: '/admin/form-builder', label: 'Form Builder', icon: 'ri-layout-4-line' },
   { to: '/admin/notifications', label: 'Notifications', icon: 'ri-notification-3-line' },
@@ -26,6 +28,7 @@ const pageTitles: Record<string, string> = {
   '/admin/chats': 'Chats',
   '/admin/cargo': 'Cargo Listings',
   '/admin/vessels': 'Vessels',
+  '/admin/charter': 'Vessel Chartering',
   '/admin/matching': 'Matching',
   '/admin/form-builder': 'Form Builder',
   '/admin/notifications': 'Notifications',
@@ -40,12 +43,14 @@ const AdminShell: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { logout } = useAdminAuth();
+  const alert = useAlert();
   const { unread } = useAdminNotifications();
   const pageTitle = pageTitles[location.pathname] ?? 'Admin';
 
   const closeSidebar = () => setSidebarOpen(false);
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    if (!(await alert.confirm({ title: 'Logout', message: 'Are you sure you want to log out?', confirmText: 'Logout' }))) return;
     logout();
     void navigate('/admin/login');
   };
@@ -95,7 +100,7 @@ const AdminShell: React.FC = () => {
             <i className="ri-home-4-line" />
             Public Website
           </Link>
-          <button type="button" className="logout-btn" onClick={handleLogout}>
+          <button type="button" className="logout-btn" onClick={() => { void handleLogout(); }}>
             <i className="ri-logout-box-r-line" />
             Logout
           </button>

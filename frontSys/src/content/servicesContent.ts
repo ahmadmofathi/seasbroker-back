@@ -26,7 +26,7 @@ export interface ServicesContent {
   /** Section above the service cards on the Services page. */
   pageHeading: string;
   pagePara: string;
-  /** In ServiceData order: Cargo Brokerage, Ship Brokerage, Customs Clearance. */
+  /** In ServiceData order: Cargo Brokerage, Ship Brokerage, Customs Clearance, Vessel Chartering. */
   services: ServiceCardText[];
   /** The Service Details page. */
   details: {
@@ -63,6 +63,11 @@ export const DEFAULT_SERVICES_CONTENT: ServicesContent = {
       para: 'Our customs clearance experts navigate the complexities of regulations to ensure your cargo moves seamlessly.',
       button: 'Register Clearance',
     },
+    {
+      heading: 'Vessel Chartering',
+      para: 'Charter supply boats and tugboats from approved owners. Get ranked matches, compare quotations and book online.',
+      button: 'Charter a Vessel',
+    },
   ],
   // Until someone writes this page, it describes the three services (it used to be placeholder text).
   details: {
@@ -79,6 +84,10 @@ export const DEFAULT_SERVICES_CONTENT: ServicesContent = {
       {
         heading: 'Customs Clearance',
         body: 'Our customs clearance experts navigate the complexities of regulations to ensure your cargo moves seamlessly.',
+      },
+      {
+        heading: 'Vessel Chartering',
+        body: 'Charter supply boats and tugboats from approved owners. Tell us the area, duration, capacity and dates, and we rank the available vessels with a full cost breakdown.',
       },
     ],
   },

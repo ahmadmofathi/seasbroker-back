@@ -19,7 +19,7 @@ const Service: React.FC = () => {
             <div className="row">
 
               {ServiceData.map((data, index) => (
-                <div className="col-lg-4" key={index}>
+                <div className="col-lg-3 col-md-6" key={index}>
                   <ServiceCard
                     links={data.link}
                     img={data.img}

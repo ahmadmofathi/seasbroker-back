@@ -243,6 +243,19 @@ export type NotificationType =
   | 'MatchCancelled'
   | 'MatchCompleted'
   | 'NewChatMessage'
+  | 'CharterRequestSubmitted'
+  | 'CharterMatchFound'
+  | 'CharterQuotationRequested'
+  | 'CharterQuotationSubmitted'
+  | 'CharterQuotationAccepted'
+  | 'CharterQuotationRejected'
+  | 'CharterQuotationDeclined'
+  | 'CharterBookingConfirmed'
+  | 'CharterBookingStarted'
+  | 'CharterBookingCompleted'
+  | 'CharterBookingCancelled'
+  | 'CharterRequestUpdated'
+  | 'CharterApprovalChanged'
   | 'SystemNotification';
 
 export type NotificationStatus = 'Unread' | 'Read' | 'Archived';

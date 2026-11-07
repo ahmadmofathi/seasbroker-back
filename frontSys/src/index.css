@@ -16,3 +16,10 @@
 input[type="number"] {
   -moz-appearance: textfield;
 }
+
+/* Service cards: every photo gets the same shape so the row stays aligned. */
+.service-card > img {
+  width: 100%;
+  aspect-ratio: 1.6 / 1;
+  object-fit: cover;
+}

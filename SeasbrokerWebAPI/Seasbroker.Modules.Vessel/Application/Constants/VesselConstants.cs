@@ -23,5 +23,7 @@ public static class VesselConstants
         "General Cargo",
         "LNG",
         "LPG",
+        "Supply Boat",
+        "Tugboat",
     ];
 }

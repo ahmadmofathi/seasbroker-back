@@ -9,6 +9,8 @@
   <Project Path="Seasbroker.Modules.Approval/Seasbroker.Modules.Approval.csproj" />
   <Project Path="Seasbroker.Modules.Notifications/Seasbroker.Modules.Notifications.csproj" />
   <Project Path="Seasbroker.Modules.Forms/Seasbroker.Modules.Forms.csproj" />
+  <Project Path="Seasbroker.Modules.Charter/Seasbroker.Modules.Charter.csproj" />
+  <Project Path="Seasbroker.Modules.Charter.Tests/Seasbroker.Modules.Charter.Tests.csproj" />
   <Project Path="Seasbroker.Modules.Vessel.Tests/Seasbroker.Modules.Vessel.Tests.csproj" />
   <Project Path="Seasbroker.Modules.Cargo.Tests/Seasbroker.Modules.Cargo.Tests.csproj" />
   <Project Path="Seasbroker.Modules.Matching.Tests/Seasbroker.Modules.Matching.Tests.csproj" />

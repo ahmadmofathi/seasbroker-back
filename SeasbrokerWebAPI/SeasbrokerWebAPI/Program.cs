@@ -21,6 +21,8 @@ using Seasbroker.Modules.Notifications;
 
 using Seasbroker.Modules.Forms;
 
+using Seasbroker.Modules.Charter;
+
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -55,6 +57,8 @@ builder.Services.AddFormsModule(builder.Configuration);
 
 builder.Services.AddNotificationsModule();
 
+builder.Services.AddCharterModule();
+
 
 
 builder.Services.AddControllers()
@@ -75,7 +79,9 @@ builder.Services.AddControllers()
 
     .AddFormsModuleControllers()
 
-    .AddNotificationsModuleControllers();
+    .AddNotificationsModuleControllers()
+
+    .AddCharterModuleControllers();
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 
@@ -139,6 +145,8 @@ app.UseApprovalModule();
 app.UseFormsModule();
 
 app.UseNotificationsModule();
+
+app.UseCharterModule();
 
 // JWT Bearer is the only authentication scheme (configured in Identity module).
 // Must run before UseAuthorization so [Authorize] policies see the principal.
