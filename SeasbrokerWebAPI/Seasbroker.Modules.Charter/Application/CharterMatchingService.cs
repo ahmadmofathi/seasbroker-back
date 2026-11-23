@@ -55,7 +55,7 @@ public class CharterMatchingService : ICharterMatchingService
         }
         else
         {
-            query = query.Where(v => v.VesselType == CharterVesselTypes.SupplyBoat || v.VesselType == CharterVesselTypes.Tugboat);
+            query = query.Where(v => CharterVesselTypes.Concrete.Contains(v.VesselType));
         }
 
         var vessels = await query.ToListAsync(ct);

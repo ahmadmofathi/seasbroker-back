@@ -3,6 +3,8 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { useCharterAuth } from '../../context/CharterAuthContext';
 import { useAlert } from '../../context/AlertContext';
 import { formatApiError } from '../../utils/formatApiError';
+import { CountrySelect, PhoneField } from '../../component/Charter/CountryPhone';
+import { countryByIso, toE164, validatePhone } from '../../data/countries';
 
 type Mode = 'signin' | 'signup';
 
@@ -16,22 +18,29 @@ const CharterAuth: React.FC<{ mode: Mode }> = ({ mode }) => {
   const from = (location.state as { from?: string } | null)?.from;
 
   const [type, setType] = useState<'Client' | 'Company'>(params.get('type') === 'Company' ? 'Company' : 'Client');
-  const [f, setF] = useState({ email: '', password: '', displayName: '', companyName: '', phone: '', country: '' });
+  const [f, setF] = useState({ email: '', password: '', displayName: '', companyName: '', phone: '', country: '', projectField: '', jobRole: '' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const set = (k: keyof typeof f, v: string) => { setF((p) => ({ ...p, [k]: v })); };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setBusy(true);
     setError(null);
+    if (mode === 'signup') {
+      const country = countryByIso(f.country);
+      const problem = !country ? 'Pick a country from the list.' : validatePhone(country, f.phone);
+      if (problem) { setError(problem); return; }
+    }
+    setBusy(true);
     try {
       const user = mode === 'signin'
         ? await login(f.email.trim(), f.password)
         : await register({
             email: f.email.trim(), password: f.password, displayName: f.displayName.trim(), accountType: type,
-            companyName: type === 'Company' ? f.companyName.trim() : undefined,
-            phone: f.phone.trim() || undefined, country: f.country.trim() || undefined,
+            companyName: f.companyName.trim(),
+            phone: toE164(countryByIso(f.country)!, f.phone), country: f.country,
+            projectField: type === 'Client' ? f.projectField.trim() : undefined,
+            jobRole: type === 'Client' ? f.jobRole.trim() : undefined,
           });
       if (mode === 'signup') {
         alert.success(type === 'Company'
@@ -53,10 +62,17 @@ const CharterAuth: React.FC<{ mode: Mode }> = ({ mode }) => {
         <p className="ch-muted">{mode === 'signin' ? 'Access your requests, quotations and bookings.' : 'Charter vessels as a client, or list your fleet as a company.'}</p>
 
         {mode === 'signup' && (
-          <div className="ch-seg" role="tablist" aria-label="Account type">
-            <button type="button" role="tab" aria-selected={type === 'Client'} className={type === 'Client' ? 'on' : ''} onClick={() => { setType('Client'); }}>I need a vessel</button>
-            <button type="button" role="tab" aria-selected={type === 'Company'} className={type === 'Company' ? 'on' : ''} onClick={() => { setType('Company'); }}>I own vessels</button>
-          </div>
+          <>
+            <div className="ch-seg" role="tablist" aria-label="Account type">
+              <button type="button" role="tab" aria-selected={type === 'Client'} className={type === 'Client' ? 'on' : ''} onClick={() => { setType('Client'); }}>Find a vessel</button>
+              <button type="button" role="tab" aria-selected={type === 'Company'} className={type === 'Company' ? 'on' : ''} onClick={() => { setType('Company'); }}>List a vessel</button>
+            </div>
+            <p className="ch-note" style={{ marginBottom: 16 }}>
+              {type === 'Client'
+                ? <><strong>Find a vessel</strong> — you need a supply boat, tug or other unit for a project. You describe the job, compare quotations and book.</>
+                : <><strong>List a vessel</strong> — you own vessels and want charter requests. You add your fleet, answer quotation requests and manage bookings.</>}
+            </p>
+          </>
         )}
 
         <form onSubmit={(e) => void submit(e)} className="ch-form-grid" style={{ marginTop: mode === 'signin' ? 20 : 0 }}>
@@ -64,14 +80,20 @@ const CharterAuth: React.FC<{ mode: Mode }> = ({ mode }) => {
             <label className="ch-field full"><span>Your name</span>
               <input className="ch-input" required autoComplete="name" value={f.displayName} onChange={(e) => { set('displayName', e.target.value); }} /></label>
           )}
-          {mode === 'signup' && type === 'Company' && (
+          {mode === 'signup' && (
             <>
-              <label className="ch-field full"><span>Company name</span>
+              <label className="ch-field full"><span>Company name *</span>
                 <input className="ch-input" required value={f.companyName} onChange={(e) => { set('companyName', e.target.value); }} /></label>
-              <label className="ch-field"><span>Phone</span>
-                <input className="ch-input" type="tel" autoComplete="tel" value={f.phone} onChange={(e) => { set('phone', e.target.value); }} /></label>
-              <label className="ch-field"><span>Country</span>
-                <input className="ch-input" value={f.country} onChange={(e) => { set('country', e.target.value); }} /></label>
+              {type === 'Client' && (
+                <>
+                  <label className="ch-field"><span>Project or field *</span>
+                    <input className="ch-input" required placeholder="e.g. Offshore drilling, Port works" value={f.projectField} onChange={(e) => { set('projectField', e.target.value); }} /></label>
+                  <label className="ch-field"><span>Your role *</span>
+                    <input className="ch-input" required placeholder="e.g. Procurement manager" value={f.jobRole} onChange={(e) => { set('jobRole', e.target.value); }} /></label>
+                </>
+              )}
+              <CountrySelect required value={f.country} onChange={(iso) => { set('country', iso); }} />
+              <PhoneField country={f.country} value={f.phone} onChange={(v) => { set('phone', v); }} />
             </>
           )}
           <label className="ch-field full"><span>Email</span>

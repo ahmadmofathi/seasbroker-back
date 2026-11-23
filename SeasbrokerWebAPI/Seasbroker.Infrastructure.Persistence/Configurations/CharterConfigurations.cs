@@ -142,3 +142,30 @@ public class CharterBookingConfiguration : IEntityTypeConfiguration<CharterBooki
             .OnDelete(DeleteBehavior.Restrict);
     }
 }
+
+public class VesselDocumentConfiguration : IEntityTypeConfiguration<VesselDocument>
+{
+    public void Configure(EntityTypeBuilder<VesselDocument> builder)
+    {
+        builder.ToTable("vessel_documents");
+        builder.HasKey(d => d.Id);
+        builder.Property(d => d.Id).ValueGeneratedNever();
+        builder.Property(d => d.DocType).IsRequired().HasMaxLength(50);
+        builder.Property(d => d.FileName).IsRequired().HasMaxLength(260);
+        builder.Property(d => d.StorageKey).IsRequired().HasMaxLength(500);
+        builder.HasIndex(d => d.VesselId).HasDatabaseName("IX_vessel_documents_VesselId");
+        builder.HasOne(d => d.Vessel).WithMany().HasForeignKey(d => d.VesselId).OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
+public class CharterMessageConfiguration : IEntityTypeConfiguration<CharterMessage>
+{
+    public void Configure(EntityTypeBuilder<CharterMessage> builder)
+    {
+        builder.ToTable("charter_messages");
+        builder.HasKey(m => m.Id);
+        builder.Property(m => m.Id).ValueGeneratedNever();
+        builder.Property(m => m.Body).IsRequired().HasMaxLength(2000);
+        builder.HasIndex(m => m.QuotationId).HasDatabaseName("IX_charter_messages_QuotationId");
+    }
+}

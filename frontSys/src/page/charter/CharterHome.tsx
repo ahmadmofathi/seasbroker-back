@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
+import { useCharterAuth } from '../../context/CharterAuthContext';
 import { publicApi } from '../../api/charter';
 import type { CharterMatch, SearchCriteria } from '../../api/charter';
 import SearchPanel, { emptyCriteria } from '../../component/Charter/SearchPanel';
 import { useQuoteFlow } from '../../component/Charter/useQuoteFlow';
-import { Empty, ErrorBox, Loading, MatchCard, VesselCard, useLoad } from '../../component/Charter/ui';
+import { Empty, ErrorBox, Loading, MatchRow, VesselCard, useLoad } from '../../component/Charter/ui';
 import { formatApiError } from '../../utils/formatApiError';
 
 const STEPS = [
@@ -15,6 +16,8 @@ const STEPS = [
 ];
 
 const CharterHome: React.FC = () => {
+  const { user, hasRole } = useCharterAuth();
+  const canRequest = !user || hasRole('Client');
   const [criteria, setCriteria] = useState<SearchCriteria>(emptyCriteria());
   const [searched, setSearched] = useState<SearchCriteria | null>(null);
   const [results, setResults] = useState<CharterMatch[] | null>(null);
@@ -22,6 +25,14 @@ const CharterHome: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const { start, busyVessel } = useQuoteFlow();
   const featured = useLoad(() => publicApi.vessels({ perPage: 3 }), []);
+  const status = useLoad(async () => {
+    const [all, available, busy] = await Promise.all([
+      publicApi.vessels({ perPage: 1 }),
+      publicApi.vessels({ perPage: 1, status: 'Available' }),
+      publicApi.vessels({ perPage: 1, status: 'Busy' }),
+    ]);
+    return { all: all.totalItems, available: available.totalItems, busy: busy.totalItems };
+  }, []);
 
   const search = async () => {
     setBusy(true);
@@ -44,54 +55,97 @@ const CharterHome: React.FC = () => {
           <p className="ch-eyebrow">Vessel Chartering</p>
           <h1>Charter the right <em>supply boat or tug</em> in minutes</h1>
           <p className="lead">Tell us what you need. We rank registered, approved vessels that are actually free on your dates — with the full cost shown up front.</p>
-          <SearchPanel value={criteria} onChange={setCriteria} onSubmit={() => void search()} busy={busy} />
         </div>
       </section>
 
       <section className="ch-section" aria-live="polite">
-        <div className="ch-wrap">
-          {error && <ErrorBox message={error} onRetry={() => void search()} />}
-          {busy && <Loading label="Ranking vessels…" />}
+        <div className="ch-wrap ch-dash">
+          <div>
+            {canRequest
+            ? <SearchPanel value={criteria} onChange={setCriteria} onSubmit={() => void search()} busy={busy} />
+            : <div style={{ marginTop: 20 }}>
+                {hasRole('Company')
+                  ? <Link to="/charter/company" className="ch-btn primary lg">Go to my fleet &amp; quotations</Link>
+                  : <Link to="/admin/charter" className="ch-btn primary lg">Open the admin reports</Link>}
+              </div>}
 
-          {!busy && results && searched && (
-            <>
-              <div className="ch-section-head">
-                <div>
-                  <h2>Matching results</h2>
-                  <p>{results.length} option{results.length === 1 ? '' : 's'} for {searched.vesselType === 'Any' ? 'any vessel' : searched.vesselType} in {searched.area}, {searched.durationDays} days from {searched.startDate}.</p>
-                </div>
-                <Link className="ch-btn ghost" to="/charter/request/new" state={{ criteria: searched }}>Refine as a full request</Link>
-              </div>
+            {error && <ErrorBox message={error} onRetry={() => void search()} />}
+            {busy && <Loading label="Ranking vessels…" />}
 
-              {results.length === 0 ? (
-                <Empty icon="ri-ship-line" title="No vessel is available for these requirements">
-                  Only approved vessels that are free for the whole period, large enough and operating in or next to your area are shown.
-                  Try different dates, a smaller capacity or another area — or submit a request and our team will look into it.
-                </Empty>
-              ) : (
-                <div className="ch-grid">
-                  {results.map((m) => (
-                    <MatchCard
-                      key={m.vessel?.id}
-                      match={m}
-                      actions={
-                        <button
-                          type="button"
-                          className="ch-btn primary"
-                          disabled={busyVessel !== null}
-                          onClick={() => void start(searched, m.vessel!.id)}
-                        >
-                          {busyVessel === m.vessel?.id ? 'Requesting…' : 'Request Quotation'}
-                        </button>
-                      }
-                    />
-                  ))}
+            {!busy && results && searched && (
+              <>
+                <div className="ch-section-head" style={{ marginTop: 32 }}>
+                  <div>
+                    <h2>Matching Vessels</h2>
+                    <p>{results.length} option{results.length === 1 ? '' : 's'} for {searched.vesselType === 'Any' ? 'any vessel' : searched.vesselType} in {searched.area}, {searched.durationDays} days from {searched.startDate}.</p>
+                  </div>
+                  <Link className="ch-btn ghost" to="/charter/request/new" state={{ criteria: searched }}>Refine as a full request</Link>
                 </div>
+
+                {results.length === 0 ? (
+                  <Empty icon="ri-ship-line" title="No vessel is available for these requirements">
+                    Only approved vessels that are free for the whole period, large enough and operating in or next to your area are shown.
+                    Try different dates, a smaller capacity or another area — or submit a request and our team will look into it.
+                  </Empty>
+                ) : (
+                  <div className="ch-list">
+                    {results.map((m) => (
+                      <MatchRow
+                        key={m.vessel?.id}
+                        match={m}
+                        actions={
+                          <button
+                            type="button"
+                            className="ch-btn ghost sm"
+                            disabled={busyVessel !== null}
+                            onClick={() => void start(searched, m.vessel!.id)}
+                          >
+                            <i className="ri-calendar-event-line" /> {busyVessel === m.vessel?.id ? 'Requesting…' : 'Request Booking'}
+                          </button>
+                        }
+                      />
+                    ))}
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+
+          <aside className="ch-dash-side">
+            <div className="ch-panel">
+              <h3><i className="ri-ship-line" /> Vessel Status</h3>
+              {status.data && (
+                <ul className="ch-vstatus">
+                  <li className="all"><i className="ri-anchor-line" /> All Vessels <b>{status.data.all}</b></li>
+                  <li><span className="ch-dot green" /> Available <b>{status.data.available}</b></li>
+                  <li><span className="ch-dot gray" /> Busy <b>{status.data.busy}</b></li>
+                </ul>
               )}
-            </>
-          )}
+            </div>
+            <div className="ch-panel">
+              <h3><i className="ri-line-chart-line" /> Matching Score</h3>
+              <p className="ch-score-note">
+                Results are ranked based on availability, area, capacity, price and company reliability.
+              </p>
+            </div>
+          </aside>
         </div>
       </section>
+
+      {!user && <section className="ch-section" style={{ paddingTop: 0 }}>
+        <div className="ch-wrap ch-paths">
+          <div className="ch-panel">
+            <h3><i className="ri-search-eye-line" /> Find a vessel</h3>
+            <p className="ch-muted">You need a supply boat, tug, barge or other unit for a job. Describe it, compare quotations, book.</p>
+            <Link to="/charter/signup?type=Client" className="ch-link"><strong>Register to find a vessel</strong></Link>
+          </div>
+          <div className="ch-panel">
+            <h3><i className="ri-ship-2-line" /> List a vessel</h3>
+            <p className="ch-muted">You own vessels. Add your fleet and technical data, then receive and answer charter requests.</p>
+            <Link to="/charter/signup?type=Company" className="ch-link"><strong>Register to list a vessel</strong></Link>
+          </div>
+        </div>
+      </section>}
 
       <section className="ch-section" style={{ background: '#f5f7fa' }}>
         <div className="ch-wrap">
@@ -119,9 +173,9 @@ const CharterHome: React.FC = () => {
           {featured.data && (featured.data.items.length === 0
             ? <Empty title="No vessels yet">Vessel-owning companies can register and list their fleet.</Empty>
             : <div className="ch-grid">{featured.data.items.map((v) => <VesselCard key={v.id} vessel={v} />)}</div>)}
-          <div className="ch-note" style={{ marginTop: 28 }}>
+          {!user && <div className="ch-note" style={{ marginTop: 28 }}>
             Own supply boats or tugs? <Link to="/charter/signup?type=Company"><strong>Register your company</strong></Link> to list vessels and receive charter requests.
-          </div>
+          </div>}
         </div>
       </section>
     </>

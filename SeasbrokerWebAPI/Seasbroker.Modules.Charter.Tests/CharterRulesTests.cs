@@ -39,7 +39,9 @@ public class CharterRulesTests
     public void RequestLifecycle_AllowsForwardPath_AndBlocksSkippingOrReopening()
     {
         Assert.True(CharterRules.CanTransition(CharterRequestStatus.Draft, CharterRequestStatus.Submitted));
-        Assert.True(CharterRules.CanTransition(CharterRequestStatus.Matched, CharterRequestStatus.QuotationSent));
+        Assert.True(CharterRules.CanTransition(CharterRequestStatus.Matched, CharterRequestStatus.QuotationRequested));
+        Assert.True(CharterRules.CanTransition(CharterRequestStatus.QuotationRequested, CharterRequestStatus.QuotationSent));
+        Assert.False(CharterRules.CanTransition(CharterRequestStatus.Matched, CharterRequestStatus.QuotationSent));
         Assert.True(CharterRules.CanTransition(CharterRequestStatus.QuotationSent, CharterRequestStatus.Accepted));
         Assert.False(CharterRules.CanTransition(CharterRequestStatus.Draft, CharterRequestStatus.Accepted));
         Assert.False(CharterRules.CanTransition(CharterRequestStatus.Completed, CharterRequestStatus.Cancelled));

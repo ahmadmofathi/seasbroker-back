@@ -51,7 +51,7 @@ public class CharterQuotationService : ICharterQuotationService
     {
         var request = await _db.CharterRequests.FirstOrDefaultAsync(r => r.Id == requestId && r.ClientUserId == clientId, ct)
                       ?? throw CharterException.NotFound("The charter request");
-        if (request.Status is not (CharterRequestStatus.Matched or CharterRequestStatus.QuotationSent))
+        if (!CharterRequestStatus.Open.Contains(request.Status))
             throw CharterException.Conflict($"Quotations can't be requested for a {request.Status} request.");
 
         var match = await _db.CharterMatchResults.FirstOrDefaultAsync(m => m.Id == matchResultId && m.CharterRequestId == requestId, ct)
@@ -85,7 +85,8 @@ public class CharterQuotationService : ICharterQuotationService
             Currency = match.Currency,
         };
         _db.CharterQuotations.Add(quotation);
-        request.Status = CharterRequestStatus.QuotationSent;
+        // An already-submitted quotation for another vessel keeps the request at "QuotationSent".
+        if (request.Status == CharterRequestStatus.Matched) request.Status = CharterRequestStatus.QuotationRequested;
         await _db.SaveChangesAsync(ct);
 
         await _notifier.QuotationRequestedAsync(quotation, request, ct);
@@ -125,7 +126,7 @@ public class CharterQuotationService : ICharterQuotationService
                 throw CharterException.Conflict("This quotation has expired. Ask the company for a new one.");
             if (q.Status != CharterQuotationStatus.Submitted)
                 throw CharterException.Conflict($"A {q.Status} quotation can't be accepted.");
-            if (r.Status is not (CharterRequestStatus.Matched or CharterRequestStatus.QuotationSent))
+            if (!CharterRequestStatus.Open.Contains(r.Status))
                 throw CharterException.Conflict($"A {r.Status} request can't accept a quotation.");
 
             // Authoritative availability check, inside the serializable transaction: this is what prevents double booking.
@@ -218,7 +219,7 @@ public class CharterQuotationService : ICharterQuotationService
         if (errors.Count > 0) throw new CharterException(string.Join(" ", errors));
 
         var request = await _db.CharterRequests.FirstAsync(x => x.Id == q.CharterRequestId, ct);
-        if (request.Status is not (CharterRequestStatus.Matched or CharterRequestStatus.QuotationSent))
+        if (!CharterRequestStatus.Open.Contains(request.Status))
             throw CharterException.Conflict("The client's request is no longer open.");
 
         var now = DateTime.UtcNow;
@@ -233,6 +234,7 @@ public class CharterQuotationService : ICharterQuotationService
         q.Notes = string.IsNullOrWhiteSpace(r.Notes) ? null : r.Notes.Trim();
         q.Status = CharterQuotationStatus.Submitted;
         q.SubmittedAt = now;
+        request.Status = CharterRequestStatus.QuotationSent; // only now has the owner actually replied
         await _db.SaveChangesAsync(ct);
 
         await _notifier.QuotationSubmittedAsync(q, request, ct);
@@ -290,15 +292,16 @@ public class CharterQuotationService : ICharterQuotationService
         };
     }
 
-    /// <summary>When no quotation is left open, the request goes back to Matched so the client can pick another vessel.</summary>
+    /// <summary>Re-derives the request status from what is still open: a submitted quotation, a pending ask, or neither.</summary>
     private async Task ReopenIfNothingOpenAsync(CharterRequest request, Guid closingQuotationId, CancellationToken ct)
     {
-        var stillOpen = await _db.CharterQuotations.AnyAsync(
-            x => x.CharterRequestId == request.Id && x.Id != closingQuotationId && CharterQuotationStatus.Open.Contains(x.Status), ct);
-        if (!stillOpen && request.Status == CharterRequestStatus.QuotationSent)
-        {
-            request.Status = CharterRequestStatus.Matched;
-        }
+        if (request.Status is not (CharterRequestStatus.QuotationRequested or CharterRequestStatus.QuotationSent)) return;
+        var open = await _db.CharterQuotations.Where(
+                x => x.CharterRequestId == request.Id && x.Id != closingQuotationId && CharterQuotationStatus.Open.Contains(x.Status))
+            .Select(x => x.Status).ToListAsync(ct);
+        request.Status = open.Contains(CharterQuotationStatus.Submitted) ? CharterRequestStatus.QuotationSent
+            : open.Count > 0 ? CharterRequestStatus.QuotationRequested
+            : CharterRequestStatus.Matched;
     }
 
     private static string Append(string? existing, string line) =>

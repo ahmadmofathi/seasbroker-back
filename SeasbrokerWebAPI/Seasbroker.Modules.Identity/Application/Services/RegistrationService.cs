@@ -29,8 +29,17 @@ public class RegisterRequest
     [JsonPropertyName("phone")]
     public string? Phone { get; set; }
 
+    /// <summary>ISO 3166-1 alpha-2 code picked from the country list (EG, not "Egypt"/"egy").</summary>
     [JsonPropertyName("country")]
     public string? Country { get; set; }
+
+    /// <summary>Client accounts: the project or field the charter is for.</summary>
+    [JsonPropertyName("projectField")]
+    public string? ProjectField { get; set; }
+
+    /// <summary>Client accounts: the person's role at their company.</summary>
+    [JsonPropertyName("jobRole")]
+    public string? JobRole { get; set; }
 }
 
 public class RegistrationException : Exception
@@ -78,6 +87,20 @@ public class RegistrationService : IRegistrationService
         if (isCompany && string.IsNullOrWhiteSpace(request.CompanyName))
             throw new RegistrationException("Company name is required for company accounts.");
 
+        // Everyone leaves a contactable profile: owners need to know who they quote, clients who they rent from.
+        var country = request.Country?.Trim().ToUpperInvariant() ?? string.Empty;
+        var phone = request.Phone?.Trim() ?? string.Empty;
+        if (!System.Text.RegularExpressions.Regex.IsMatch(country, "^[A-Z]{2}$"))
+            throw new RegistrationException("Pick a country from the list.");
+        if (!System.Text.RegularExpressions.Regex.IsMatch(phone, @"^\+[0-9]{7,15}$"))
+            throw new RegistrationException("Enter a valid phone number with its country code, e.g. +201001234567.");
+        if (isClient)
+        {
+            if (string.IsNullOrWhiteSpace(request.CompanyName)) throw new RegistrationException("Company name is required.");
+            if (string.IsNullOrWhiteSpace(request.ProjectField)) throw new RegistrationException("Project or field is required.");
+            if (string.IsNullOrWhiteSpace(request.JobRole)) throw new RegistrationException("Your role is required.");
+        }
+
         var role = isCompany ? SeasbrokerIdentityConstants.CompanyRole : SeasbrokerIdentityConstants.ClientRole;
         await EnsureRoleAsync(role);
 
@@ -87,6 +110,11 @@ public class RegistrationService : IRegistrationService
             Email = email,
             UserName = email,
             DisplayName = name,
+            PhoneNumber = phone,
+            Country = country,
+            CompanyName = isClient ? request.CompanyName!.Trim() : null,
+            ProjectField = isClient ? request.ProjectField!.Trim() : null,
+            JobRole = isClient ? request.JobRole!.Trim() : null,
             Verified = false,
             Created = now,
             Updated = now,
@@ -105,8 +133,8 @@ public class RegistrationService : IRegistrationService
                 Name = request.CompanyName!.Trim(),
                 OwnerUserId = user.Id,
                 ContactEmail = email,
-                Phone = request.Phone?.Trim(),
-                Country = request.Country?.Trim(),
+                Phone = phone,
+                Country = country,
                 ApprovalStatus = ApprovalState.Pending,
             });
             await _dbContext.SaveChangesAsync(cancellationToken);

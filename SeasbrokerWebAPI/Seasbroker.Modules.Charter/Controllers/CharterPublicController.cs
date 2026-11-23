@@ -32,9 +32,14 @@ public class CharterPublicController : ControllerBase
     public async Task<ActionResult<PagedResult<CharterVesselDto>>> Vessels(
         [FromQuery] string? area, [FromQuery] string? vesselType, [FromQuery] double? minCapacity,
         [FromQuery] DateTime? startDate, [FromQuery] int? durationDays, [FromQuery] Guid? companyId, [FromQuery] string? status,
-        [FromQuery] int page = 1, [FromQuery] int perPage = 20, CancellationToken ct = default) =>
-        Ok(await _vessels.SearchPublicAsync(
-            new VesselSearch(area, vesselType, minCapacity, startDate, durationDays, companyId, status, page, perPage), ct));
+        [FromQuery] string? q, [FromQuery] int page = 1, [FromQuery] int perPage = 20, CancellationToken ct = default)
+    {
+        // Technical filters arrive as spec_<field>=value, e.g. spec_bollardPull=50 (at least) or spec_fifi=true.
+        var specs = Request.Query.Where(p => p.Key.StartsWith("spec_") && !string.IsNullOrWhiteSpace(p.Value))
+            .ToDictionary(p => p.Key[5..], p => p.Value.ToString());
+        return Ok(await _vessels.SearchPublicAsync(
+            new VesselSearch(area, vesselType, minCapacity, startDate, durationDays, companyId, status, page, perPage, q, specs), ct));
+    }
 
     [HttpGet("vessels/{id:guid}")]
     public async Task<ActionResult<CharterVesselDto>> Vessel(

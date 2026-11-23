@@ -2,12 +2,13 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { clientApi } from '../../api/charter';
 import type { CharterQuotation } from '../../api/charter';
+import ChatPanel from '../../component/Charter/ChatPanel';
 import { CostTable, Empty, ErrorBox, Loading, MatchCard, StatusBadge, day, dateTime, lastDay, money, useLoad } from '../../component/Charter/ui';
 import { useAlert } from '../../context/AlertContext';
 import { formatApiError } from '../../utils/formatApiError';
 
-const FLOW = ['Draft', 'Submitted', 'UnderReview', 'Matched', 'QuotationSent', 'Accepted', 'Completed'];
-const FLOW_LABEL: Record<string, string> = { UnderReview: 'Under review', QuotationSent: 'Quotation sent' };
+const FLOW = ['Draft', 'Submitted', 'UnderReview', 'Matched', 'QuotationRequested', 'QuotationSent', 'Accepted', 'Completed'];
+const FLOW_LABEL: Record<string, string> = { UnderReview: 'Under review', QuotationRequested: 'Quotation requested', QuotationSent: 'Quotation sent' };
 
 /** Request detail: lifecycle, ranked matching results and the quotation comparison. */
 const CharterRequestDetail: React.FC = () => {
@@ -15,6 +16,7 @@ const CharterRequestDetail: React.FC = () => {
   const alert = useAlert();
   const navigate = useNavigate();
   const [busy, setBusy] = useState<string | null>(null);
+  const [chatOpen, setChatOpen] = useState<string | null>(null);
 
   const req = useLoad(() => clientApi.request(id), [id]);
   const quotes = useLoad(() => clientApi.quotations(id), [id]);
@@ -31,7 +33,7 @@ const CharterRequestDetail: React.FC = () => {
   if (!req.data) return <section className="ch-section"><div className="ch-wrap"><ErrorBox message={req.error ?? 'Request not found.'} /><Link to="/charter/my-requests" className="ch-btn ghost">Back to my requests</Link></div></section>;
 
   const r = req.data;
-  const open = r.status === 'Matched' || r.status === 'QuotationSent';
+  const open = ['Matched', 'QuotationRequested', 'QuotationSent'].includes(r.status);
   const quotations = quotes.data ?? [];
   const booking = bookings.data?.items.find((b) => b.charterRequestId === r.id && b.status !== 'Cancelled');
   const submitted = quotations.filter((q) => q.status === 'Submitted');
@@ -144,6 +146,14 @@ const CharterRequestDetail: React.FC = () => {
                 </div>
                 {q.validUntil && live && <p className="ch-muted">Valid until {dateTime(q.validUntil)}</p>}
                 {q.notes && <p className="ch-muted" style={{ whiteSpace: 'pre-wrap', marginTop: 6 }}>{q.notes}</p>}
+                {q.status !== 'Withdrawn' && (
+                  <div style={{ marginTop: 12 }}>
+                    <button type="button" className="ch-btn ghost sm" onClick={() => { setChatOpen(chatOpen === q.id ? null : q.id); }}>
+                      <i className="ri-chat-3-line" /> {chatOpen === q.id ? 'Hide chat' : `Chat with ${q.companyName}`}
+                    </button>
+                    {chatOpen === q.id && <div style={{ marginTop: 10 }}><ChatPanel load={() => clientApi.messages(q.id)} send={(b) => clientApi.sendMessage(q.id, b)} /></div>}
+                  </div>
+                )}
                 {live && open && (
                   <div className="ch-card-actions" style={{ marginTop: 14 }}>
                     <button className="ch-btn primary" disabled={busy !== null} onClick={() => void accept(q)}>{busy === q.id ? 'Working…' : 'Accept'}</button>

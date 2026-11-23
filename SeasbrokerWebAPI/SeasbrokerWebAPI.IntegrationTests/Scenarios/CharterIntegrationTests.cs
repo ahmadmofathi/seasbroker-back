@@ -22,7 +22,7 @@ public sealed class CharterIntegrationTests
         var email = UniqueTestData.Email(type.ToLowerInvariant());
         var response = await _fixture.Client.PostAsJsonAsync("/api/auth/register", new RegisterRequest
         {
-            Email = email, Password = "Charter_Test_12!", DisplayName = $"{type} {email}", AccountType = type, CompanyName = companyName,
+            Email = email, Password = "Charter_Test_12!", DisplayName = $"{type} {email}", AccountType = type, CompanyName = companyName ?? "Test Co", Phone = "+201001234567", Country = "EG", ProjectField = "Offshore", JobRole = "Manager",
         }, Json);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var auth = await response.Content.ReadFromJsonAsync<AuthResponse>(Json);

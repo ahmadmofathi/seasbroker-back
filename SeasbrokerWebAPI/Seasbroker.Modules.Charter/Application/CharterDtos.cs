@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Seasbroker.Infrastructure.Persistence.Entities;
 
 namespace Seasbroker.Modules.Charter.Application;
@@ -26,8 +27,30 @@ public class CharterVesselDto
     public string? CompanyName { get; set; }
     public string? FlagCountry { get; set; }
     public string? Notes { get; set; }
+    public string? CurrentPort { get; set; }
+    public int? YearBuilt { get; set; }
+    public string? ClassSociety { get; set; }
+    public int? CrewCount { get; set; }
+    /// <summary>Type-specific technical data (keys from the config's specFields).</summary>
+    public IReadOnlyDictionary<string, JsonElement> Specs { get; set; } = new Dictionary<string, JsonElement>();
+    public IReadOnlyList<VesselDocumentDto> Documents { get; set; } = Array.Empty<VesselDocumentDto>();
+    /// <summary>Upcoming/ongoing booked periods, so a booked vessel never just reads "Available".</summary>
+    public IReadOnlyList<AvailabilityWindowDto> BookedPeriods { get; set; } = Array.Empty<AvailabilityWindowDto>();
+    /// <summary>Approval state of the owning company; a vessel can't be published before it is Approved.</summary>
+    public string? CompanyApprovalStatus { get; set; }
     public IReadOnlyList<string> ImageUrls { get; set; } = Array.Empty<string>();
     public DateTime Created { get; set; }
+}
+
+public class VesselDocumentDto
+{
+    public Guid Id { get; set; }
+    public string DocType { get; set; } = string.Empty;
+    public string FileName { get; set; } = string.Empty;
+    public DateTime ExpiresOn { get; set; }
+    public bool Expired { get; set; }
+    /// <summary>Expires within the next month (the owner is reminded at this point).</summary>
+    public bool ExpiringSoon { get; set; }
 }
 
 public class SaveVesselRequest
@@ -44,6 +67,12 @@ public class SaveVesselRequest
     public string? Status { get; set; }
     public string? FlagCountry { get; set; }
     public string? Notes { get; set; }
+    public string? CurrentPort { get; set; }
+    public int? YearBuilt { get; set; }
+    public string? ClassSociety { get; set; }
+    public int? CrewCount { get; set; }
+    /// <summary>Technical specs for the vessel type; replaces the stored set when sent.</summary>
+    public Dictionary<string, JsonElement>? Specs { get; set; }
 }
 
 public class AvailabilityWindowDto
@@ -78,6 +107,7 @@ public class CharterRequestDto
     public Guid ClientUserId { get; set; }
     public string? ClientName { get; set; }
     public string? ClientEmail { get; set; }
+    public ClientProfileDto? Client { get; set; }
     public string Area { get; set; } = string.Empty;
     public string VesselType { get; set; } = string.Empty;
     public int DurationDays { get; set; }
@@ -91,6 +121,34 @@ public class CharterRequestDto
     public DateTime Created { get; set; }
     public int QuotationCount { get; set; }
     public IReadOnlyList<CharterMatchDto>? Matches { get; set; }
+}
+
+/// <summary>Who the owner is quoting.</summary>
+public class ClientProfileDto
+{
+    public string? Name { get; set; }
+    public string? Email { get; set; }
+    public string? CompanyName { get; set; }
+    public string? Phone { get; set; }
+    public string? Country { get; set; }
+    public string? ProjectField { get; set; }
+    public string? JobRole { get; set; }
+}
+
+public class CharterMessageDto
+{
+    public Guid Id { get; set; }
+    public Guid QuotationId { get; set; }
+    public Guid SenderUserId { get; set; }
+    public string? SenderName { get; set; }
+    public bool Mine { get; set; }
+    public string Body { get; set; } = string.Empty;
+    public DateTime Created { get; set; }
+}
+
+public class SendMessageRequest
+{
+    public string? Body { get; set; }
 }
 
 public class CharterMatchDto
@@ -154,6 +212,7 @@ public class CharterQuotationDto
     public Guid CharterRequestId { get; set; }
     public string RequestReference { get; set; } = string.Empty;
     public string? ClientName { get; set; }
+    public ClientProfileDto? Client { get; set; }
     public string Area { get; set; } = string.Empty;
     public DateTime StartDate { get; set; }
     public double RequiredCapacity { get; set; }
@@ -224,6 +283,9 @@ public class CharterConfigDto
     public IReadOnlyList<AreaDefinition> Areas { get; set; } = Array.Empty<AreaDefinition>();
     public IReadOnlyList<string> VesselTypes { get; set; } = Array.Empty<string>();
     public IReadOnlyList<string> VesselStatuses { get; set; } = Array.Empty<string>();
+    /// <summary>Vessel type -> its technical fields; drives the owner form and the marketplace filters.</summary>
+    public IReadOnlyDictionary<string, SpecField[]> SpecFields { get; set; } = new Dictionary<string, SpecField[]>();
+    public IReadOnlyList<string> DocumentTypes { get; set; } = Array.Empty<string>();
     public CancellationRules CancellationRules { get; set; } = new(0, 0);
 }
 

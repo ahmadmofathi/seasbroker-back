@@ -72,8 +72,7 @@ const SearchPanel: React.FC<Props> = ({ value, onChange, onSubmit, busy, submitL
           <span>Vessel type</span>
           <select className="ch-input" value={value.vesselType} onChange={(e) => { set('vesselType', e.target.value); }}>
             <option value="Any">Any</option>
-            <option value="Supply Boat">Supply Boat</option>
-            <option value="Tugboat">Tugboat</option>
+            {config?.vesselTypes.map((t) => <option key={t} value={t}>{t}</option>)}
           </select>
         </label>
         <label className="ch-field">

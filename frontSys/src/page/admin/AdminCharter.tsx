@@ -1,3 +1,4 @@
+import { countryName } from '../../data/countries';
 import { useState } from 'react';
 import { adminCharterApi } from '../../api/charter';
 import type { CharterBooking, CharterCompany, CharterRequest, CharterVessel } from '../../api/charter';
@@ -115,7 +116,7 @@ function Requests() {
     <div className="admin-panel">
       <div className="admin-panel-header"><h3>Charter requests</h3>
         <select className="admin-input" style={{ maxWidth: 200 }} value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} aria-label="Status filter">
-          <option value="">All statuses</option>{['Draft', 'Submitted', 'UnderReview', 'Matched', 'QuotationSent', 'Accepted', 'Rejected', 'Cancelled', 'Completed'].map((s) => <option key={s} value={s}>{humanize(s)}</option>)}
+          <option value="">All statuses</option>{['Draft', 'Submitted', 'UnderReview', 'Matched', 'QuotationRequested', 'QuotationSent', 'Accepted', 'Rejected', 'Cancelled', 'Completed'].map((s) => <option key={s} value={s}>{humanize(s)}</option>)}
         </select></div>
       <div className="admin-panel-body no-pad">
         {loading ? <Loading /> : error ? <Err m={error} retry={() => void reload()} /> : !data?.items.length ? <Empty t="No requests" /> : (
@@ -281,7 +282,7 @@ function Companies() {
           <div className="admin-table-wrap"><table className="admin-table">
             <thead><tr><th>Company</th><th>Contact</th><th>Country</th><th>Vessels</th><th>Registered</th><th>Approval</th><th /></tr></thead>
             <tbody>{data.items.map((c) => (
-              <tr key={c.id}><td><strong>{c.name}</strong></td><td>{c.contactEmail}<br /><small>{c.phone}</small></td><td>{c.country ?? '—'}</td><td>{c.vesselCount}</td>
+              <tr key={c.id}><td><strong>{c.name}</strong></td><td>{c.contactEmail}<br /><small>{c.phone}</small></td><td>{countryName(c.country)}</td><td>{c.vesselCount}</td>
                 <td>{day(c.created)}</td><td><StatusBadge status={c.approvalStatus} />{c.rejectionReason && <><br /><small>{c.rejectionReason}</small></>}</td>
                 <td><div className="admin-actions-cell">
                   {c.approvalStatus !== 'Approved' && <button className="admin-btn-sm success" onClick={() => void approve(c)}>Approve</button>}

@@ -161,6 +161,8 @@ public class CharterAdminService : ICharterAdminService
     {
         var vessel = await _db.Vessels.FirstOrDefaultAsync(v => v.Id == id && v.CompanyId != null, ct)
                      ?? throw CharterException.NotFound("The vessel");
+        if (approve && !await _db.Companies.AnyAsync(c => c.Id == vessel.CompanyId && c.ApprovalStatus == ApprovalState.Approved, ct))
+            throw CharterException.Conflict("Approve the vessel's company first. A vessel can't be published before its company is approved.");
         vessel.ApprovalStatus = approve ? ApprovalState.Approved : ApprovalState.Rejected;
         await _db.SaveChangesAsync(ct);
         await _notifier.VesselReviewedAsync(vessel, ct);
@@ -192,8 +194,19 @@ public class CharterAdminService : ICharterAdminService
             entity.Name = r.Name.Trim();
         }
 
-        if (r.Phone is not null) entity.Phone = r.Phone.Trim();
-        if (r.Country is not null) entity.Country = r.Country.Trim();
+        if (r.Country is not null)
+        {
+            var c = r.Country.Trim().ToUpperInvariant();
+            if (!System.Text.RegularExpressions.Regex.IsMatch(c, "^[A-Z]{2}$")) throw new CharterException("Pick a country from the list.");
+            entity.Country = c;
+        }
+        if (r.Phone is not null)
+        {
+            var p = r.Phone.Trim();
+            if (!System.Text.RegularExpressions.Regex.IsMatch(p, @"^\+[0-9]{7,15}$"))
+                throw new CharterException("Enter a valid phone number with its country code, e.g. +201001234567.");
+            entity.Phone = p;
+        }
         if (r.Description is not null) entity.Description = r.Description.Trim();
         await _db.SaveChangesAsync(ct);
         return ToDto(entity, (await VesselCountsAsync([entity.Id], ct)).GetValueOrDefault(entity.Id));
@@ -204,6 +217,8 @@ public class CharterAdminService : ICharterAdminService
         Currency = await _settings.GetCurrencyAsync(ct),
         Areas = await _settings.GetAreasAsync(ct),
         VesselTypes = CharterVesselTypes.Concrete,
+        SpecFields = CharterSpecs.ByType,
+        DocumentTypes = CharterDocumentTypes.All,
         VesselStatuses = VesselStatusLabels.All,
         CancellationRules = await _settings.GetCancellationRulesAsync(ct),
     };

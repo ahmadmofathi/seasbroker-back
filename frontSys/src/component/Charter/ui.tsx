@@ -63,7 +63,7 @@ const STATUS_TONE: Record<string, string> = {
   Busy: 'gray', Inactive: 'gray', Withdrawn: 'gray', Draft: 'gray', Expired: 'gray', Cancelled: 'gray',
   UnderMaintenance: 'red', Rejected: 'red', Declined: 'red',
   Pending: 'amber', PendingConfirmation: 'amber', Requested: 'amber', Submitted: 'blue', UnderReview: 'amber',
-  QuotationSent: 'blue', InProgress: 'blue',
+  QuotationRequested: 'amber', QuotationSent: 'blue', InProgress: 'blue',
 };
 
 export function StatusBadge({ status }: { status: string }) {
@@ -132,7 +132,7 @@ export function VesselImage({ vessel, className = '' }: { vessel: Pick<CharterVe
   return first
     ? <img className={`ch-vessel-img ${className}`} src={imageUrl(first)} alt={vessel.name} loading="lazy" />
     : <div className={`ch-vessel-img placeholder ${className}`} aria-label={`${vessel.name} (no photo)`}>
-        <i className={vessel.vesselType === 'Tugboat' ? 'ri-anchor-line' : 'ri-ship-2-line'} />
+        <i className={/Tug|AHT/.test(vessel.vesselType) ? 'ri-anchor-line' : 'ri-ship-2-line'} />
       </div>;
 }
 
@@ -201,6 +201,53 @@ export function MatchCard({ match, actions }: { match: CharterMatch; actions?: R
   );
 }
 
+const STATUS_DOT: Record<string, string> = { Available: 'green', Busy: 'gray', UnderMaintenance: 'red', Inactive: 'gray' };
+
+/** Compact list row for a ranked match: photo + name + capacity + the two prices that matter, actions on the right. */
+export function MatchRow({ match, actions }: { match: CharterMatch; actions?: ReactNode }) {
+  const v = match.vessel;
+  if (!v) return null;
+  const { costs } = match;
+  return (
+    <article className={`ch-row${match.rank === 1 ? ' best' : ''}`}>
+      <div className="ch-row-media">
+        <span className={`ch-rank${match.rank === 1 ? ' best' : ''}`}>
+          {match.rank === 1 && <i className="ri-trophy-fill" />} #{match.rank} Match
+        </span>
+        <VesselImage vessel={v} />
+      </div>
+      <div className="ch-row-main">
+        <h3>{v.companyName}{v.companyApprovalStatus === 'Approved' && <i className="ri-checkbox-circle-fill ch-verified" title="Verified company" />}</h3>
+        <p className="ch-muted">{v.vesselType}</p>
+        <p className="ch-row-cap">
+          <span className="ch-row-cap-text"><i className="ri-stack-line" /> Capacity: {v.capacity.toLocaleString()} Tons</span>
+          <span className={`ch-row-status ${STATUS_DOT[v.availabilityStatus] ?? 'gray'}`}><span className={`ch-dot ${STATUS_DOT[v.availabilityStatus] ?? 'gray'}`} /> {humanize(v.availabilityStatus)}</span>
+        </p>
+      </div>
+      <div className="ch-row-price">
+        <small><i className="ri-price-tag-3-line" /> Rental Rate</small>
+        <strong>{money(costs.dailyRate, costs.currency)} <span className="unit">/ day</span></strong>
+      </div>
+      <div className="ch-row-price">
+        <small><i className="ri-truck-line" /> Mob. &amp; Demob.</small>
+        <strong>{money(costs.mobilizationCost + costs.demobilizationCost, costs.currency)}</strong>
+      </div>
+      <div className="ch-row-actions">
+        <Link className="ch-btn primary sm" to={`/charter/vessels/${v.id}`}>View Details <i className="ri-arrow-right-line" /></Link>
+        {actions}
+      </div>
+    </article>
+  );
+}
+
+/** "Booked 12 Jan 2027 → 20 Feb 2027" lines so a booked vessel never just reads Available. */
+export function BookedPeriods({ periods }: { periods: { from: string; to: string }[] }) {
+  if (periods.length === 0) return null;
+  return (
+    <p className="ch-booked"><i className="ri-calendar-event-line" /> Booked: {periods.slice(0, 3).map((p) => `${day(p.from)} → ${day(p.to)}`).join(' · ')}{periods.length > 3 ? ` +${periods.length - 3} more` : ''}</p>
+  );
+}
+
 export function VesselCard({ vessel }: { vessel: CharterVessel }) {
   return (
     <article className="ch-card vessel">
@@ -213,6 +260,7 @@ export function VesselCard({ vessel }: { vessel: CharterVessel }) {
         <h3>{vessel.name}</h3>
         <p className="ch-muted">{vessel.vesselType} · {vessel.capacity.toLocaleString()} t</p>
         <p className="ch-muted"><i className="ri-map-pin-2-line" /> {vessel.operatingArea ?? '—'}</p>
+        <BookedPeriods periods={vessel.bookedPeriods} />
         <div className="ch-card-foot">
           <div><small>Daily rate</small><strong>{money(vessel.dailyRate, vessel.currency)}</strong></div>
           <Link className="ch-btn ghost sm" to={`/charter/vessels/${vessel.id}`}>View details</Link>

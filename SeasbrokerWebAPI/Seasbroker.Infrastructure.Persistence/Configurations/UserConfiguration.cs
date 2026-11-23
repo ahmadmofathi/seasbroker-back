@@ -17,6 +17,11 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(u => u.DisplayName)
             .HasMaxLength(200);
 
+        builder.Property(u => u.CompanyName).HasMaxLength(200);
+        builder.Property(u => u.Country).HasMaxLength(100);
+        builder.Property(u => u.ProjectField).HasMaxLength(200);
+        builder.Property(u => u.JobRole).HasMaxLength(100);
+
         builder.Property(u => u.Created)
             .IsRequired();
 

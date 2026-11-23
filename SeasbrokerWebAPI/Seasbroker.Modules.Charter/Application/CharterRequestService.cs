@@ -179,7 +179,7 @@ public class CharterRequestService : ICharterRequestService
     public async Task<PagedResult<CharterRequestDto>> ListForCompanyAsync(Company company, int page, int perPage, CancellationToken ct)
     {
         var query = RelevantToCompany(company.Id);
-        var result = await PageAsync(query, page, perPage, ct, includeClient: false);
+        var result = await PageAsync(query, page, perPage, ct);
         return result;
     }
 
@@ -300,7 +300,7 @@ public class CharterRequestService : ICharterRequestService
 
         if (!string.IsNullOrWhiteSpace(vesselType) &&
             vesselType != CharterVesselTypes.Any && !CharterVesselTypes.Concrete.Contains(vesselType))
-            errors.Add("Vessel type must be 'Supply Boat', 'Tugboat' or 'Any'.");
+            errors.Add("Vessel type must be one of the available types or 'Any'.");
 
         if (durationDays is < 1 or > 365) errors.Add("Duration must be between 1 and 365 days.");
         if (capacity <= 0 || double.IsNaN(capacity) || double.IsInfinity(capacity)) errors.Add("Required capacity must be greater than zero.");
@@ -330,7 +330,7 @@ public class CharterRequestService : ICharterRequestService
 
         var clients = includeClient
             ? await _db.Users.AsNoTracking().Where(u => clientIds.Contains(u.Id))
-                .Select(u => new { u.Id, u.DisplayName, u.Email }).ToDictionaryAsync(u => u.Id, ct)
+                .ToDictionaryAsync(u => u.Id, ct)
             : [];
         var quoteCounts = await _db.CharterQuotations.AsNoTracking().Where(q => ids.Contains(q.CharterRequestId))
             .GroupBy(q => q.CharterRequestId).Select(g => new { g.Key, Count = g.Count() }).ToDictionaryAsync(g => g.Key, g => g.Count, ct);
@@ -342,6 +342,7 @@ public class CharterRequestService : ICharterRequestService
             ClientUserId = r.ClientUserId,
             ClientName = clients.GetValueOrDefault(r.ClientUserId)?.DisplayName,
             ClientEmail = clients.GetValueOrDefault(r.ClientUserId)?.Email,
+            Client = CharterMapper.ClientProfile(clients.GetValueOrDefault(r.ClientUserId)),
             Area = r.Area,
             VesselType = r.VesselType,
             DurationDays = r.DurationDays,

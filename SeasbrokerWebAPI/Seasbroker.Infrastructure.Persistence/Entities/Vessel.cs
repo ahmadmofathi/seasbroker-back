@@ -46,6 +46,15 @@ public class Vessel : AuditableEntity
 
     public string? OperatingArea { get; set; }
 
+    public int? YearBuilt { get; set; }
+
+    public string? ClassSociety { get; set; }
+
+    public int? CrewCount { get; set; }
+
+    /// <summary>Type-specific technical specifications as a JSON object (key -> value); keys come from CharterSpecs.</summary>
+    public string? SpecsJson { get; set; }
+
     public decimal? DailyRate { get; set; }
 
     public decimal? MobilizationCost { get; set; }

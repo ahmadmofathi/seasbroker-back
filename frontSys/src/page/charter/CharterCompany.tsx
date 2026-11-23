@@ -2,11 +2,14 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { companyApi } from '../../api/charter';
 import type { CharterQuotation, CharterVessel } from '../../api/charter';
+import ChatPanel from '../../component/Charter/ChatPanel';
 import VesselFormModal from '../../component/Charter/VesselFormModal';
-import { Empty, ErrorBox, Loading, Modal, StatusBadge, VesselImage, day, money, useLoad } from '../../component/Charter/ui';
+import { BookedPeriods, Empty, ErrorBox, Loading, Modal, StatusBadge, VesselImage, day, money, useLoad } from '../../component/Charter/ui';
 import { useCharterConfig } from '../../component/Charter/SearchPanel';
 import { useAlert } from '../../context/AlertContext';
 import { formatApiError } from '../../utils/formatApiError';
+import { countryName, countryByIso, toE164, validatePhone } from '../../data/countries';
+import { CountrySelect, PhoneField } from '../../component/Charter/CountryPhone';
 
 type Tab = 'fleet' | 'requests' | 'quotations' | 'bookings' | 'profile';
 
@@ -16,6 +19,7 @@ const CharterCompany: React.FC = () => {
   const [tab, setTab] = useState<Tab>('fleet');
   const [editing, setEditing] = useState<CharterVessel | null | 'new'>(null);
   const [quoting, setQuoting] = useState<CharterQuotation | null>(null);
+  const [chatting, setChatting] = useState<CharterQuotation | null>(null);
 
   const profile = useLoad(() => companyApi.profile(), []);
   const vessels = useLoad(() => companyApi.vessels(), []);
@@ -73,13 +77,17 @@ const CharterCompany: React.FC = () => {
           {vessels.loading && <Loading />}
           {vessels.error && <ErrorBox message={vessels.error} onRetry={() => void vessels.reload()} />}
           {vessels.data && (vessels.data.items.length === 0
-            ? <Empty icon="ri-ship-2-line" title="No vessels yet">Register your first supply boat or tugboat to start receiving requests.</Empty>
+            ? <Empty icon="ri-ship-2-line" title="No vessels yet">Register your first vessel to start receiving requests.</Empty>
             : <div className="ch-grid">{vessels.data.items.map((v) => (
                 <article className="ch-card vessel" key={v.id}>
                   <div className="ch-card-media"><VesselImage vessel={v} /><span className="ch-card-status"><StatusBadge status={v.status} /></span></div>
                   <div className="ch-card-body">
                     <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}><h3>{v.name}</h3><StatusBadge status={v.approvalStatus} /></div>
                     <p className="ch-muted">{v.vesselType} · {v.capacity.toLocaleString()} t · {v.operatingArea}</p>
+                    {v.approvalStatus !== 'Approved' && v.companyApprovalStatus !== 'Approved' && (
+                      <p className="ch-note" style={{ margin: '6px 0' }}>Not published: your company has to be approved first, then the vessel.</p>
+                    )}
+                    <BookedPeriods periods={v.bookedPeriods} />
                     <p className="ch-muted">{money(v.dailyRate, v.currency)}/day · mob {money(v.mobilizationCost, v.currency)} · demob {money(v.demobilizationCost, v.currency)}</p>
                     <div className="ch-card-actions">
                       <button className="ch-btn ghost sm" onClick={() => { setEditing(v); }}>Edit</button>
@@ -119,13 +127,14 @@ const CharterCompany: React.FC = () => {
                 <tbody>{quotations.data.items.map((q) => (
                   <tr key={q.id}>
                     <td><strong>{q.requestReference}</strong><br /><small className="ch-muted">{q.area}</small></td>
-                    <td>{q.clientName ?? '—'}</td><td>{q.vessel?.name}</td>
+                    <td>{q.clientName ?? '—'}{q.client?.companyName && <><br /><small className="ch-muted">{q.client.companyName}</small></>}</td><td>{q.vessel?.name}</td>
                     <td>{day(q.startDate)} · {q.costs.durationDays}d</td>
                     <td>{money(q.costs.estimatedTotalCost, q.costs.currency)}</td>
                     <td>{q.status === 'Submitted' ? day(q.validUntil) : '—'}</td>
                     <td><StatusBadge status={q.status} /></td>
                     <td><div className="actions">
                       {q.status === 'Requested' && <><button className="ch-btn primary sm" onClick={() => { setQuoting(q); }}>Quote</button><button className="ch-btn danger sm" onClick={() => void decline(q)}>Decline</button></>}
+                      {q.status !== 'Withdrawn' && <button className="ch-btn ghost sm" onClick={() => { setChatting(q); }}><i className="ri-chat-3-line" /> Chat</button>}
                       {q.status === 'Accepted' && <span className="ch-muted">See bookings</span>}
                     </div></td>
                   </tr>))}</tbody></table></div>)}
@@ -152,6 +161,11 @@ const CharterCompany: React.FC = () => {
       </div>
 
       {editing && <VesselFormModal vessel={editing === 'new' ? null : editing} onClose={() => { setEditing(null); }} onSaved={() => void vessels.reload()} />}
+      {chatting && (
+        <Modal title={`Chat · ${chatting.requestReference}`} onClose={() => { setChatting(null); }}>
+          <ChatPanel load={() => companyApi.messages(chatting.id)} send={(b) => companyApi.sendMessage(chatting.id, b)} />
+        </Modal>
+      )}
       {quoting && <QuoteModal q={quoting} onClose={() => { setQuoting(null); }} onDone={() => { setQuoting(null); void Promise.all([quotations.reload(), requests.reload()]); }} />}
     </section>
   );
@@ -195,6 +209,12 @@ const QuoteModal: React.FC<{ q: CharterQuotation; onClose: () => void; onDone: (
         <h3>Client requirements</h3>
         <dl className="ch-facts">
           <div><dt>Client</dt><dd>{q.clientName ?? '—'}</dd></div><div><dt>Vessel</dt><dd>{q.vessel?.name}</dd></div>
+          {q.client?.companyName && <div><dt>Client company</dt><dd>{q.client.companyName}</dd></div>}
+          {q.client?.jobRole && <div><dt>Role</dt><dd>{q.client.jobRole}</dd></div>}
+          {q.client?.projectField && <div><dt>Project / field</dt><dd>{q.client.projectField}</dd></div>}
+          {q.client?.country && <div><dt>Country</dt><dd>{countryName(q.client.country)}</dd></div>}
+          {q.client?.phone && <div><dt>Phone</dt><dd>{q.client.phone}</dd></div>}
+          {q.client?.email && <div><dt>Email</dt><dd>{q.client.email}</dd></div>}
           <div><dt>Area</dt><dd>{q.area}</dd></div><div><dt>Required capacity</dt><dd>{q.requiredCapacity.toLocaleString()} t</dd></div>
           <div><dt>Start</dt><dd>{day(q.startDate)}</dd></div><div><dt>Duration</dt><dd>{q.costs.durationDays} days</dd></div>
           {q.matchScore != null && <div><dt>Matching score</dt><dd>{q.matchScore}%</dd></div>}
@@ -217,14 +237,25 @@ const QuoteModal: React.FC<{ q: CharterQuotation; onClose: () => void; onDone: (
   );
 };
 
+/** Shows a stored +E.164 phone without its country code, so the field matches the country picker. */
+const stripDial = (phone?: string | null, iso?: string | null): string => {
+  const c = countryByIso(iso);
+  const p = phone ?? '';
+  return c && p.startsWith(`+${c.dial}`) ? p.slice(c.dial.length + 1) : p.replace(/^\+/, '');
+};
+
 const ProfileForm: React.FC<{ initial: { name: string; phone?: string | null; country?: string | null; description?: string | null; contactEmail: string; approvalStatus: string }; onSaved: () => void }> = ({ initial, onSaved }) => {
   const alert = useAlert();
-  const [f, setF] = useState({ name: initial.name, phone: initial.phone ?? '', country: initial.country ?? '', description: initial.description ?? '' });
+  const [f, setF] = useState({ name: initial.name, phone: stripDial(initial.phone, initial.country), country: countryByIso(initial.country) ? initial.country! : '', description: initial.description ?? '' });
   const [busy, setBusy] = useState(false);
   const set = (k: keyof typeof f, v: string) => { setF((p) => ({ ...p, [k]: v })); };
   const save = async (e: React.FormEvent) => {
-    e.preventDefault(); setBusy(true);
-    try { await companyApi.updateProfile(f); alert.success('Profile saved.'); onSaved(); } catch (err) { alert.error(formatApiError(err)); } finally { setBusy(false); }
+    e.preventDefault();
+    const country = countryByIso(f.country);
+    const problem = !country ? 'Pick a country from the list.' : validatePhone(country, f.phone);
+    if (problem || !country) { alert.error(problem ?? 'Pick a country from the list.'); return; }
+    setBusy(true);
+    try { await companyApi.updateProfile({ ...f, phone: toE164(country, f.phone) }); alert.success('Profile saved.'); onSaved(); } catch (err) { alert.error(formatApiError(err)); } finally { setBusy(false); }
   };
   return (
     <form className="ch-form-card" style={{ maxWidth: 680 }} onSubmit={(e) => void save(e)}>
@@ -232,8 +263,8 @@ const ProfileForm: React.FC<{ initial: { name: string; phone?: string | null; co
         <label className="ch-field full"><span>Company name</span><input className="ch-input" required value={f.name} onChange={(e) => { set('name', e.target.value); }} /></label>
         <label className="ch-field"><span>Contact email</span><input className="ch-input" disabled value={initial.contactEmail} /></label>
         <label className="ch-field"><span>Approval</span><div><StatusBadge status={initial.approvalStatus} /></div></label>
-        <label className="ch-field"><span>Phone</span><input className="ch-input" value={f.phone} onChange={(e) => { set('phone', e.target.value); }} /></label>
-        <label className="ch-field"><span>Country</span><input className="ch-input" value={f.country} onChange={(e) => { set('country', e.target.value); }} /></label>
+        <CountrySelect required value={f.country} onChange={(iso) => { set('country', iso); }} />
+        <PhoneField country={f.country} value={f.phone} onChange={(v) => { set('phone', v); }} />
         <label className="ch-field full"><span>About the company</span><textarea className="ch-input" maxLength={2000} value={f.description} onChange={(e) => { set('description', e.target.value); }} /></label>
       </div>
       <button className="ch-btn primary" style={{ marginTop: 18 }} disabled={busy}>{busy ? 'Saving…' : 'Save profile'}</button>

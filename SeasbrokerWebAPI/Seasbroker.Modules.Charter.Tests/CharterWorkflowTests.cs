@@ -180,10 +180,11 @@ public class CharterQuotationAndBookingTests
 
         var requested = await Request(s);
         Assert.Equal(CharterQuotationStatus.Requested, requested.Status);
-        Assert.Equal(CharterRequestStatus.QuotationSent, w.Db.CharterRequests.Single().Status);
+        Assert.Equal(CharterRequestStatus.QuotationRequested, w.Db.CharterRequests.Single().Status);
 
         var submitted = await Submit(s, requested.Id, rate: 900);
         Assert.Equal(CharterQuotationStatus.Submitted, submitted.Status);
+        Assert.Equal(CharterRequestStatus.QuotationSent, w.Db.CharterRequests.Single().Status);
         Assert.Equal(9000m, submitted.Costs.TotalRentalCost);
         Assert.Equal(9150m, submitted.Costs.EstimatedTotalCost);
         Assert.True(submitted.ValidUntil > DateTime.UtcNow);

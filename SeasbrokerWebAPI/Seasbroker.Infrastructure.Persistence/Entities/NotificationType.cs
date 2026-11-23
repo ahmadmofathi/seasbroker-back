@@ -38,6 +38,10 @@ public static class NotificationType
 
     public const string CharterApprovalChanged = "CharterApprovalChanged";
 
+    public const string CharterChatMessage = "CharterChatMessage";
+
+    public const string CharterDocumentExpiring = "CharterDocumentExpiring";
+
     public const string NewChatMessage = "NewChatMessage";
 
     public const string SystemNotification = "SystemNotification";

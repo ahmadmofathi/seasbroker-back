@@ -19,13 +19,16 @@ public static class DependencyInjection
         services.AddScoped<ICharterVesselService, CharterVesselService>();
         services.AddScoped<ICharterMatchingService, CharterMatchingService>();
         services.AddScoped<ICharterNotifier, CharterNotifier>();
+        services.AddSingleton<ICharterEmailSender, SmtpCharterEmailSender>();
         services.AddScoped<CharterMapper>();
         services.AddScoped<ICharterRequestService, CharterRequestService>();
         services.AddScoped<ICharterQuotationService, CharterQuotationService>();
         services.AddScoped<ICharterBookingService, CharterBookingService>();
         services.AddScoped<ICharterAdminService, CharterAdminService>();
+        services.AddScoped<ICharterChatService, CharterChatService>();
 
         services.AddHostedService<CharterRuleSeeder>();
+        services.AddHostedService<VesselDocumentReminder>();
 
         services.AddExceptionHandler<CharterExceptionHandler>();
         services.AddProblemDetails();

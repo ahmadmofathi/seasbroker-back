@@ -31,7 +31,7 @@ const CharterMyRequests: React.FC = () => {
             <div style={{ marginBottom: 14, maxWidth: 240 }}>
               <select className="ch-input" aria-label="Filter by status" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
                 <option value="">All statuses</option>
-                {['Draft', 'UnderReview', 'Matched', 'QuotationSent', 'Accepted', 'Rejected', 'Cancelled', 'Completed'].map((s) => <option key={s} value={s}>{s.replace(/([a-z])([A-Z])/g, '$1 $2')}</option>)}
+                {['Draft', 'UnderReview', 'Matched', 'QuotationRequested', 'QuotationSent', 'Accepted', 'Rejected', 'Cancelled', 'Completed'].map((s) => <option key={s} value={s}>{s.replace(/([a-z])([A-Z])/g, '$1 $2')}</option>)}
               </select>
             </div>
             {requests.loading && <Loading />}

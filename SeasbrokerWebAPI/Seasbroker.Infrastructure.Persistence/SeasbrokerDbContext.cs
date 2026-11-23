@@ -40,6 +40,10 @@ public class SeasbrokerDbContext : IdentityDbContext<User, Role, Guid>
 
     public DbSet<VesselImage> VesselImages => Set<VesselImage>();
 
+    public DbSet<VesselDocument> VesselDocuments => Set<VesselDocument>();
+
+    public DbSet<CharterMessage> CharterMessages => Set<CharterMessage>();
+
     public DbSet<CharterRequest> CharterRequests => Set<CharterRequest>();
 
     public DbSet<CharterMatchResult> CharterMatchResults => Set<CharterMatchResult>();

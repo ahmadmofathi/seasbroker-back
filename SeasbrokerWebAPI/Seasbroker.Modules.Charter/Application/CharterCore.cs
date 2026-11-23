@@ -17,6 +17,7 @@ public static class CharterConstants
     public const int MaxPerPage = 100;
     public const int MaxVesselImages = 8;
     public const long MaxImageBytes = 5 * 1024 * 1024;
+    public const long MaxDocumentBytes = 10 * 1024 * 1024;
     public static readonly string[] AllowedImageTypes = ["image/jpeg", "image/png", "image/webp"];
 }
 
@@ -117,8 +118,9 @@ public static class CharterRules
         [CharterRequestStatus.Draft] = [CharterRequestStatus.Submitted, CharterRequestStatus.Cancelled],
         [CharterRequestStatus.Submitted] = [CharterRequestStatus.UnderReview, CharterRequestStatus.Matched, CharterRequestStatus.Cancelled],
         [CharterRequestStatus.UnderReview] = [CharterRequestStatus.Matched, CharterRequestStatus.Rejected, CharterRequestStatus.Cancelled],
-        [CharterRequestStatus.Matched] = [CharterRequestStatus.QuotationSent, CharterRequestStatus.UnderReview, CharterRequestStatus.Rejected, CharterRequestStatus.Cancelled],
-        [CharterRequestStatus.QuotationSent] = [CharterRequestStatus.Matched, CharterRequestStatus.Accepted, CharterRequestStatus.Cancelled],
+        [CharterRequestStatus.Matched] = [CharterRequestStatus.QuotationRequested, CharterRequestStatus.UnderReview, CharterRequestStatus.Rejected, CharterRequestStatus.Cancelled],
+        [CharterRequestStatus.QuotationRequested] = [CharterRequestStatus.QuotationSent, CharterRequestStatus.Matched, CharterRequestStatus.Accepted, CharterRequestStatus.Cancelled],
+        [CharterRequestStatus.QuotationSent] = [CharterRequestStatus.QuotationRequested, CharterRequestStatus.Matched, CharterRequestStatus.Accepted, CharterRequestStatus.Cancelled],
         [CharterRequestStatus.Accepted] = [CharterRequestStatus.Completed, CharterRequestStatus.Cancelled],
     };
 

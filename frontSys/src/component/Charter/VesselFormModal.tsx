@@ -1,9 +1,10 @@
 import { useRef, useState } from 'react';
-import { companyApi, imageUrl } from '../../api/charter';
+import { companyApi, imageUrl, openDocument } from '../../api/charter';
 import type { CharterVessel, SaveVesselBody } from '../../api/charter';
 import { useAlert } from '../../context/AlertContext';
 import { formatApiError } from '../../utils/formatApiError';
 import { useCharterConfig } from './SearchPanel';
+import { CountrySelect } from './CountryPhone';
 import { Loading, Modal, day, todayIso, useLoad } from './ui';
 
 interface Props { vessel: CharterVessel | null; onClose: () => void; onSaved: () => void }
@@ -14,7 +15,11 @@ const toForm = (v: CharterVessel | null) => ({
   dailyRate: v?.dailyRate != null ? String(v.dailyRate) : '', mobilizationCost: String(v?.mobilizationCost ?? 0),
   demobilizationCost: String(v?.demobilizationCost ?? 0), status: v?.status ?? 'Available',
   flagCountry: v?.flagCountry ?? '', notes: v?.notes ?? '',
+  currentPort: v?.currentPort ?? '', yearBuilt: v?.yearBuilt != null ? String(v.yearBuilt) : '',
+  classSociety: v?.classSociety ?? '', crewCount: v?.crewCount != null ? String(v.crewCount) : '',
 });
+
+type SpecValues = Record<string, string | number | boolean>;
 
 /** Create/edit a vessel; once it exists, photos and availability windows can be managed too. */
 const VesselFormModal: React.FC<Props> = ({ vessel, onClose, onSaved }) => {
@@ -25,6 +30,10 @@ const VesselFormModal: React.FC<Props> = ({ vessel, onClose, onSaved }) => {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [win, setWin] = useState({ from: '', to: '' });
+  const [specs, setSpecs] = useState<SpecValues>(vessel?.specs ?? {});
+  const [doc, setDoc] = useState({ docType: '', expiresOn: '' });
+  const docRef = useRef<HTMLInputElement>(null);
+  const fields = config?.specFields[f.vesselType] ?? [];
   const fileRef = useRef<HTMLInputElement>(null);
   const windows = useLoad(() => (current ? companyApi.windows(current.id) : Promise.resolve([])), [current?.id]);
   const set = (k: keyof typeof f, v: string) => { setF((p) => ({ ...p, [k]: v })); };
@@ -37,6 +46,11 @@ const VesselFormModal: React.FC<Props> = ({ vessel, onClose, onSaved }) => {
       name: f.name.trim(), imoNumber: f.imoNumber.trim(), vesselType: f.vesselType, capacity: Number(f.capacity),
       operatingArea: f.operatingArea, dailyRate: Number(f.dailyRate), mobilizationCost: Number(f.mobilizationCost || 0),
       demobilizationCost: Number(f.demobilizationCost || 0), status: f.status, flagCountry: f.flagCountry.trim(), notes: f.notes.trim(),
+      currentPort: f.currentPort.trim() || undefined,
+      yearBuilt: f.yearBuilt ? Number(f.yearBuilt) : undefined, classSociety: f.classSociety.trim() || undefined,
+      crewCount: f.crewCount ? Number(f.crewCount) : undefined,
+      // Only this type's fields are sent; blank ones are left out.
+      specs: Object.fromEntries(fields.filter((s) => specs[s.key] !== undefined && specs[s.key] !== '').map((s) => [s.key, specs[s.key]])),
     };
     try {
       if (current) {
@@ -80,7 +94,9 @@ const VesselFormModal: React.FC<Props> = ({ vessel, onClose, onSaved }) => {
       <form id="vessel-form" className="ch-form-grid" onSubmit={(e) => void save(e)}>
         <label className="ch-field full"><span>Vessel name *</span><input className="ch-input" required maxLength={200} value={f.name} onChange={(e) => { set('name', e.target.value); }} /></label>
         <label className="ch-field"><span>Type *</span>
-          <select className="ch-input" value={f.vesselType} onChange={(e) => { set('vesselType', e.target.value); }}><option>Supply Boat</option><option>Tugboat</option></select></label>
+          <select className="ch-input" value={f.vesselType} onChange={(e) => { set('vesselType', e.target.value); }}>
+            {(config?.vesselTypes ?? [f.vesselType]).map((t) => <option key={t}>{t}</option>)}
+          </select></label>
         <label className="ch-field"><span>IMO number</span><input className="ch-input" inputMode="numeric" maxLength={7} value={f.imoNumber} onChange={(e) => { set('imoNumber', e.target.value.replace(/\D/g, '')); }} /></label>
         <label className="ch-field"><span>Capacity / tonnage (t) *</span><input className="ch-input" type="number" required min={1} step="any" value={f.capacity} onChange={(e) => { set('capacity', e.target.value); }} /></label>
         <label className="ch-field"><span>Operating area *</span>
@@ -94,7 +110,32 @@ const VesselFormModal: React.FC<Props> = ({ vessel, onClose, onSaved }) => {
           </select></label>
         <label className="ch-field"><span>Mobilization cost ({config?.currency})</span><input className="ch-input" type="number" min={0} step="0.01" value={f.mobilizationCost} onChange={(e) => { set('mobilizationCost', e.target.value); }} /></label>
         <label className="ch-field"><span>Demobilization cost ({config?.currency})</span><input className="ch-input" type="number" min={0} step="0.01" value={f.demobilizationCost} onChange={(e) => { set('demobilizationCost', e.target.value); }} /></label>
-        <label className="ch-field"><span>Flag</span><input className="ch-input" value={f.flagCountry} onChange={(e) => { set('flagCountry', e.target.value); }} /></label>
+        <CountrySelect label="Flag" value={f.flagCountry} onChange={(iso) => { set('flagCountry', iso); }} />
+        <label className="ch-field"><span>Current port</span><input className="ch-input" maxLength={200} value={f.currentPort} onChange={(e) => { set('currentPort', e.target.value); }} /></label>
+        <label className="ch-field"><span>Year built</span><input className="ch-input" type="number" min={1900} max={new Date().getFullYear() + 1} value={f.yearBuilt} onChange={(e) => { set('yearBuilt', e.target.value); }} /></label>
+        <label className="ch-field"><span>Classification society</span><input className="ch-input" maxLength={100} placeholder="e.g. DNV, ABS, Lloyd's Register" value={f.classSociety} onChange={(e) => { set('classSociety', e.target.value); }} /></label>
+        <label className="ch-field"><span>Number of crew</span><input className="ch-input" type="number" min={0} value={f.crewCount} onChange={(e) => { set('crewCount', e.target.value); }} /></label>
+
+        {fields.length > 0 && <h4 className="full" style={{ fontSize: '1rem', margin: '10px 0 0' }}>{f.vesselType}: technical specifications</h4>}
+        {fields.map((s) => (
+          <label className="ch-field" key={s.key}>
+            <span>{s.label}{s.unit ? ` (${s.unit})` : ''}</span>
+            {s.kind === 'bool' ? (
+              <select className="ch-input" value={specs[s.key] === undefined ? '' : String(specs[s.key])}
+                onChange={(e) => { setSpecs((p) => { const n = { ...p }; if (e.target.value === '') delete n[s.key]; else n[s.key] = e.target.value === 'true'; return n; }); }}>
+                <option value="">Not specified</option><option value="true">Yes</option><option value="false">No</option>
+              </select>
+            ) : s.kind === 'choice' ? (
+              <select className="ch-input" value={String(specs[s.key] ?? '')} onChange={(e) => { setSpecs((p) => ({ ...p, [s.key]: e.target.value })); }}>
+                <option value="">Not specified</option>{s.options?.map((o) => <option key={o}>{o}</option>)}
+              </select>
+            ) : (
+              <input className="ch-input" type={s.kind === 'number' ? 'number' : 'text'} min={s.kind === 'number' ? 0 : undefined} step="any"
+                value={String(specs[s.key] ?? '')}
+                onChange={(e) => { setSpecs((p) => ({ ...p, [s.key]: s.kind === 'number' && e.target.value !== '' ? Number(e.target.value) : e.target.value })); }} />
+            )}
+          </label>
+        ))}
         <label className="ch-field full"><span>Description</span><textarea className="ch-input" maxLength={2000} value={f.notes} onChange={(e) => { set('notes', e.target.value); }} /></label>
         {error && <div className="ch-alert full" role="alert"><i className="ri-error-warning-line" /> {error}</div>}
       </form>
@@ -125,6 +166,30 @@ const VesselFormModal: React.FC<Props> = ({ vessel, onClose, onSaved }) => {
             <i className="ri-image-add-line" /> Add photo
           </button>
           <p className="ch-muted" style={{ marginTop: 6 }}>JPEG, PNG or WebP, up to 5 MB each.</p>
+
+          <h4 style={{ fontSize: '1rem', margin: '22px 0 8px' }}>Certificates &amp; insurance (PDF)</h4>
+          <p className="ch-muted" style={{ marginBottom: 10 }}>Class certificate, P&amp;I and H&amp;M insurance, ISM, ISPS and safety certificates. Each needs an expiry date; you are reminded a month before it expires.</p>
+          {current.documents.map((d) => (
+            <div key={d.id} style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6, flexWrap: 'wrap' }}>
+              <strong>{d.docType}</strong><span>expires {day(d.expiresOn)}</span>
+              {d.expired ? <span className="ch-badge red">Expired</span> : d.expiringSoon ? <span className="ch-badge amber">Expires soon</span> : null}
+              <button type="button" className="ch-link" onClick={() => void guard(() => openDocument(current.id, d.id))}>Open</button>
+              <button type="button" className="ch-link" onClick={() => void guard(async () => { await companyApi.removeDocument(current.id, d.id); setCurrent(await companyApi.vessel(current.id)); }, 'Document removed.')}>Remove</button>
+            </div>
+          ))}
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'end', marginTop: 8 }}>
+            <label className="ch-field"><span>Document</span>
+              <select className="ch-input" value={doc.docType} onChange={(e) => { setDoc({ ...doc, docType: e.target.value }); }}>
+                <option value="">Select…</option>{config?.documentTypes.map((t) => <option key={t}>{t}</option>)}
+              </select></label>
+            <label className="ch-field"><span>Expiry date</span><input className="ch-input" type="date" value={doc.expiresOn} onChange={(e) => { setDoc({ ...doc, expiresOn: e.target.value }); }} /></label>
+            <input ref={docRef} type="file" accept="application/pdf,.pdf" hidden onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) void guard(async () => { setCurrent(await companyApi.addDocument(current.id, file, doc.docType, doc.expiresOn)); setDoc({ docType: '', expiresOn: '' }); }, 'Document uploaded.');
+              if (docRef.current) docRef.current.value = '';
+            }} />
+            <button type="button" className="ch-btn ghost sm" disabled={!doc.docType || !doc.expiresOn} onClick={() => docRef.current?.click()}><i className="ri-upload-2-line" /> Upload PDF</button>
+          </div>
 
           <h4 style={{ fontSize: '1rem', margin: '22px 0 8px' }}>Availability windows</h4>
           <p className="ch-muted" style={{ marginBottom: 10 }}>Optional. With no windows the vessel is open-ended and only blocked by bookings. When you add windows, a charter must fit entirely inside one.</p>

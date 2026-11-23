@@ -18,10 +18,12 @@ public class CharterCompanyController : ControllerBase
     private readonly ICharterRequestService _requests;
     private readonly ICharterQuotationService _quotations;
     private readonly ICharterBookingService _bookings;
+    private readonly ICharterChatService _chat;
 
     public CharterCompanyController(
         ICharterUser user, ICharterAdminService admin, ICharterVesselService vessels,
-        ICharterRequestService requests, ICharterQuotationService quotations, ICharterBookingService bookings)
+        ICharterRequestService requests, ICharterQuotationService quotations, ICharterBookingService bookings,
+        ICharterChatService chat)
     {
         _user = user;
         _admin = admin;
@@ -29,6 +31,7 @@ public class CharterCompanyController : ControllerBase
         _requests = requests;
         _quotations = quotations;
         _bookings = bookings;
+        _chat = chat;
     }
 
     private Task<Seasbroker.Infrastructure.Persistence.Entities.Company> CompanyAsync(CancellationToken ct) => _user.RequireCompanyAsync(ct);
@@ -85,6 +88,26 @@ public class CharterCompanyController : ControllerBase
         return NoContent();
     }
 
+    [HttpPost("vessels/{id:guid}/documents")]
+    [RequestSizeLimit(11 * 1024 * 1024)]
+    public async Task<ActionResult<CharterVesselDto>> AddDocument(
+        Guid id, [FromForm] string? docType, [FromForm] DateTime expiresOn, IFormFile file, CancellationToken ct) =>
+        Ok(await _vessels.AddDocumentAsync(await CompanyAsync(ct), id, docType, expiresOn, file, ct));
+
+    [HttpDelete("vessels/{id:guid}/documents/{documentId:guid}")]
+    public async Task<IActionResult> RemoveDocument(Guid id, Guid documentId, CancellationToken ct)
+    {
+        await _vessels.RemoveDocumentAsync(await CompanyAsync(ct), id, documentId, ct);
+        return NoContent();
+    }
+
+    [HttpGet("vessels/{id:guid}/documents/{documentId:guid}")]
+    public async Task<IActionResult> Document(Guid id, Guid documentId, CancellationToken ct)
+    {
+        var (stream, name) = await _vessels.OpenDocumentAsync((await CompanyAsync(ct)).Id, id, documentId, ct);
+        return File(stream, "application/pdf", name);
+    }
+
     [HttpGet("vessels/{id:guid}/availability")]
     public async Task<ActionResult<IReadOnlyList<AvailabilityWindowDto>>> Windows(Guid id, CancellationToken ct) =>
         Ok(await _vessels.ListWindowsAsync(await CompanyAsync(ct), id, ct));
@@ -122,6 +145,14 @@ public class CharterCompanyController : ControllerBase
     [HttpGet("quotations/{id:guid}")]
     public async Task<ActionResult<CharterQuotationDto>> Quotation(Guid id, CancellationToken ct) =>
         Ok(await _quotations.GetForCompanyAsync(await CompanyAsync(ct), id, ct));
+
+    [HttpGet("quotations/{id:guid}/messages")]
+    public async Task<ActionResult<IReadOnlyList<CharterMessageDto>>> Messages(Guid id, CancellationToken ct) =>
+        Ok(await _chat.ListAsync(_user.RequireUserId(), id, ct));
+
+    [HttpPost("quotations/{id:guid}/messages")]
+    public async Task<ActionResult<CharterMessageDto>> SendMessage(Guid id, [FromBody] SendMessageRequest body, CancellationToken ct) =>
+        Ok(await _chat.SendAsync(_user.RequireUserId(), id, body.Body, ct));
 
     [HttpPost("quotations/{id:guid}/submit")]
     public async Task<ActionResult<CharterQuotationDto>> Submit(Guid id, [FromBody] SubmitQuotationRequest body, CancellationToken ct) =>

@@ -21,6 +21,8 @@ public interface ICharterNotifier
     Task RequestStatusChangedAsync(CharterRequest request, CancellationToken ct);
     Task CompanyReviewedAsync(Company company, CancellationToken ct);
     Task VesselReviewedAsync(Vessel vessel, CancellationToken ct);
+    Task ChatMessageAsync(CharterMessage message, CharterRequest request, Guid recipient, CancellationToken ct);
+    Task DocumentExpiringAsync(VesselDocument document, Vessel vessel, Guid ownerUserId, CancellationToken ct);
 }
 
 /// <summary>
@@ -34,13 +36,16 @@ public class CharterNotifier : ICharterNotifier
     private readonly INotificationDispatcher _dispatcher;
     private readonly INotificationRecipientResolver _recipients;
     private readonly ILogger<CharterNotifier> _logger;
+    private readonly ICharterEmailSender _email;
 
     public CharterNotifier(
         SeasbrokerDbContext db,
         INotificationDispatcher dispatcher,
         INotificationRecipientResolver recipients,
-        ILogger<CharterNotifier> logger)
+        ILogger<CharterNotifier> logger,
+        ICharterEmailSender email)
     {
+        _email = email;
         _db = db;
         _dispatcher = dispatcher;
         _recipients = recipients;
@@ -145,6 +150,14 @@ public class CharterNotifier : ICharterNotifier
             ok ? $"{v.Name} is approved and now listed." : $"{v.Name} was not approved.", new { vesselId = v.Id }, ct);
     }
 
+    public async Task ChatMessageAsync(CharterMessage m, CharterRequest r, Guid recipient, CancellationToken ct) =>
+        await SendAsync([recipient], $"chat:{m.Id}", NotificationType.CharterChatMessage, "New message",
+            $"New message on request {r.ReferenceNumber}.", new { requestId = r.Id, quotationId = m.QuotationId }, ct);
+
+    public async Task DocumentExpiringAsync(VesselDocument d, Vessel v, Guid ownerUserId, CancellationToken ct) =>
+        await SendAsync([ownerUserId], $"doc-expiring:{d.Id}", NotificationType.CharterDocumentExpiring, "Document expiring soon",
+            $"{d.DocType} for {v.Name} expires on {d.ExpiresOn:yyyy-MM-dd}. Upload a renewed copy.", new { vesselId = v.Id }, ct);
+
     private async Task<List<Guid>> CompanyOwnerAsync(Guid companyId, CancellationToken ct) =>
         await _db.Companies.AsNoTracking().Where(c => c.Id == companyId).Select(c => c.OwnerUserId).ToListAsync(ct);
 
@@ -167,6 +180,12 @@ public class CharterNotifier : ICharterNotifier
             }
 
             await _dispatcher.DispatchAsync(requests, ct);
+
+            // Same message by email, for the people who were actually notified (duplicates were skipped above).
+            var ids = requests.Select(r => r.UserId).ToList();
+            var emails = await _db.Users.AsNoTracking().Where(u => ids.Contains(u.Id)).Select(u => u.Email).ToListAsync(ct);
+            foreach (var to in emails.Where(e => !string.IsNullOrWhiteSpace(e)))
+                await _email.SendAsync(to!, title, message, ct);
         }
         catch (Exception ex)
         {

@@ -28,6 +28,17 @@ public class CharterMapper
         Currency = q.Currency,
     };
 
+    public static ClientProfileDto? ClientProfile(User? u) => u is null ? null : new ClientProfileDto
+    {
+        Name = u.DisplayName,
+        Email = u.Email,
+        CompanyName = u.CompanyName,
+        Phone = u.PhoneNumber,
+        Country = u.Country,
+        ProjectField = u.ProjectField,
+        JobRole = u.JobRole,
+    };
+
     /// <summary>Submitted quotations past their validity read as Expired.</summary>
     public static string EffectiveStatus(CharterQuotation q, DateTime nowUtc) =>
         q.Status == CharterQuotationStatus.Submitted && q.ValidUntil is { } v && v < nowUtc
@@ -42,8 +53,7 @@ public class CharterMapper
         var requestIds = quotations.Select(q => q.CharterRequestId).Distinct().ToList();
         var requests = await _db.CharterRequests.AsNoTracking().Where(r => requestIds.Contains(r.Id)).ToDictionaryAsync(r => r.Id, ct);
         var clientIds = requests.Values.Select(r => r.ClientUserId).Distinct().ToList();
-        var clients = await _db.Users.AsNoTracking().Where(u => clientIds.Contains(u.Id))
-            .ToDictionaryAsync(u => u.Id, u => u.DisplayName ?? u.Email, ct);
+        var clients = await _db.Users.AsNoTracking().Where(u => clientIds.Contains(u.Id)).ToDictionaryAsync(u => u.Id, ct);
         var companyIds = quotations.Select(q => q.CompanyId).Distinct().ToList();
         var companies = await _db.Companies.AsNoTracking().Where(c => companyIds.Contains(c.Id)).ToDictionaryAsync(c => c.Id, c => c.Name, ct);
         var vesselIds = quotations.Select(q => q.VesselId).Distinct().ToList();
@@ -61,7 +71,8 @@ public class CharterMapper
                 Id = q.Id,
                 CharterRequestId = q.CharterRequestId,
                 RequestReference = r.ReferenceNumber,
-                ClientName = clients.GetValueOrDefault(r.ClientUserId),
+                ClientName = clients.GetValueOrDefault(r.ClientUserId) is { } cu ? cu.DisplayName ?? cu.Email : null,
+                Client = ClientProfile(clients.GetValueOrDefault(r.ClientUserId)),
                 Area = r.Area,
                 StartDate = r.StartDate,
                 RequiredCapacity = r.RequiredCapacity,

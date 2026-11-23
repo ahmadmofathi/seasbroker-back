@@ -15,7 +15,9 @@ public record VesselSearch(
     Guid? CompanyId,
     string? Status,
     int Page,
-    int PerPage);
+    int PerPage,
+    string? Query = null,
+    IReadOnlyDictionary<string, string>? Specs = null);
 
 public interface ICharterVesselService
 {
@@ -30,6 +32,10 @@ public interface ICharterVesselService
     Task<CharterVesselDto> AddImageAsync(Company company, Guid id, IFormFile file, CancellationToken ct);
     Task RemoveImageAsync(Company company, Guid id, Guid imageId, CancellationToken ct);
     Task<(Stream Stream, string ContentType)> OpenImageAsync(Guid vesselId, Guid imageId, CancellationToken ct);
+    Task<CharterVesselDto> AddDocumentAsync(Company company, Guid id, string? docType, DateTime expiresOn, IFormFile file, CancellationToken ct);
+    Task RemoveDocumentAsync(Company company, Guid id, Guid documentId, CancellationToken ct);
+    /// <summary>Opens a document for its owner (companyId) or any admin (companyId null).</summary>
+    Task<(Stream Stream, string FileName)> OpenDocumentAsync(Guid? companyId, Guid vesselId, Guid documentId, CancellationToken ct);
     Task<IReadOnlyList<AvailabilityWindowDto>> ListWindowsAsync(Company company, Guid id, CancellationToken ct);
     Task<AvailabilityWindowDto> AddWindowAsync(Company company, Guid id, SaveAvailabilityRequest request, CancellationToken ct);
     Task RemoveWindowAsync(Company company, Guid id, Guid windowId, CancellationToken ct);
@@ -69,13 +75,39 @@ public class CharterVesselService : ICharterVesselService
             query = query.Where(v => v.VesselType == s.VesselType);
         if (s.MinCapacity is > 0) query = query.Where(v => v.Dwt >= s.MinCapacity);
         if (s.CompanyId is not null) query = query.Where(v => v.CompanyId == s.CompanyId);
+        if (!string.IsNullOrWhiteSpace(s.Query))
+        {
+            var q = s.Query.Trim();
+            query = query.Where(v => v.Name.Contains(q) || (v.ImoNumber != null && v.ImoNumber.Contains(q)));
+        }
         var stored = VesselStatusLabels.ToStored(s.Status);
         if (stored is not null) query = query.Where(v => v.Status == stored);
 
-        var total = await query.CountAsync(ct);
         var page = Math.Max(1, s.Page);
         var perPage = Math.Clamp(s.PerPage, 1, CharterConstants.MaxPerPage);
-        var vessels = await query.OrderBy(v => v.Name).Skip((page - 1) * perPage).Take(perPage).ToListAsync(ct);
+        int total;
+        List<Vessel> vessels;
+        if (s.Specs is { Count: > 0 })
+        {
+            // SQL narrows to vessels that carry every requested key (keys are checked against the catalog, so they are
+            // plain identifiers); the exact value comparison then runs on that small set.
+            var known = CharterSpecs.ByType.Values.SelectMany(f => f).Select(f => f.Key).ToHashSet();
+            foreach (var key in s.Specs.Keys.Where(known.Contains))
+            {
+                var needle = $"\"{key}\":";
+                query = query.Where(v => v.SpecsJson != null && v.SpecsJson.Contains(needle));
+            }
+            if (s.Specs.Keys.Any(k => !known.Contains(k))) query = query.Where(v => false);
+            var all = (await query.OrderBy(v => v.Name).ToListAsync(ct))
+                .Where(v => CharterSpecs.Matches(v.SpecsJson, v.VesselType, s.Specs)).ToList();
+            total = all.Count;
+            vessels = all.Skip((page - 1) * perPage).Take(perPage).ToList();
+        }
+        else
+        {
+            total = await query.CountAsync(ct);
+            vessels = await query.OrderBy(v => v.Name).Skip((page - 1) * perPage).Take(perPage).ToListAsync(ct);
+        }
 
         DateTime? start = null, end = null;
         if (s.StartDate is not null && s.DurationDays is > 0)
@@ -144,7 +176,7 @@ public class CharterVesselService : ICharterVesselService
 
     public async Task<CharterVesselDto> CreateAsync(Company company, SaveVesselRequest r, CancellationToken ct)
     {
-        await ValidateAsync(r, isCreate: true, ct);
+        await ValidateAsync(r, isCreate: true, null, ct);
         await EnsureImoUniqueAsync(r.ImoNumber, null, ct);
 
         var vessel = new Vessel
@@ -154,7 +186,7 @@ public class CharterVesselService : ICharterVesselService
             Status = VesselStatus.Active,
         };
         Apply(vessel, r);
-        vessel.CurrentPort = vessel.OperatingArea ?? string.Empty;
+        vessel.CurrentPort = r.CurrentPort?.Trim() is { Length: > 0 } port ? port : vessel.OperatingArea ?? string.Empty;
 
         _db.Vessels.Add(vessel);
         await _db.SaveChangesAsync(ct);
@@ -164,11 +196,12 @@ public class CharterVesselService : ICharterVesselService
     public async Task<CharterVesselDto> UpdateAsync(Company company, Guid id, SaveVesselRequest r, CancellationToken ct)
     {
         var vessel = await GetOwnedAsync(company, id, ct);
-        await ValidateAsync(r, isCreate: false, ct);
+        await ValidateAsync(r, isCreate: false, vessel.VesselType, ct);
         if (r.ImoNumber is not null) await EnsureImoUniqueAsync(r.ImoNumber, vessel.Id, ct);
 
         Apply(vessel, r);
-        if (vessel.OperatingArea is not null) vessel.CurrentPort = vessel.OperatingArea;
+        if (r.CurrentPort?.Trim() is { Length: > 0 } port) vessel.CurrentPort = port;
+        else if (vessel.OperatingArea is not null && string.IsNullOrWhiteSpace(vessel.CurrentPort)) vessel.CurrentPort = vessel.OperatingArea;
         await _db.SaveChangesAsync(ct);
         return (await MapAsync([vessel], null, null, ct))[0];
     }
@@ -234,6 +267,52 @@ public class CharterVesselService : ICharterVesselService
         {
             throw CharterException.NotFound("The image file");
         }
+    }
+
+    public async Task<CharterVesselDto> AddDocumentAsync(
+        Company company, Guid id, string? docType, DateTime expiresOn, IFormFile file, CancellationToken ct)
+    {
+        var vessel = await GetOwnedAsync(company, id, ct);
+
+        if (docType is null || !CharterDocumentTypes.All.Contains(docType))
+            throw new CharterException($"Document type must be one of: {string.Join(", ", CharterDocumentTypes.All)}.");
+        if (expiresOn == default) throw new CharterException("The expiry date is required.");
+        if (file.Length == 0 || file.Length > CharterConstants.MaxDocumentBytes)
+            throw new CharterException($"Documents must be between 1 byte and {CharterConstants.MaxDocumentBytes / 1024 / 1024} MB.");
+        if (!string.Equals(file.ContentType, "application/pdf", StringComparison.OrdinalIgnoreCase)
+            || !file.FileName.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase))
+            throw new CharterException("Documents must be PDF files.");
+
+        var key = await _storage.SaveAsync(file, $"vessels/{id:N}/documents", ct);
+        _db.VesselDocuments.Add(new VesselDocument
+        {
+            VesselId = id,
+            DocType = docType,
+            FileName = Path.GetFileName(file.FileName),
+            StorageKey = key,
+            ExpiresOn = CharterRules.NormalizeDate(expiresOn),
+        });
+        await _db.SaveChangesAsync(ct);
+        return (await MapAsync([vessel], null, null, ct))[0];
+    }
+
+    public async Task RemoveDocumentAsync(Company company, Guid id, Guid documentId, CancellationToken ct)
+    {
+        await GetOwnedAsync(company, id, ct);
+        var doc = await _db.VesselDocuments.FirstOrDefaultAsync(d => d.Id == documentId && d.VesselId == id, ct)
+                  ?? throw CharterException.NotFound("The document");
+        _db.VesselDocuments.Remove(doc);
+        await _db.SaveChangesAsync(ct);
+    }
+
+    public async Task<(Stream Stream, string FileName)> OpenDocumentAsync(Guid? companyId, Guid vesselId, Guid documentId, CancellationToken ct)
+    {
+        var doc = await _db.VesselDocuments.AsNoTracking()
+                      .FirstOrDefaultAsync(d => d.Id == documentId && d.VesselId == vesselId
+                          && (companyId == null || _db.Vessels.Any(v => v.Id == vesselId && v.CompanyId == companyId)), ct)
+                  ?? throw CharterException.NotFound("The document");
+        try { return (_storage.OpenRead(doc.StorageKey), doc.FileName); }
+        catch (IOException) { throw CharterException.NotFound("The document file"); }
     }
 
     public async Task<IReadOnlyList<AvailabilityWindowDto>> ListWindowsAsync(Company company, Guid id, CancellationToken ct)
@@ -325,6 +404,16 @@ public class CharterVesselService : ICharterVesselService
                 .OrderBy(i => i.SortOrder).Select(i => new { i.VesselId, i.Id }).ToListAsync(ct))
             .ToLookup(i => i.VesselId, i => $"/api/charter/vessels/{i.VesselId}/images/{i.Id}");
 
+        var today = DateTime.UtcNow.Date;
+        var bookedRows = await _db.CharterBookings.AsNoTracking()
+            .Where(b => ids.Contains(b.VesselId) && CharterBookingStatus.Blocking.Contains(b.Status) && b.EndDate > today)
+            .OrderBy(b => b.StartDate).Select(b => new { b.VesselId, b.StartDate, b.EndDate }).ToListAsync(ct);
+        var booked = bookedRows.ToLookup(b => b.VesselId, b => new AvailabilityWindowDto { From = b.StartDate, To = b.EndDate });
+        var docs = (await _db.VesselDocuments.AsNoTracking().Where(d => ids.Contains(d.VesselId)).OrderBy(d => d.ExpiresOn).ToListAsync(ct))
+            .ToLookup(d => d.VesselId);
+        var companyStates = await _db.Companies.AsNoTracking().Where(c => companyIds.Contains(c.Id))
+            .ToDictionaryAsync(c => c.Id, c => c.ApprovalStatus, ct);
+
         Dictionary<Guid, string?>? reasons = null;
         if (start is not null && end is not null)
         {
@@ -349,8 +438,25 @@ public class CharterVesselService : ICharterVesselService
                 Status = label,
                 // Not-yet-approved vessels keep their own status; "Inactive" would wrongly suggest the owner switched them off.
                 AvailabilityStatus = reasons is null || VesselAvailabilityRules.IsApprovalReason(reasons.GetValueOrDefault(v.Id))
-                    ? label
+                    // No date range given: a vessel booked today is Busy, not "Available".
+                    ? (label == VesselStatusLabels.Available && booked[v.Id].Any(b => b.From <= today && b.To > today) ? VesselStatusLabels.Busy : label)
                     : VesselAvailabilityRules.DisplayStatus(reasons.GetValueOrDefault(v.Id)),
+                BookedPeriods = booked[v.Id].ToList(),
+                CompanyApprovalStatus = v.CompanyId is { } co ? companyStates.GetValueOrDefault(co) : null,
+                CurrentPort = v.CurrentPort,
+                YearBuilt = v.YearBuilt,
+                ClassSociety = v.ClassSociety,
+                CrewCount = v.CrewCount,
+                Specs = CharterSpecs.Parse(v.SpecsJson),
+                Documents = docs[v.Id].Select(d => new VesselDocumentDto
+                {
+                    Id = d.Id,
+                    DocType = d.DocType,
+                    FileName = d.FileName,
+                    ExpiresOn = d.ExpiresOn,
+                    Expired = d.ExpiresOn < today,
+                    ExpiringSoon = d.ExpiresOn >= today && d.ExpiresOn <= today.AddMonths(1),
+                }).ToList(),
                 ApprovalStatus = v.ApprovalStatus,
                 CompanyId = v.CompanyId,
                 CompanyName = v.CompanyId is { } cid ? companyNames.GetValueOrDefault(cid) : null,
@@ -377,7 +483,7 @@ public class CharterVesselService : ICharterVesselService
             throw CharterException.Conflict("A vessel with this IMO number already exists.");
     }
 
-    private async Task ValidateAsync(SaveVesselRequest r, bool isCreate, CancellationToken ct)
+    private async Task ValidateAsync(SaveVesselRequest r, bool isCreate, string? existingType, CancellationToken ct)
     {
         var errors = new List<string>();
 
@@ -386,7 +492,10 @@ public class CharterVesselService : ICharterVesselService
 
         if (isCreate && string.IsNullOrWhiteSpace(r.VesselType)) errors.Add("Vessel type is required.");
         if (r.VesselType is not null && !CharterVesselTypes.Concrete.Contains(r.VesselType))
-            errors.Add("Vessel type must be 'Supply Boat' or 'Tugboat'.");
+            errors.Add($"Vessel type must be one of: {string.Join(", ", CharterVesselTypes.Concrete)}.");
+        if (r.YearBuilt is { } yb && (yb < 1900 || yb > DateTime.UtcNow.Year + 1)) errors.Add("Year built is not valid.");
+        if (r.CrewCount is < 0) errors.Add("Number of crew cannot be negative.");
+        if (r.ClassSociety is { Length: > 100 }) errors.Add("Classification society is too long.");
 
         if (isCreate && r.Capacity is null) errors.Add("Capacity is required.");
         if (r.Capacity is <= 0) errors.Add("Capacity must be greater than zero.");
@@ -407,6 +516,14 @@ public class CharterVesselService : ICharterVesselService
         if (r.Status is not null && VesselStatusLabels.ToStored(r.Status) is null)
             errors.Add($"Status must be one of: {string.Join(", ", VesselStatusLabels.All)}.");
 
+        // Specs are checked against the type being saved (the existing one on a partial update).
+        if (r.Specs is not null)
+        {
+            var type = r.VesselType ?? existingType;
+            if (type is null || !CharterVesselTypes.Concrete.Contains(type)) errors.Add("Pick a vessel type before adding specifications.");
+            else CharterSpecs.Normalize(type, r.Specs, errors);
+        }
+
         if (errors.Count > 0) throw new CharterException(string.Join(" ", errors));
     }
 
@@ -423,6 +540,10 @@ public class CharterVesselService : ICharterVesselService
         if (r.Status is not null) v.Status = VesselStatusLabels.ToStored(r.Status)!;
         if (r.FlagCountry is not null) v.FlagCountry = r.FlagCountry.Trim();
         if (r.Notes is not null) v.Notes = r.Notes.Trim();
+        if (r.YearBuilt is not null) v.YearBuilt = r.YearBuilt;
+        if (r.ClassSociety is not null) v.ClassSociety = string.IsNullOrWhiteSpace(r.ClassSociety) ? null : r.ClassSociety.Trim();
+        if (r.CrewCount is not null) v.CrewCount = r.CrewCount;
+        if (r.Specs is not null) v.SpecsJson = CharterSpecs.Normalize(v.VesselType, r.Specs, []);
         v.MobilizationCost ??= 0;
         v.DemobilizationCost ??= 0;
     }

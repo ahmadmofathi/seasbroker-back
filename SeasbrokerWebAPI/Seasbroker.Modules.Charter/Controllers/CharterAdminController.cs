@@ -22,16 +22,18 @@ public class CharterAdminController : ControllerBase
     private readonly ICharterRequestService _requests;
     private readonly ICharterQuotationService _quotations;
     private readonly ICharterBookingService _bookings;
+    private readonly ICharterVesselService _vessels;
 
     public CharterAdminController(
         ICharterUser user, ICharterAdminService admin, ICharterRequestService requests,
-        ICharterQuotationService quotations, ICharterBookingService bookings)
+        ICharterQuotationService quotations, ICharterBookingService bookings, ICharterVesselService vessels)
     {
         _user = user;
         _admin = admin;
         _requests = requests;
         _quotations = quotations;
         _bookings = bookings;
+        _vessels = vessels;
     }
 
     private BookingActor Actor() => BookingActor.Admin(_user.RequireUserId());
@@ -69,6 +71,13 @@ public class CharterAdminController : ControllerBase
 
     [HttpGet("vessels/{id:guid}")]
     public async Task<ActionResult<CharterVesselDto>> Vessel(Guid id, CancellationToken ct) => Ok(await _admin.GetVesselAsync(id, ct));
+
+    [HttpGet("vessels/{id:guid}/documents/{documentId:guid}")]
+    public async Task<IActionResult> Document(Guid id, Guid documentId, CancellationToken ct)
+    {
+        var (stream, name) = await _vessels.OpenDocumentAsync(null, id, documentId, ct);
+        return File(stream, "application/pdf", name);
+    }
 
     [HttpPost("vessels/{id:guid}/approve")]
     public async Task<ActionResult<CharterVesselDto>> ApproveVessel(Guid id, CancellationToken ct) =>

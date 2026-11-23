@@ -5,6 +5,7 @@ import '../../assets/css/charter.css';
 import { useAlert } from '../../context/AlertContext';
 import { useCharterAuth } from '../../context/CharterAuthContext';
 import NotificationBell from './NotificationBell';
+import JourneyBar from './JourneyBar';
 
 /** Own header per the charter design: Home, Companies, Requests, Reports and the Get a Quote CTA. */
 const CharterLayout: React.FC = () => {
@@ -18,7 +19,9 @@ const CharterLayout: React.FC = () => {
     logout(); close(); void navigate('/charter');
   };
 
-  const requestsTo = hasRole('Company') ? '/charter/company' : '/charter/my-requests';
+  // Only show what this account may actually use: clients request, companies manage a fleet, admins see reports.
+  const isClient = hasRole('Client');
+  const canRequest = !user || isClient;
   const link = ({ isActive }: { isActive: boolean }) => (isActive ? 'active' : undefined);
 
   return (
@@ -37,7 +40,8 @@ const CharterLayout: React.FC = () => {
             <NavLink to="/charter" end className={link} onClick={close}>Chartering</NavLink>
             <NavLink to="/charter/companies" className={link} onClick={close}>Companies</NavLink>
             <NavLink to="/charter/vessels" className={link} onClick={close}>Vessels</NavLink>
-            <NavLink to={requestsTo} className={link} onClick={close}>{hasRole('Company') ? 'My Fleet' : 'Requests'}</NavLink>
+            {isClient && <NavLink to="/charter/my-requests" className={link} onClick={close}>Requests</NavLink>}
+            {hasRole('Company') && <NavLink to="/charter/company" className={link} onClick={close}>My Fleet</NavLink>}
             {/* Admin-only: clients and companies only ever see their own data. */}
             {hasRole('Superuser') && <Link to="/admin/charter" onClick={close}>Reports</Link>}
           </nav>
@@ -49,13 +53,17 @@ const CharterLayout: React.FC = () => {
                 <button type="button" className="ch-btn ghost sm" onClick={() => { void signOut(); }}>Sign out</button>
               </>
             ) : (
-              <Link to="/charter/signin" className="ch-btn ghost sm" onClick={close}>Sign in</Link>
+              <>
+                <Link to="/charter/signin" className="ch-btn ghost sm" onClick={close}>Sign in</Link>
+                <Link to="/charter/signup" className="ch-btn ghost sm" onClick={close} title="Find a vessel for a job, or list the vessels you own">Register</Link>
+              </>
             )}
-            <Link to="/charter/request/new" className="ch-btn primary sm" onClick={close}>Get a Quote</Link>
+            {canRequest && <Link to="/charter/request/new" className="ch-btn primary sm" onClick={close}>Get a Quote</Link>}
           </div>
         </div>
       </header>
 
+      <JourneyBar />
       <main className="ch-main"><Outlet /></main>
 
       <footer className="ch-footer">

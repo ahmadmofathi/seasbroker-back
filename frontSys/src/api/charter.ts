@@ -5,11 +5,19 @@ import type { NotificationRecord, PaginatedResponse } from './types';
 /* ------------------------------------------------------------------ types */
 
 export type VesselStatusLabel = 'Available' | 'Busy' | 'UnderMaintenance' | 'Inactive';
-export type VesselTypeLabel = 'Supply Boat' | 'Tugboat';
+export type VesselTypeLabel = string;
 export type ApprovalStatus = 'Pending' | 'Approved' | 'Rejected';
 
 export interface AreaDefinition { name: string; group?: string | null }
+export interface SpecField { key: string; label: string; kind: 'number' | 'bool' | 'text' | 'choice'; unit?: string | null; options?: string[] | null }
+export interface VesselDocument { id: string; docType: string; fileName: string; expiresOn: string; expired: boolean; expiringSoon: boolean }
+export interface BookedPeriod { id: string; from: string; to: string }
+export interface ClientProfile { name?: string | null; email?: string | null; companyName?: string | null; phone?: string | null; country?: string | null; projectField?: string | null; jobRole?: string | null }
+export interface CharterMessage { id: string; quotationId: string; senderUserId: string; senderName?: string | null; mine: boolean; body: string; created: string }
+
 export interface CharterConfig {
+  specFields: Record<string, SpecField[]>;
+  documentTypes: string[];
   currency: string;
   areas: AreaDefinition[];
   vesselTypes: VesselTypeLabel[];
@@ -35,6 +43,14 @@ export interface CharterVessel {
   companyName?: string | null;
   flagCountry?: string | null;
   notes?: string | null;
+  currentPort?: string | null;
+  yearBuilt?: number | null;
+  classSociety?: string | null;
+  crewCount?: number | null;
+  specs: Record<string, string | number | boolean>;
+  documents: VesselDocument[];
+  bookedPeriods: BookedPeriod[];
+  companyApprovalStatus?: ApprovalStatus | null;
   imageUrls: string[];
   created: string;
 }
@@ -63,7 +79,7 @@ export interface CharterMatch {
 }
 
 export type RequestStatus =
-  | 'Draft' | 'Submitted' | 'UnderReview' | 'Matched' | 'QuotationSent'
+  | 'Draft' | 'Submitted' | 'UnderReview' | 'Matched' | 'QuotationRequested' | 'QuotationSent'
   | 'Accepted' | 'Rejected' | 'Cancelled' | 'Completed';
 
 export interface CharterRequest {
@@ -72,6 +88,7 @@ export interface CharterRequest {
   clientUserId: string;
   clientName?: string | null;
   clientEmail?: string | null;
+  client?: ClientProfile | null;
   area: string;
   vesselType: string;
   durationDays: number;
@@ -94,6 +111,7 @@ export interface CharterQuotation {
   charterRequestId: string;
   requestReference: string;
   clientName?: string | null;
+  client?: ClientProfile | null;
   area: string;
   startDate: string;
   requiredCapacity: number;
@@ -188,6 +206,11 @@ export interface SaveVesselBody {
   status?: string;
   flagCountry?: string;
   notes?: string;
+  currentPort?: string;
+  yearBuilt?: number;
+  classSociety?: string;
+  crewCount?: number;
+  specs?: Record<string, string | number | boolean>;
 }
 
 export interface AvailabilityWindow { id: string; from: string; to: string }
@@ -237,7 +260,10 @@ export interface RegisterBody {
   accountType: 'Client' | 'Company';
   companyName?: string;
   phone?: string;
+  /** ISO 3166-1 alpha-2, e.g. EG. */
   country?: string;
+  projectField?: string;
+  jobRole?: string;
 }
 
 export async function register(body: RegisterBody): Promise<CharterUser> {
@@ -312,9 +338,10 @@ export const listMyNotifications = (perPage = 20) =>
 export const markNotificationRead = (id: string) => call<unknown>(`/${id}/read`, { ...NOTIFICATIONS, method: 'POST' });
 export const markAllNotificationsRead = () => call<unknown>('/read-all', { ...NOTIFICATIONS, method: 'POST' });
 
-async function upload<T>(path: string, file: File): Promise<T> {
+async function upload<T>(path: string, file: File, fields: Record<string, string> = {}): Promise<T> {
   const send = async (token: string) => {
     const form = new FormData();
+    Object.entries(fields).forEach(([k, v]) => { form.append(k, v); });
     form.append('file', file);
     const base = (import.meta.env.VITE_API_URL as string | undefined) ?? 'https://appapi.seasbroker.com';
     const res = await fetch(`${base}/api/charter${path}`, { method: 'POST', body: form, headers: { Authorization: `Bearer ${token}` } });
@@ -334,6 +361,24 @@ async function upload<T>(path: string, file: File): Promise<T> {
     }
     throw e;
   }
+}
+
+/** Opens a vessel PDF document (needs the owner's or admin's session, so it is fetched with the token). */
+export async function openDocument(vesselId: string, docId: string, as: 'company' | 'admin' = 'company'): Promise<void> {
+  const base = (import.meta.env.VITE_API_URL as string | undefined) ?? 'https://appapi.seasbroker.com';
+  const path = as === 'admin' ? `/api/charter/admin/vessels/${vesselId}/documents/${docId}` : `/api/charter/company/vessels/${vesselId}/documents/${docId}`;
+  const fetchWith = (token: string) => fetch(`${base}${path}`, { headers: { Authorization: `Bearer ${token}` } });
+  let token = as === 'admin' ? getCollectionToken() : getSession()?.accessToken;
+  if (!token) throw new SeasBrokerApiError('Please sign in to continue.', 401);
+  let res = await fetchWith(token);
+  if (res.status === 401 && as === 'company') {
+    token = (await refreshSession())?.accessToken;
+    if (token) res = await fetchWith(token);
+  }
+  if (!res.ok) throw new SeasBrokerApiError(`Could not open the document (HTTP ${res.status}).`, res.status);
+  const url = URL.createObjectURL(await res.blob());
+  window.open(url, '_blank', 'noopener');
+  setTimeout(() => { URL.revokeObjectURL(url); }, 60000);
 }
 
 /** Absolute URL for a vessel image path returned by the API. */
@@ -367,6 +412,8 @@ export const clientApi = {
   requestQuotation: (id: string, matchResultId: string) =>
     call<CharterQuotation>(`/requests/${id}/quotations`, { method: 'POST', body: { matchResultId } }),
   quotations: (id: string) => call<CharterQuotation[]>(`/requests/${id}/quotations`),
+  messages: (qid: string) => call<CharterMessage[]>(`/quotations/${qid}/messages`),
+  sendMessage: (qid: string, body: string) => call<CharterMessage>(`/quotations/${qid}/messages`, { method: 'POST', body: { body } }),
   accept: (qid: string) => call<CharterBooking>(`/quotations/${qid}/accept`, { method: 'POST' }),
   reject: (qid: string, reason?: string) => call<CharterQuotation>(`/quotations/${qid}/reject`, { method: 'POST', body: { reason } }),
   bookings: (p = 1) => call<PaginatedResponse<CharterBooking>>('/bookings', { query: page(p) }),
@@ -386,6 +433,11 @@ export const companyApi = {
   deactivateVessel: (id: string) => call<void>(`/company/vessels/${id}`, { method: 'DELETE' }),
   addImage: (id: string, file: File) => upload<CharterVessel>(`/company/vessels/${id}/images`, file),
   removeImage: (id: string, imageId: string) => call<void>(`/company/vessels/${id}/images/${imageId}`, { method: 'DELETE' }),
+  addDocument: (id: string, file: File, docType: string, expiresOn: string) =>
+    upload<CharterVessel>(`/company/vessels/${id}/documents`, file, { docType, expiresOn }),
+  removeDocument: (id: string, docId: string) => call<void>(`/company/vessels/${id}/documents/${docId}`, { method: 'DELETE' }),
+  messages: (qid: string) => call<CharterMessage[]>(`/company/quotations/${qid}/messages`),
+  sendMessage: (qid: string, body: string) => call<CharterMessage>(`/company/quotations/${qid}/messages`, { method: 'POST', body: { body } }),
   windows: (id: string) => call<AvailabilityWindow[]>(`/company/vessels/${id}/availability`),
   addWindow: (id: string, from: string, to: string) =>
     call<AvailabilityWindow>(`/company/vessels/${id}/availability`, { method: 'POST', body: { from, to } }),

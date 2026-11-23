@@ -16,15 +16,26 @@ public class CharterClientController : ControllerBase
     private readonly ICharterRequestService _requests;
     private readonly ICharterQuotationService _quotations;
     private readonly ICharterBookingService _bookings;
+    private readonly ICharterChatService _chat;
 
     public CharterClientController(
-        ICharterUser user, ICharterRequestService requests, ICharterQuotationService quotations, ICharterBookingService bookings)
+        ICharterUser user, ICharterRequestService requests, ICharterQuotationService quotations, ICharterBookingService bookings,
+        ICharterChatService chat)
     {
         _user = user;
         _requests = requests;
         _quotations = quotations;
         _bookings = bookings;
+        _chat = chat;
     }
+
+    [HttpGet("quotations/{id:guid}/messages")]
+    public async Task<ActionResult<IReadOnlyList<CharterMessageDto>>> Messages(Guid id, CancellationToken ct) =>
+        Ok(await _chat.ListAsync(_user.RequireUserId(), id, ct));
+
+    [HttpPost("quotations/{id:guid}/messages")]
+    public async Task<ActionResult<CharterMessageDto>> SendMessage(Guid id, [FromBody] SendMessageRequest body, CancellationToken ct) =>
+        Ok(await _chat.SendAsync(_user.RequireUserId(), id, body.Body, ct));
 
     [HttpPost("requests")]
     public async Task<ActionResult<CharterRequestDto>> Create([FromBody] CreateCharterRequestRequest request, CancellationToken ct) =>

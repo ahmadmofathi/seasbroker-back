@@ -70,7 +70,7 @@ const CharterRequestNew: React.FC = () => {
               </select></label>
             <label className="ch-field"><span>Vessel type *</span>
               <select className="ch-input" value={c.vesselType} onChange={(e) => { set('vesselType', e.target.value); }}>
-                <option value="Any">Any</option><option>Supply Boat</option><option>Tugboat</option>
+                <option value="Any">Any</option>{config?.vesselTypes.map((t) => <option key={t}>{t}</option>)}
               </select></label>
             <label className="ch-field"><span>Required duration (days) *</span>
               <input className="ch-input" type="number" required min={1} max={365} step={1} value={c.durationDays || ''} onChange={(e) => { set('durationDays', Number(e.target.value)); }} />
