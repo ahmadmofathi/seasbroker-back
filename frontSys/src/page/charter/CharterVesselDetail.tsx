@@ -51,7 +51,7 @@ const CharterVesselDetail: React.FC<{ as?: 'company' }> = ({ as }) => {
               <div><dt>Capacity</dt><dd>{v.capacity.toLocaleString()} t</dd></div>
               <div><dt>Operating area</dt><dd>{v.operatingArea || '—'}</dd></div>
               <div><dt>Flag</dt><dd>{v.flagCountry ? countryName(v.flagCountry) : '—'}</dd></div>
-              <div><dt>IMO</dt><dd>{v.imoNumber || '—'}</dd></div>
+              <div><dt>IMO</dt><dd>{v.imoNumber || '—'}{v.imoNumber && <> · <a href={`https://www.vesselfinder.com/vessels/details/${v.imoNumber}`} target="_blank" rel="noopener noreferrer">Track live</a></>}</dd></div>
             </dl>
             <hr style={{ margin: '18px 0', borderColor: 'var(--ch-line)' }} />
             <h3>Indicative pricing</h3>

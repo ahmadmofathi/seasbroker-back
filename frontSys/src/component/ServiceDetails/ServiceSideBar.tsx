@@ -10,7 +10,7 @@ interface ServiceSideBarProps {
 }
 
 const ServiceSideBar: React.FC<ServiceSideBarProps> = ({ services, contact }) => {
-  const hasContact = Boolean(contact.address || contact.phone || contact.email);
+  const hasContact = Boolean(contact.address || contact.email);
   return (
     <>
       <div className="col-lg-4">
@@ -32,12 +32,6 @@ const ServiceSideBar: React.FC<ServiceSideBarProps> = ({ services, contact }) =>
                 <div className="contact_sidebar">
                   <h6>Visit our office</h6>
                   <p>{contact.address}</p>
-                </div>
-              )}
-              {contact.phone && (
-                <div className="contact_sidebar">
-                  <h6>Call us on</h6>
-                  <p>{contact.phone}</p>
                 </div>
               )}
               {contact.email && (

@@ -47,7 +47,6 @@ const FooterWidget: React.FC<FooterProps> = ({ title, links }) => (
 
 const Footer: React.FC = () => {
   const [address, setAddress] = useState('Alexandria, Egypt');
-  const [phone, setPhone] = useState('+20 102 3456 789');
   const [email, setEmail] = useState('info@seasbroker.com');
   const [facebook, setFacebook] = useState('#!');
   const [twitter, setTwitter] = useState('#!');
@@ -61,7 +60,6 @@ const Footer: React.FC = () => {
         items.forEach((item) => {
           switch (item.key) {
             case 'address': setAddress(item.value); break;
-            case 'phone': setPhone(item.value); break;
             case 'email': setEmail(item.value); break;
             case 'facebook': setFacebook(item.value); break;
             case 'twitter': setTwitter(item.value); break;
@@ -115,7 +113,6 @@ const Footer: React.FC = () => {
 
                     <li><i className="far fa-envelope"></i> <a
                       href={`mailto:${email}`}>{email}</a></li>
-                    <li><i className="fas fa-phone-volume"></i> <a href={`tel:${phone.replace(/\s+/g, '')}`}>{phone}</a></li>
                     <li><i className="far fa-clock"></i>Mon - Sat: 9:00 - 18:00</li>
                   </ul>
                 </div>

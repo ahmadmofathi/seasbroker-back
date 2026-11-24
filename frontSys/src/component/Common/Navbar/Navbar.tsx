@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router';
 import logo from '../../../assets/img/Logo_trans.png';
 import TopHeader from '../TopHeader';
+import TrialBanner from '../TrialBanner';
 import { MenuData } from './MenuData';
 import MenuItems from './MenuItems';
 import SearchForm from '../SearchForm';
@@ -47,6 +48,7 @@ const Navbar: React.FC = () => {
   return (
     <>
       <header className="header-area">
+        <TrialBanner />
         <TopHeader />
         <div className="navbar-area" >
           <div className="transtics-nav">

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { adminList, adminUpdate } from '../../api/adminClient';
+import { adminCreate, adminList, adminUpdate } from '../../api/adminClient';
 import { useAlert } from '../../context/AlertContext';
 import { formatApiError } from '../../utils/formatApiError';
 
@@ -24,6 +24,7 @@ const AdminSettings: React.FC = () => {
   const [instagram, setInstagram] = useState('');
   const [privacyPolicy, setPrivacyPolicy] = useState('');
   const [termsConditions, setTermsConditions] = useState('');
+  const [trialEnd, setTrialEnd] = useState('');
 
   const { success, error: showError } = useAlert();
 
@@ -45,6 +46,7 @@ const AdminSettings: React.FC = () => {
             case 'instagram': setInstagram(item.value); break;
             case 'privacy_policy': setPrivacyPolicy(item.value); break;
             case 'terms_conditions': setTermsConditions(item.value); break;
+            case 'trial_end': setTrialEnd(item.value); break;
           }
         });
       })
@@ -71,6 +73,7 @@ const AdminSettings: React.FC = () => {
         { key: 'instagram', value: instagram },
         { key: 'privacy_policy', value: privacyPolicy },
         { key: 'terms_conditions', value: termsConditions },
+        { key: 'trial_end', value: trialEnd },
       ];
 
       for (const update of updates) {
@@ -80,6 +83,8 @@ const AdminSettings: React.FC = () => {
           if (matched.value !== update.value) {
             await adminUpdate('settings', matched.id, { value: update.value });
           }
+        } else if (update.value) {
+          await adminCreate('settings', update); // row doesn't exist yet (e.g. first time trial_end is set)
         }
       }
 
@@ -142,6 +147,14 @@ const AdminSettings: React.FC = () => {
               placeholder="e.g. info@seasbroker.com"
               required
             />
+          </div>
+        </div>
+
+        <h3 style={{ fontSize: '1rem', color: 'var(--admin-navy)', margin: '1.5rem 0 1rem' }}>Trial Period Countdown</h3>
+        <div className="admin-form-grid" style={{ marginBottom: '2rem' }}>
+          <div className="admin-field">
+            <label>Trial ends on (clear to hide the banner)</label>
+            <input type="date" className="admin-input" value={trialEnd} onChange={(e) => setTrialEnd(e.target.value)} />
           </div>
         </div>
 
