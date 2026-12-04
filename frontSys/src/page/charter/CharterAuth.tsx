@@ -113,6 +113,12 @@ const CharterAuth: React.FC<{ mode: Mode }> = ({ mode }) => {
             </div>
             {mode === 'signup' && <small>At least 6 characters.</small>}</label>
 
+          {mode === 'signin' && (
+            <div className="full" style={{ textAlign: 'right', marginTop: -8 }}>
+              <Link to="/forgot-password" className="ch-muted">Forgot password?</Link>
+            </div>
+          )}
+
           {error && <div className="ch-alert full" role="alert"><i className="ri-error-warning-line" /> {error}</div>}
 
           <button type="submit" className="ch-btn primary lg full" disabled={busy}>
