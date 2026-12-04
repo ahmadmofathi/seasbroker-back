@@ -46,6 +46,8 @@ export const ServiceData: ServiceItem[] = [
     heading: "Vessel Chartering",
     para: "Charter supply boats and tugboats from approved owners. Get ranked matches, compare quotations and book online.",
     button: "Charter a Vessel",
-    link: "/charter"
+    link: "/charter",
+    detail:
+      "Looking to charter a supply boat or tugboat? Browse approved vessels, compare quotations and book online.",
   },
 ];
