@@ -21,6 +21,7 @@ const CharterAuth: React.FC<{ mode: Mode }> = ({ mode }) => {
   const [f, setF] = useState({ email: '', password: '', displayName: '', companyName: '', phone: '', country: '', projectField: '', jobRole: '' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
   const set = (k: keyof typeof f, v: string) => { setF((p) => ({ ...p, [k]: v })); };
 
   const submit = async (e: React.FormEvent) => {
@@ -99,7 +100,17 @@ const CharterAuth: React.FC<{ mode: Mode }> = ({ mode }) => {
           <label className="ch-field full"><span>Email</span>
             <input className="ch-input" type="email" required autoComplete="email" value={f.email} onChange={(e) => { set('email', e.target.value); }} /></label>
           <label className="ch-field full"><span>Password</span>
-            <input className="ch-input" type="password" required minLength={6} autoComplete={mode === 'signin' ? 'current-password' : 'new-password'} value={f.password} onChange={(e) => { set('password', e.target.value); }} />
+            <div style={{ position: 'relative' }}>
+              <input className="ch-input" type={showPassword ? 'text' : 'password'} required minLength={6} autoComplete={mode === 'signin' ? 'current-password' : 'new-password'} value={f.password} onChange={(e) => { set('password', e.target.value); }} style={{ paddingRight: '2.75rem' }} />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer', fontSize: '1.1rem', padding: 0 }}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+              >
+                <i className={showPassword ? 'ri-eye-off-line' : 'ri-eye-line'} />
+              </button>
+            </div>
             {mode === 'signup' && <small>At least 6 characters.</small>}</label>
 
           {error && <div className="ch-alert full" role="alert"><i className="ri-error-warning-line" /> {error}</div>}
