@@ -10,6 +10,10 @@ interface FormSelectProps<T extends object> {
   error?: string;
   formData: T;
   setFormData: React.Dispatch<React.SetStateAction<T>>;
+  /** Lets the user keep a value that isn't in the list (e.g. a port we don't have yet). */
+  allowCustom?: boolean;
+  /** Overrides the input class, e.g. to use the admin dashboard's styling. */
+  inputClassName?: string;
 }
 
 const FormSelect = <T extends object>({
@@ -19,7 +23,9 @@ const FormSelect = <T extends object>({
   formField,
   error,
   formData,
-  setFormData
+  setFormData,
+  allowCustom = false,
+  inputClassName = 'form-control'
 }: FormSelectProps<T>): JSX.Element => {
   const [searchTerm, setSearchTerm] = useState<string>(() => String(formData[formField] ?? ""));
   const [showDropdown, setShowDropdown] = useState<boolean>(false);
@@ -40,7 +46,10 @@ const FormSelect = <T extends object>({
     const handleClickOutside = (event: MouseEvent) => {
       if (isNotFocused(dropdownRef, event)) {
         setShowDropdown(false);
-        if (filteredOptions.length == 0) {
+        if (allowCustom) {
+          // Keep whatever was typed as the value.
+          setFormData((prev) => ({ ...prev, [formField]: searchTerm }));
+        } else if (filteredOptions.length == 0) {
           setSearchTerm("");
         }
       }
@@ -75,12 +84,16 @@ const FormSelect = <T extends object>({
       <div className="dropdown">
         <input
           type="text"
-          className={`form-control${error !== "" ? ' is-invalid' : ''}`}
+          className={`${inputClassName}${error !== "" ? ' is-invalid' : ''}`}
           placeholder={placeholder || `Select ${formField}`}
           value={searchTerm}
           onChange={(e) => {
-            setSearchTerm(e.target.value);
-            if (formData[formField] !== "") {
+            const raw = e.target.value;
+            setSearchTerm(raw);
+            if (allowCustom) {
+              // Free text is a valid value here; keep it as the selected value.
+              setFormData({ ...formData, [formField]: raw });
+            } else if (formData[formField] !== "") {
               setFormData({ ...formData, [formField]: "" });
             }
           }}
@@ -111,7 +124,15 @@ const FormSelect = <T extends object>({
                 </div>
               ))
             ) : (
-              <div className="dropdown-item">No results found</div>
+              <div
+                className="dropdown-item"
+                style={allowCustom && searchTerm.trim() ? { cursor: 'pointer' } : undefined}
+                onClick={allowCustom && searchTerm.trim() ? () => { setShowDropdown(false); } : undefined}
+              >
+                {allowCustom && searchTerm.trim()
+                  ? <>Use “{searchTerm.trim()}”</>
+                  : 'No results found'}
+              </div>
             )}
           </div>
         )}

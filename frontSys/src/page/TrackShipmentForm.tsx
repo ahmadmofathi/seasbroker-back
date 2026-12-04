@@ -1,6 +1,7 @@
 import CommonBanner from '../component/Common/Banner';
 import OurPartner from '../component/Common/OurPartner';
 import SectionHeading from '../component/Common/SectionHeading';
+import ShipTrackingLinks from '../component/Common/ShipTrackingLinks';
 import { useNavigate, useSearchParams } from 'react-router';
 import { useState } from 'react';
 
@@ -69,6 +70,7 @@ const TrackYourShip: React.FC = () => {
     <>
       <CommonBanner heading="Track Your Service" page="Track Your Service" />
       <TrackShipmentForm />
+      <ShipTrackingLinks />
       <OurPartner />
     </>
   )

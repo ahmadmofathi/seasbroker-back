@@ -2,12 +2,14 @@ using System.Globalization;
 using System.Text.Json;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using Seasbroker.Infrastructure.Persistence;
 using Seasbroker.Infrastructure.Persistence.Entities;
 using Seasbroker.Modules.Forms.Application.Constants;
 using Seasbroker.Modules.Forms.Application.DTOs;
 using Seasbroker.Modules.Forms.Application.Exceptions;
 using Seasbroker.Modules.Forms.Application.Mapping;
+using Seasbroker.Modules.Matching.Application.Services;
 
 namespace Seasbroker.Modules.Forms.Application.Services;
 
@@ -22,11 +24,19 @@ public class FormSubmissionService : IFormSubmissionService
 
     private readonly SeasbrokerDbContext _dbContext;
     private readonly IFileStorageService _fileStorage;
+    private readonly IMatchingEngineService _matchingEngine;
+    private readonly ILogger<FormSubmissionService> _logger;
 
-    public FormSubmissionService(SeasbrokerDbContext dbContext, IFileStorageService fileStorage)
+    public FormSubmissionService(
+        SeasbrokerDbContext dbContext,
+        IFileStorageService fileStorage,
+        IMatchingEngineService matchingEngine,
+        ILogger<FormSubmissionService> logger)
     {
         _dbContext = dbContext;
         _fileStorage = fileStorage;
+        _matchingEngine = matchingEngine;
+        _logger = logger;
     }
 
     public async Task<SubmitFormResponse> SubmitAsync(
@@ -127,12 +137,104 @@ public class FormSubmissionService : IFormSubmissionService
 
         await _dbContext.SaveChangesAsync(cancellationToken);
 
+        // A cargo request becomes a cargo listing and is matched against the fleet straight
+        // away, so the operations team sees it in the matching queue without a manual step.
+        await TryAutoPromoteCargoRequestAsync(requestedQuote, formKey, cancellationToken);
+
         return new SubmitFormResponse
         {
             SubmissionId = submission.Id.ToString(),
             RequestedQuoteId = requestedQuote.Id.ToString(),
             TrackingNumber = requestedQuote.TrackingNumber,
         };
+    }
+
+    /// <summary>
+    /// Turns a freshly submitted Cargo Brokerage request into an open cargo listing and runs the
+    /// matching engine for it. Failures here are logged but don't fail the customer's submission -
+    /// the request itself has already been saved and can still be promoted by the team.
+    /// </summary>
+    private async Task TryAutoPromoteCargoRequestAsync(
+        RequestedQuote quote,
+        string formKey,
+        CancellationToken cancellationToken)
+    {
+        if (!string.Equals(formKey, FormDefinition.CargoRequestKey, StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        try
+        {
+            if (!TryParseQuoteDate(quote.DepartureTime, out var departureTime) ||
+                !TryParseQuoteDate(quote.ArrivalTime, out var arrivalTime) ||
+                departureTime >= arrivalTime)
+            {
+                _logger.LogWarning(
+                    "Cargo request {TrackingNumber} was submitted without a valid departure/arrival range; skipping auto-promotion.",
+                    quote.TrackingNumber);
+                return;
+            }
+
+            var listing = new CargoListing
+            {
+                CustomerId = quote.CustomerId,
+                RequestedQuoteId = quote.Id,
+                ReferenceNumber = await GenerateCargoReferenceNumberAsync(cancellationToken),
+                CargoType = quote.CargoType,
+                Weight = quote.Weight,
+                Dimensions = quote.Dimensions,
+                DeparturePort = quote.DeparturePort,
+                DepartureTime = departureTime,
+                ArrivalPort = quote.ArrivalPort,
+                ArrivalTime = arrivalTime,
+                AdditionalInfo = quote.AdditionalInfo,
+                Status = CargoStatus.Open,
+                Priority = 3,
+            };
+
+            _dbContext.CargoListings.Add(listing);
+            await _dbContext.SaveChangesAsync(cancellationToken);
+
+            await _matchingEngine.RunForCargoAsync(listing.Id, cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(
+                ex,
+                "Auto-promoting cargo request {TrackingNumber} to a listing (or matching it) failed.",
+                quote.TrackingNumber);
+        }
+    }
+
+    private static bool TryParseQuoteDate(string value, out DateTime parsed) =>
+        DateTime.TryParse(
+            value,
+            CultureInfo.InvariantCulture,
+            DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal,
+            out parsed);
+
+    private async Task<string> GenerateCargoReferenceNumberAsync(CancellationToken cancellationToken)
+    {
+        var prefix = $"CRG-{DateTime.UtcNow:yyyyMMdd}-";
+
+        var existingReferences = await _dbContext.CargoListings
+            .AsNoTracking()
+            .Where(c => c.ReferenceNumber.StartsWith(prefix))
+            .Select(c => c.ReferenceNumber)
+            .ToListAsync(cancellationToken);
+
+        var maxSequence = 0;
+        foreach (var reference in existingReferences)
+        {
+            if (reference.Length > prefix.Length &&
+                int.TryParse(reference[prefix.Length..], out var sequence))
+            {
+                maxSequence = Math.Max(maxSequence, sequence);
+            }
+        }
+
+        return $"{prefix}{(maxSequence + 1):D6}";
     }
 
     private const string NotFoundMessage = "We couldn't find a request with that tracking number and email address.";

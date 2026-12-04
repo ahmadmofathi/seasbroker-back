@@ -28,6 +28,9 @@ import RequestClearance from './page/RequestClearance';
 import ClearanceOffice from './page/ClearanceOffices';
 import RequestRoute from './page/RequestRoute';
 import ShipRoutes from './page/ShipRoutes';
+import Register from './page/Register';
+import ForgotPassword from './page/ForgotPassword';
+import ResetPassword from './page/ResetPassword';
 
 import ProtectedAdminRoute from './component/admin/ProtectedAdminRoute';
 import AdminLayout from './page/admin/AdminLayout';
@@ -82,6 +85,9 @@ const PublicLayout: React.FC = () => (
       <Route path='/request_route' element={<RequestRoute />} />
       <Route path='/request_clearance' element={<RequestClearance />} />
       <Route path='/ship_routes' element={<ShipRoutes />} />
+      <Route path='/register' element={<Register />} />
+      <Route path='/forgot-password' element={<ForgotPassword />} />
+      <Route path='/reset-password' element={<ResetPassword />} />
       <Route element={<Error />} />
     </Routes>
     <Footer />

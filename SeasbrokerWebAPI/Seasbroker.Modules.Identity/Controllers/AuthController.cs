@@ -13,10 +13,12 @@ namespace Seasbroker.Modules.Identity.Controllers;
 public class AuthController : ControllerBase
 {
     private readonly IAuthService _authService;
+    private readonly IPasswordResetService _passwordResetService;
 
-    public AuthController(IAuthService authService)
+    public AuthController(IAuthService authService, IPasswordResetService passwordResetService)
     {
         _authService = authService;
+        _passwordResetService = passwordResetService;
     }
 
     [HttpPost("login")]
@@ -98,6 +100,70 @@ public class AuthController : ControllerBase
             {
                 Message = ex.Message,
                 Status = StatusCodes.Status401Unauthorized,
+            });
+        }
+    }
+
+    [HttpPost("forgot-password")]
+    [AllowAnonymous]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<IActionResult> ForgotPassword(
+        [FromBody] ForgotPasswordRequest request,
+        CancellationToken cancellationToken)
+    {
+        if (request is null || string.IsNullOrWhiteSpace(request.Email))
+        {
+            return BadRequest(new AuthErrorResponse
+            {
+                Message = "Email is required.",
+                Status = StatusCodes.Status400BadRequest,
+            });
+        }
+
+        // The service never reveals whether the account exists, so the response is always the same.
+        await _passwordResetService.SendResetLinkAsync(request.Email, cancellationToken);
+
+        return Ok(new
+        {
+            message = "If an account exists for that email, a password reset link has been sent.",
+        });
+    }
+
+    [HttpPost("reset-password")]
+    [AllowAnonymous]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<IActionResult> ResetPassword(
+        [FromBody] ResetPasswordRequest request,
+        CancellationToken cancellationToken)
+    {
+        if (request is null ||
+            string.IsNullOrWhiteSpace(request.Email) ||
+            string.IsNullOrWhiteSpace(request.Token) ||
+            string.IsNullOrWhiteSpace(request.NewPassword))
+        {
+            return BadRequest(new AuthErrorResponse
+            {
+                Message = "Email, token and a new password are required.",
+                Status = StatusCodes.Status400BadRequest,
+            });
+        }
+
+        try
+        {
+            await _passwordResetService.ResetAsync(
+                request.Email,
+                request.Token,
+                request.NewPassword,
+                cancellationToken);
+
+            return Ok(new { message = "Your password has been reset. You can now sign in." });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new AuthErrorResponse
+            {
+                Message = ex.Message,
+                Status = StatusCodes.Status400BadRequest,
             });
         }
     }

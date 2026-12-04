@@ -13,6 +13,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Seasbroker.Infrastructure.Persistence\Seasbroker.Infrastructure.Persistence.csproj" />
+    <ProjectReference Include="..\Seasbroker.Modules.Matching\Seasbroker.Modules.Matching.csproj" />
   </ItemGroup>
 
 </Project>

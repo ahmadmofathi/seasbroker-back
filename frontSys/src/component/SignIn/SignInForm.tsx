@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { Link } from 'react-router';
 import FormInput from '../Common/FormInput'
 
@@ -7,6 +7,8 @@ interface SignInFormProps {
 };
 
 const SignInForm: React.FC<SignInFormProps> = ({ heading }) => {
+  const [showPassword, setShowPassword] = useState(false);
+
   return (
     <>
       <section id="signIn_area">
@@ -28,13 +30,32 @@ const SignInForm: React.FC<SignInFormProps> = ({ heading }) => {
                         />
                       </div>
                       <div className="col-lg-12">
-                        <FormInput
-                          tag={'input'}
-                          type={'password'}
-                          name={'password'}
-                          classes={'form-control'}
-                          placeholder={'Password'}
-                        />
+                        <div className="form-group" style={{ position: 'relative' }}>
+                          <input
+                            type={showPassword ? 'text' : 'password'}
+                            name="password"
+                            className="form-control"
+                            placeholder="Password"
+                            style={{ paddingRight: '2.75rem' }}
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setShowPassword((v) => !v)}
+                            aria-label={showPassword ? 'Hide password' : 'Show password'}
+                            style={{
+                              position: 'absolute',
+                              right: '12px',
+                              top: '50%',
+                              transform: 'translateY(-50%)',
+                              background: 'none',
+                              border: 'none',
+                              color: '#64748b',
+                              cursor: 'pointer',
+                            }}
+                          >
+                            <i className={showPassword ? 'ri-eye-off-line' : 'ri-eye-line'} />
+                          </button>
+                        </div>
                       </div>
                       <div className="col-lg-12">
                         <div className="form-group form-check">
@@ -42,6 +63,7 @@ const SignInForm: React.FC<SignInFormProps> = ({ heading }) => {
                             id="transticsCheck1" />
                           <label className="form-check-label" htmlFor="transticsCheck1">Remember
                             me</label>
+                          <Link to="/forgot-password" style={{ float: 'right' }}>Forgot password?</Link>
                         </div>
                       </div>
                       <div className="col-lg-12">

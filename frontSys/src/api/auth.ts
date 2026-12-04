@@ -191,6 +191,24 @@ export async function superuserRefresh(): Promise<SuperuserAuthResponse> {
   return { token: response.accessToken, record: pb.authStore.record as SuperuserAuthResponse['record'] };
 }
 
+export function forgotPassword(email: string): Promise<{ message?: string }> {
+  return api<{ message?: string }>('/api/auth/forgot-password', {
+    method: 'POST',
+    body: { email },
+  });
+}
+
+export function resetPassword(
+  email: string,
+  token: string,
+  newPassword: string,
+): Promise<{ message?: string }> {
+  return api<{ message?: string }>('/api/auth/reset-password', {
+    method: 'POST',
+    body: { email, token, newPassword },
+  });
+}
+
 export async function userLogin(email: string, password: string): Promise<UserAuthResponse> {
   const response = await api<UserAuthResponse>('/api/auth/login', {
     method: 'POST',

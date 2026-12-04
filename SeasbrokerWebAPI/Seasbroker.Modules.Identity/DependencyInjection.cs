@@ -14,6 +14,7 @@ using Seasbroker.Modules.Identity.Application.Constants;
 using Seasbroker.Modules.Identity.Application.DTOs;
 using Seasbroker.Modules.Identity.Application.Services;
 using Seasbroker.Modules.Identity.Infrastructure;
+using Seasbroker.Modules.Identity.Infrastructure.Email;
 using Seasbroker.Modules.Identity.Infrastructure.Options;
 
 namespace Seasbroker.Modules.Identity;
@@ -26,6 +27,7 @@ public static class DependencyInjection
     {
         services.Configure<JwtOptions>(configuration.GetSection(JwtOptions.SectionName));
         services.Configure<SuperuserSeedOptions>(configuration.GetSection(SuperuserSeedOptions.SectionName));
+        services.Configure<EmailOptions>(configuration.GetSection(EmailOptions.SectionName));
         services.AddSingleton<IValidateOptions<SuperuserSeedOptions>, SuperuserSeedOptionsValidator>();
 
         // Identity for user/role management only — no cookie authentication schemes.
@@ -50,6 +52,8 @@ public static class DependencyInjection
         services.AddScoped<IRefreshTokenService, RefreshTokenService>();
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IRegistrationService, RegistrationService>();
+        services.AddScoped<IPasswordResetService, PasswordResetService>();
+        services.AddScoped<IEmailSender, SmtpEmailSender>();
 
         services.AddHostedService<SuperuserSeeder>();
 

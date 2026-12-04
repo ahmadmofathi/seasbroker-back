@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router';
 import { vesselsApi } from '../../api';
 import AdminModal from '../../component/admin/AdminModal';
 import VesselAvailabilityModal from '../../component/admin/VesselAvailabilityModal';
+import FormSelect from '../../component/Common/FormSelect';
 import { formatApiError } from '../../utils/formatApiError';
 import { useAlert } from '../../context/AlertContext';
 import type { VesselRecord, VesselStatus } from '../../api/types';
@@ -342,21 +343,16 @@ const AdminVessels: React.FC = () => {
               <input id="v-draft" className="admin-input" type="number" min="0" step="0.01" required value={form.draft} onChange={(e) => setField('draft', e.target.value)} />
             </div>
             <div className="admin-field">
-              <label htmlFor="v-port">Current Port</label>
-              <select
-                id="v-port"
-                className="admin-input"
-                required
-                value={form.currentPort}
-                onChange={(e) => setField('currentPort', e.target.value)}
-              >
-                <option value="">Select port…</option>
-                {portSelectOptions(form.currentPort).map((p) => (
-                  <option key={p.value} value={p.value}>
-                    {p.label}
-                  </option>
-                ))}
-              </select>
+              <label>Current Port</label>
+              <FormSelect<VesselForm>
+                placeholder="Search ports or type a new one…"
+                options={portSelectOptions(form.currentPort).map((p) => ({ value: p.value, text: p.label }))}
+                formField="currentPort"
+                formData={form}
+                setFormData={setForm}
+                allowCustom
+                inputClassName="admin-input"
+              />
             </div>
             <div className="admin-field">
               <label htmlFor="v-flag">Flag Country</label>

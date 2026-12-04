@@ -65,13 +65,11 @@ const Navbar: React.FC = () => {
                     {MenuData.map((item, index) => (
                       <MenuItems {...item} key={index} />
                     ))}
-                    {/* 
-                      <li className="menu-item">
-                        <div className="register-button">
-                          <Link to="/signup" className="btn btn-theme">Register</Link>
-                        </div>
-                      </li> 
-                    */}
+                    <li className="menu-item">
+                      <div className="register-button">
+                        <Link to="/register" className="btn btn-theme">Register</Link>
+                      </div>
+                    </li>
                   </ul>
                 </div>
               </nav>

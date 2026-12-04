@@ -120,6 +120,12 @@ const AdminLogin: React.FC = () => {
                 </div>
               </div>
 
+              <div style={{ textAlign: 'right', marginBottom: '1rem' }}>
+                <a href="/forgot-password" style={{ color: '#2563eb', fontSize: '0.9rem' }}>
+                  Forgot password?
+                </a>
+              </div>
+
               <button
                 type="submit"
                 className="admin-btn-primary"

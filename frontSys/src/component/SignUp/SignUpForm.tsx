@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router';
 import FormInput from '../Common/FormInput';
 
@@ -6,6 +7,43 @@ interface SignUpFormProps {
 }
 
 const SignUpForm: React.FC<SignUpFormProps> = ({ heading }) => {
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+  const passwordField = (
+    name: string,
+    placeholder: string,
+    visible: boolean,
+    toggle: () => void,
+  ) => (
+    <div className="form-group" style={{ position: 'relative' }}>
+      <input
+        type={visible ? 'text' : 'password'}
+        name={name}
+        className="form-control"
+        placeholder={placeholder}
+        style={{ paddingRight: '2.75rem' }}
+      />
+      <button
+        type="button"
+        onClick={toggle}
+        aria-label={visible ? 'Hide password' : 'Show password'}
+        style={{
+          position: 'absolute',
+          right: '12px',
+          top: '50%',
+          transform: 'translateY(-50%)',
+          background: 'none',
+          border: 'none',
+          color: '#64748b',
+          cursor: 'pointer',
+        }}
+      >
+        <i className={visible ? 'ri-eye-off-line' : 'ri-eye-line'} />
+      </button>
+    </div>
+  );
+
   return (
     <>
       <section id="signIn_area">
@@ -54,22 +92,14 @@ const SignUpForm: React.FC<SignUpFormProps> = ({ heading }) => {
                         />
                       </div>
                       <div className="col-lg-12">
-                        <FormInput
-                          tag={'input'}
-                          type={'password'}
-                          name={'password'}
-                          classes={'form-control'}
-                          placeholder={'Password'}
-                        />
+                        {passwordField('password', 'Password', showPassword, () =>
+                          setShowPassword((v) => !v),
+                        )}
                       </div>
                       <div className="col-lg-12">
-                        <FormInput
-                          tag={'input'}
-                          type={'password'}
-                          name={'c_password'}
-                          classes={'form-control'}
-                          placeholder={'Confirm Password'}
-                        />
+                        {passwordField('c_password', 'Confirm Password', showConfirmPassword, () =>
+                          setShowConfirmPassword((v) => !v),
+                        )}
                       </div>
                       <div className="col-lg-12">
                         <div className="form-group form-check">

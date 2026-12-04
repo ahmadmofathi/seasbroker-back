@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging.Abstractions;
 using Seasbroker.Infrastructure.Persistence;
 using Seasbroker.Infrastructure.Persistence.Entities;
 using Seasbroker.Modules.Forms.Application.Constants;
@@ -8,6 +9,8 @@ using Seasbroker.Modules.Forms.Application.DTOs;
 using Seasbroker.Modules.Forms.Application.Exceptions;
 using Seasbroker.Modules.Forms.Application.Mapping;
 using Seasbroker.Modules.Forms.Application.Services;
+using Seasbroker.Modules.Matching.Application.DTOs;
+using Seasbroker.Modules.Matching.Application.Services;
 
 namespace Seasbroker.Modules.Forms.Tests;
 
@@ -19,6 +22,29 @@ public class RequestEditTests
             Task.FromResult("unused");
 
         public Stream OpenRead(string relativePath) => Stream.Null;
+    }
+
+    private class NoMatching : IMatchingEngineService
+    {
+        public virtual Task<MatchingRunResultDto> RunForCargoAsync(Guid cargoListingId, CancellationToken cancellationToken = default) =>
+            Task.FromResult(new MatchingRunResultDto());
+
+        public virtual Task<MatchingRunResultDto> RunForVesselAsync(Guid vesselId, CancellationToken cancellationToken = default) =>
+            Task.FromResult(new MatchingRunResultDto());
+
+        public virtual Task<MatchingRunResultDto> RunBatchAsync(CancellationToken cancellationToken = default) =>
+            Task.FromResult(new MatchingRunResultDto());
+    }
+
+    private sealed class RecordingMatching : NoMatching
+    {
+        public List<Guid> CargoIds { get; } = new();
+
+        public override Task<MatchingRunResultDto> RunForCargoAsync(Guid cargoListingId, CancellationToken cancellationToken = default)
+        {
+            CargoIds.Add(cargoListingId);
+            return base.RunForCargoAsync(cargoListingId, cancellationToken);
+        }
     }
 
     private static FormFieldDto Field(string key, string type, int order, string? systemKey = null, bool required = true, FormFieldValidationDto? validation = null) => new()
@@ -82,22 +108,28 @@ public class RequestEditTests
     };
 
     private static async Task<(SeasbrokerDbContext Db, FormSubmissionService Service, string Tracking)> RegisterAsync(
-        Action<SeasbrokerDbContext, FormVersion>? beforeSubmit = null)
+        Action<SeasbrokerDbContext, FormVersion>? beforeSubmit = null,
+        string formKey = FormsConstants.FormKeys.RequestRoute,
+        IMatchingEngineService? matching = null)
     {
         var options = new DbContextOptionsBuilder<SeasbrokerDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString())
             .Options;
         var db = new SeasbrokerDbContext(options);
 
-        var definition = new FormDefinition { Key = FormsConstants.FormKeys.RequestQuote, Name = "Cargo" };
+        var definition = new FormDefinition { Key = formKey, Name = "Cargo" };
         var version = FormMapper.ToNewVersion(definition.Id, 1, FormVersionStatus.Published, SmallCargoForm());
         db.FormDefinitions.Add(definition);
         db.FormVersions.Add(version);
         await db.SaveChangesAsync();
         beforeSubmit?.Invoke(db, version);
 
-        var service = new FormSubmissionService(db, new NoFiles());
-        var response = await service.SubmitAsync(FormsConstants.FormKeys.RequestQuote, Answers(Original()), new FormFileCollection());
+        var service = new FormSubmissionService(
+            db,
+            new NoFiles(),
+            matching ?? new NoMatching(),
+            NullLogger<FormSubmissionService>.Instance);
+        var response = await service.SubmitAsync(formKey, Answers(Original()), new FormFileCollection());
         return (db, service, response.TrackingNumber!);
     }
 
@@ -240,5 +272,29 @@ public class RequestEditTests
 
         var ex = await Assert.ThrowsAsync<FormsException>(() => service.LoadForEditAsync(old.TrackingNumber, "maya@test.com"));
         Assert.Equal(409, ex.StatusCode);
+    }
+
+    [Fact]
+    public async Task Registering_A_Cargo_Request_Creates_An_Open_Listing_And_Runs_Matching()
+    {
+        var matching = new RecordingMatching();
+        var (db, service, tracking) = await RegisterAsync(
+            formKey: FormsConstants.FormKeys.RequestQuote,
+            matching: matching);
+
+        await using var _ = db;
+
+        var quote = await db.RequestedQuotes.SingleAsync();
+        var listing = await db.CargoListings.SingleAsync();
+
+        Assert.Equal(quote.Id, listing.RequestedQuoteId);
+        Assert.Equal(quote.CustomerId, listing.CustomerId);
+        Assert.Equal(500, listing.Weight);
+        Assert.Equal(CargoStatus.Open, listing.Status);
+        Assert.StartsWith("CRG-", listing.ReferenceNumber);
+        Assert.StartsWith(RequestedQuote.TrackingNumberPrefix, tracking);
+
+        Assert.Single(matching.CargoIds);
+        Assert.Equal(listing.Id, matching.CargoIds[0]);
     }
 }
