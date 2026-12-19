@@ -155,6 +155,18 @@ const AdminSettings: React.FC = () => {
           <div className="admin-field">
             <label>Trial ends on (clear to hide the banner)</label>
             <input type="date" className="admin-input" value={trialEnd} onChange={(e) => setTrialEnd(e.target.value)} />
+            <button
+              type="button"
+              className="admin-btn-sm outline"
+              style={{ marginTop: 8 }}
+              onClick={() => {
+                const d = new Date();
+                d.setMonth(d.getMonth() + 3);
+                setTrialEnd(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`);
+              }}
+            >
+              3 months from today
+            </button>
           </div>
         </div>
 

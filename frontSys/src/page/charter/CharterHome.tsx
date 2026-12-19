@@ -133,16 +133,11 @@ const CharterHome: React.FC = () => {
       </section>
 
       {!user && <section className="ch-section" style={{ paddingTop: 0 }}>
-        <div className="ch-wrap ch-paths">
+        <div className="ch-wrap">
           <div className="ch-panel">
-            <h3><i className="ri-search-eye-line" /> Find a vessel</h3>
-            <p className="ch-muted">You need a supply boat, tug, barge or other unit for a job. Describe it, compare quotations, book.</p>
-            <Link to="/charter/signup?type=Client" className="ch-link"><strong>Register to find a vessel</strong></Link>
-          </div>
-          <div className="ch-panel">
-            <h3><i className="ri-ship-2-line" /> List a vessel</h3>
-            <p className="ch-muted">You own vessels. Add your fleet and technical data, then receive and answer charter requests.</p>
-            <Link to="/charter/signup?type=Company" className="ch-link"><strong>Register to list a vessel</strong></Link>
+            <h3><i className="ri-user-add-line" /> Find or list a vessel</h3>
+            <p className="ch-muted">Need a supply boat, tug, barge or other unit for a job? Describe it, compare quotations, book. Own vessels? Add your fleet and answer charter requests.</p>
+            <Link to="/charter/signup" className="ch-link"><strong>Register</strong></Link>
           </div>
         </div>
       </section>}
@@ -173,9 +168,6 @@ const CharterHome: React.FC = () => {
           {featured.data && (featured.data.items.length === 0
             ? <Empty title="No vessels yet">Vessel-owning companies can register and list their fleet.</Empty>
             : <div className="ch-grid">{featured.data.items.map((v) => <VesselCard key={v.id} vessel={v} />)}</div>)}
-          {!user && <div className="ch-note" style={{ marginTop: 28 }}>
-            Own supply boats or tugs? <Link to="/charter/signup?type=Company"><strong>Register your company</strong></Link> to list vessels and receive charter requests.
-          </div>}
         </div>
       </section>
     </>
