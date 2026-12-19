@@ -22,6 +22,12 @@ public class UserDto
     [JsonPropertyName("created")]
     public DateTime Created { get; set; }
 
+    /// <summary>Every account gets a free trial of <see cref="TrialMonths"/> months from the day it registers.</summary>
+    [JsonPropertyName("trialEndsAt")]
+    public DateTime TrialEndsAt => Created.AddMonths(TrialMonths);
+
+    public const int TrialMonths = 3;
+
     [JsonPropertyName("updated")]
     public DateTime Updated { get; set; }
 }

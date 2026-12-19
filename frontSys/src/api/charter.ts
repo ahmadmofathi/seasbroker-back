@@ -218,7 +218,12 @@ export interface AvailabilityWindow { id: string; from: string; to: string }
 /* --------------------------------------------------------------- session */
 
 export type CharterRole = 'Client' | 'Company' | 'Superuser';
-export interface CharterUser { id: string; email: string; displayName?: string | null; roles: string[] }
+export interface CharterUser {
+  id: string; email: string; displayName?: string | null; roles: string[];
+  created?: string;
+  /** End of this account's free trial (3 months after registering), from the API. */
+  trialEndsAt?: string;
+}
 interface Session { accessToken: string; refreshToken: string; user: CharterUser }
 
 // Separate from the admin/PocketBase keys so a client sign-in never replaces an admin session.

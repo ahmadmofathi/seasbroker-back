@@ -6,6 +6,7 @@ import { useAlert } from '../../context/AlertContext';
 import { useCharterAuth } from '../../context/CharterAuthContext';
 import NotificationBell from './NotificationBell';
 import JourneyBar from './JourneyBar';
+import TrialBanner from '../Common/TrialBanner';
 
 /** Own header per the charter design: Home, Companies, Requests, Reports and the Get a Quote CTA. */
 const CharterLayout: React.FC = () => {
@@ -26,6 +27,7 @@ const CharterLayout: React.FC = () => {
 
   return (
     <div className="ch-app">
+      <TrialBanner />
       <header className={`ch-header${open ? ' open' : ''}`}>
         <div className="ch-wrap ch-header-in">
           <Link to="/charter" className="ch-brand" onClick={close}>
