@@ -178,6 +178,7 @@ public class CharterVesselService : ICharterVesselService
     {
         await ValidateAsync(r, isCreate: true, null, ct);
         await EnsureImoUniqueAsync(r.ImoNumber, null, ct);
+        await EnsureMmsiUniqueAsync(r.Mmsi, null, ct);
 
         var vessel = new Vessel
         {
@@ -198,6 +199,7 @@ public class CharterVesselService : ICharterVesselService
         var vessel = await GetOwnedAsync(company, id, ct);
         await ValidateAsync(r, isCreate: false, vessel.VesselType, ct);
         if (r.ImoNumber is not null) await EnsureImoUniqueAsync(r.ImoNumber, vessel.Id, ct);
+        if (r.Mmsi is not null) await EnsureMmsiUniqueAsync(r.Mmsi, vessel.Id, ct);
 
         Apply(vessel, r);
         if (r.CurrentPort?.Trim() is { Length: > 0 } port) vessel.CurrentPort = port;
@@ -428,6 +430,8 @@ public class CharterVesselService : ICharterVesselService
                 Id = v.Id,
                 Name = v.Name,
                 ImoNumber = v.ImoNumber,
+                Mmsi = v.Mmsi,
+                Position = ToPosition(v),
                 VesselType = v.VesselType,
                 Capacity = v.Dwt,
                 OperatingArea = v.OperatingArea,
@@ -483,12 +487,39 @@ public class CharterVesselService : ICharterVesselService
             throw CharterException.Conflict("A vessel with this IMO number already exists.");
     }
 
+    private async Task EnsureMmsiUniqueAsync(string? mmsi, Guid? excludeId, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(mmsi)) return;
+        var trimmed = mmsi.Trim();
+        if (await _db.Vessels.AnyAsync(v => v.Mmsi == trimmed && v.Id != excludeId, ct))
+            throw CharterException.Conflict("A vessel with this MMSI number already exists.");
+    }
+
+    private static VesselPositionDto? ToPosition(Vessel v)
+    {
+        if (v.Mmsi is null || v.Latitude is not { } lat || v.Longitude is not { } lon || v.PositionAt is not { } at) return null;
+        var port = Ais.PortLocator.Nearest(lat, lon);
+        return new VesselPositionDto
+        {
+            Latitude = lat,
+            Longitude = lon,
+            SpeedKnots = v.SpeedKnots,
+            CourseDegrees = v.CourseDegrees,
+            At = DateTime.SpecifyKind(at, DateTimeKind.Utc),
+            NearestPort = port?.Name,
+            NearestPortCountry = port?.Country,
+            NearestPortKm = port?.DistanceKm,
+        };
+    }
+
     private async Task ValidateAsync(SaveVesselRequest r, bool isCreate, string? existingType, CancellationToken ct)
     {
         var errors = new List<string>();
 
         if (isCreate && string.IsNullOrWhiteSpace(r.Name)) errors.Add("Name is required.");
         if (r.Name is { Length: > 200 }) errors.Add("Name is too long.");
+        if (!string.IsNullOrWhiteSpace(r.Mmsi) && !System.Text.RegularExpressions.Regex.IsMatch(r.Mmsi.Trim(), "^[0-9]{9}$"))
+            errors.Add("MMSI must be exactly 9 digits.");
 
         if (isCreate && string.IsNullOrWhiteSpace(r.VesselType)) errors.Add("Vessel type is required.");
         if (r.VesselType is not null && !CharterVesselTypes.Concrete.Contains(r.VesselType))
@@ -531,6 +562,17 @@ public class CharterVesselService : ICharterVesselService
     {
         if (r.Name is not null) v.Name = r.Name.Trim();
         if (r.ImoNumber is not null) v.ImoNumber = string.IsNullOrWhiteSpace(r.ImoNumber) ? null : r.ImoNumber.Trim();
+        if (r.Mmsi is not null)
+        {
+            var mmsi = string.IsNullOrWhiteSpace(r.Mmsi) ? null : r.Mmsi.Trim();
+            if (mmsi != v.Mmsi)
+            {
+                // A different ship: the old position no longer belongs to this vessel.
+                v.Mmsi = mmsi;
+                v.Latitude = v.Longitude = v.SpeedKnots = v.CourseDegrees = null;
+                v.PositionAt = null;
+            }
+        }
         if (r.VesselType is not null) v.VesselType = r.VesselType;
         if (r.Capacity is not null) v.Dwt = r.Capacity.Value;
         if (r.OperatingArea is not null) v.OperatingArea = r.OperatingArea.Trim();

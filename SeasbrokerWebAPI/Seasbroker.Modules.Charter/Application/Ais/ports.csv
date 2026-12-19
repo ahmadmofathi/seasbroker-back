@@ -1,0 +1,1611 @@
+# name,country,latitude,longitude — generated from frontSys/src/utils/ports.json
+Ajman,United Arab Emirates,25.40522,55.51364
+Abu Dhabi,United Arab Emirates,24.47000,54.37000
+Dubai,United Arab Emirates,25.25000,55.27000
+Al Fujayrah,United Arab Emirates,25.12000,56.33000
+Jebel Ali,United Arab Emirates,24.98571,55.02729
+Jebel Dhanna,United Arab Emirates,24.19151,52.61260
+Khor al Fakkan,United Arab Emirates,25.33000,56.35000
+Port Rashid,United Arab Emirates,25.28476,55.27565
+Umm al Qaiwain,United Arab Emirates,25.57000,55.55000
+Ras al Khaimah,United Arab Emirates,25.78000,55.95000
+Ar Ruways,United Arab Emirates,24.12000,52.73000
+Sharjah,United Arab Emirates,25.35000,55.38000
+Antigua,Antigua and Barbuda,17.07466,-61.81752
+Saint John's,Antigua and Barbuda,17.12000,-61.85000
+Blowing Point,Anguilla,18.17734,-63.09352
+Road Bay,Anguilla,18.22075,-63.06533
+Durres,Albania,41.33281,19.46161
+Bonaire,Netherlands Antilles,12.20189,-68.26238
+Curacao,Netherlands Antilles,12.12242,-68.88242
+Sint Eustatius (Antilles),Netherlands,18.03483,-63.08417
+Galisby,Netherlands Antilles,-68.44861,12.16868
+Philipsburg,Netherlands Antilles,18.02958,-63.04714
+St Maarten,Netherlands Antilles,12.22488,-68.81088
+Willemstad,Netherlands Antilles,12.12242,-68.88242
+Cabinda,Angola,-5.57057,12.19758
+Luanda,Angola,-8.83999,13.28944
+Lobito,Angola,-12.37573,13.56105
+Namibe,Angola,-15.19783,12.15755
+Soyo,Angola,-6.14103,12.35211
+Bahia Blanca,Argentina,-38.72000,-62.28000
+Buenos Aires,Argentina,-34.58000,-58.67000
+Campana,Argentina,-34.15000,-58.95000
+Corrientes,Argentina,-27.46921,-58.83063
+Comodoro Rivadavia,Argentina,-45.86561,-67.48224
+Caleta Olivia,Argentina,-46.44256,-67.51715
+Delta Dock,Argentina,-59.19976,-34.04476
+La Plata,Argentina,-34.85000,-57.88000
+Mar del Plata,Argentina,-38.05000,-57.53000
+Necochea,Argentina,-38.55450,-58.73961
+Goya,Argentina,-29.14422,-59.26432
+Puerto Madryn,Argentina,-42.75000,-65.03000
+Puerto Deseado,Argentina,-47.75000,-65.90000
+Rio Grande,Argentina,-53.78000,-67.70000
+Rio Gallegos,Argentina,-51.63000,-69.22000
+Rio Cullen,Argentina,-52.89556,-68.35230
+Rosario,Argentina,-32.95000,-60.65000
+San Antonio Este,Argentina,-40.80000,-64.73000
+Santa Fe,Argentina,-31.60000,-60.68000
+San Lorenzo,Argentina,-32.80729,-60.72387
+San Nicolas de los Arroyos,Argentina,-33.33000,-60.23000
+San Pedro,Argentina,-33.68000,-59.17000
+Ushuaia,Argentina,-54.80000,-68.30000
+Zarate,Argentina,-34.10000,-59.03000
+Pago Pago,American Samoa,-14.27563,-170.70204
+Hainfeld,Austria,48.03373,15.77332
+Abbot Point,Australia,-19.90789,148.08467
+Adelaide,Australia,-34.92000,138.58000
+Ardrossan,Australia,-34.42307,137.91743
+Bremer Bay,Australia,-34.39262,119.37938
+Bell Bay,Australia,-41.11541,146.86356
+Brisbane,Australia,-27.47000,153.02000
+Booby Island,Australia,-10.60000,141.92000
+Burnie,Australia,-41.05246,145.90685
+Chittering,Australia,-31.47005,116.10101
+Cairns,Australia,-16.92033,145.77086
+Devonport,Australia,-41.17835,146.36095
+Darwin,Australia,-12.45000,130.83000
+Fremantle,Australia,-32.05604,115.74718
+Gladstone,Australia,-23.84871,151.25980
+Gove,Australia,-12.37807,130.87179
+Hobart,Australia,-42.87000,147.30000
+Hay Point,Australia,-21.30558,149.29216
+Launceston,Australia,-41.42618,147.11247
+Melbourne,Australia,-37.82000,144.97000
+New Norfolk,Australia,-42.78068,147.06365
+Newcastle,Australia,-32.92669,151.77892
+Port Adelaide,Australia,-34.84774,138.50736
+Port Hedland,Australia,-20.31163,118.57526
+Port Kembla,Australia,-34.48007,150.90050
+Sydney,Australia,-33.85000,151.20000
+Townsville,Australia,-19.25763,146.81787
+Weipa,Australia,-12.65915,141.83841
+Aruba,Aruba,12.50000,-69.97000
+Oranjestad,Aruba,12.50920,-70.00863
+Baku,Azerbaijan,40.40926,49.86709
+Bridgetown,Barbados,13.11322,-59.59881
+Chittagong,Bangladesh,22.34754,91.81233
+Chalna,Bangladesh,22.60370,89.51397
+Dhaka,Bangladesh,23.81033,90.41252
+Mongla,Bangladesh,22.49422,89.60162
+Antwerpen,Belgium,51.22000,4.42000
+Bossuit,Belgium,50.74812,3.40729
+Doel,Belgium,51.31060,4.26497
+Gent (Ghent),Belgium,51.05000,3.72000
+Oostende (Ostend),Belgium,51.20000,2.92000
+Zeebrugge,Belgium,51.33000,3.20000
+Ouagadougou,Burkina Faso,12.37143,-1.51966
+Burgas,Bulgaria,42.50479,27.46264
+Varna,Bulgaria,43.21405,27.91473
+Bahrain,Bahrain,26.27000,50.63000
+Khalifa Bin Salman Port,Bahrain,26.20000,50.62000
+Manama,Bahrain,26.22852,50.58605
+Sitrah,Bahrain,26.13000,50.62000
+Cotonou,Benin,6.37029,2.39124
+Hamilton,Bermuda,32.29482,-64.78137
+Southampton,Bermuda,50.90970,-1.40435
+Bandar Seri Begawan,Brunei Darussalam,4.88000,114.93000
+Kuala Belait,Brunei Darussalam,4.58320,114.22122
+Muara,Brunei Darussalam,5.03332,115.07329
+Puerto Busch,Bolivia  Plurinational State of,-20.03333,-57.96667
+Santa Cruz,Bolivia  Plurinational State of,-17.78000,-63.18000
+Aratu,Brazil,-12.78559,-38.45608
+Areia Branca,Brazil,-4.98000,-37.17000
+Belem,Brazil,-1.45000,-48.50000
+Cabedelo,Brazil,-6.98772,-34.82872
+Forno,Brazil,-22.75836,-41.88077
+Fortaleza,Brazil,-3.73186,-38.52667
+Imbituba,Brazil,-28.22763,-48.66913
+Itaguai,Brazil,-22.87000,-43.77000
+Itapoa,Brazil,-26.12000,-48.60000
+Ilheus,Brazil,-14.79351,-39.04638
+Itabirito,Brazil,-20.25306,-43.80306
+Itajai,Brazil,-26.91060,-48.67095
+Itaqui,Brazil,-29.12940,-56.54811
+Itapemirim,Brazil,-21.01001,-40.83106
+Manaus,Brazil,-3.11903,-60.02173
+Maceio,Brazil,-9.67000,-35.72000
+Natal,Brazil,-5.77926,-35.20092
+Navegantes,Brazil,-26.90000,-48.65000
+Portocel,Brazil,-19.18342,-40.30886
+Pecem,Brazil,-3.52000,-38.87000
+Paranagua,Brazil,-25.52000,-48.50000
+Paranã,Brazil,-12.61628,-47.87593
+Porto Alegre,Brazil,-30.03465,-51.21766
+Recife,Brazil,-8.05784,-34.88290
+Rio Grande,Brazil,-32.03538,-52.10758
+Rio de Janeiro,Brazil,-22.90685,-43.17290
+Salto Grande,Brazil,-22.88987,-49.98361
+Sao Francisco do Sul,Brazil,-26.25841,-48.63485
+Porto de Itaguai,Brazil,-22.92000,-43.82000
+Salvador,Brazil,-12.97304,-38.50230
+Sao Sebastiao,Brazil,-23.80635,-45.40165
+Santos,Brazil,-23.95000,-46.33000
+Santarem,Brazil,-2.45063,-54.70092
+Suape,Brazil,-8.35366,-34.95755
+Vitoria da Conquista,Brazil,-14.85000,-40.85000
+Vila do Conde,Brazil,-7.27000,-34.90000
+Vitoria,Brazil,-20.29762,-40.29578
+Vila do Conde,Brazil,-1.53000,-48.75000
+Freeport  Grand Bahama,Bahamas,26.54161,-78.64555
+Nassau,Bahamas,25.08000,-77.35000
+Minsk,Belarus,53.90454,27.56152
+Belize City,Belize,17.50457,-88.19621
+Bathurst,Canada,47.61835,-65.65134
+Brockville,Canada,44.58952,-75.68429
+Baie d'Urfe,Canada,45.40000,-73.92000
+Becancour,Canada,46.33000,-72.43000
+Baie-Johan-Beetz,Canada,50.30000,-62.83000
+Burlington,Canada,43.32552,-79.79903
+Calgary,Canada,51.03000,-114.07000
+Corner Brook,Canada,48.95000,-57.93000
+Cowichan Bay,Canada,48.73731,-123.62155
+Collingwood,Canada,44.50077,-80.21690
+Crofton,Canada,48.86384,-123.64580
+Cornwall,Canada,45.02128,-74.73034
+Dorval,Canada,45.45032,-73.75005
+Drummondville,Canada,45.88029,-72.48428
+Edmonton,Canada,53.54439,-113.49093
+Halifax,Canada,44.64886,-63.57532
+Hamilton,Canada,43.25002,-79.86609
+Harmac,Canada,49.13000,-123.85000
+Kingsville,Canada,42.03628,-82.73898
+Magog,Canada,45.26649,-72.14799
+Moncton,Canada,46.08782,-64.77823
+Montreal,Canada,45.50169,-73.56726
+Niagara Falls,Canada,43.08956,-79.08494
+Nanaimo,Canada,49.16588,-123.94006
+North Bay,Canada,46.30000,-79.45000
+New Westminster,Canada,49.20572,-122.91096
+Oakville,Canada,43.46752,-79.68767
+Odessa,Canada,44.27704,-76.71829
+Oshawa,Canada,43.89709,-78.86579
+Port Credit,Canada,43.55162,-79.58563
+Port Dover,Canada,42.78652,-80.20328
+Port Mellon,Canada,49.52175,-123.48806
+Pointe-Claire,Canada,45.43000,-73.73000
+Prince Rupert,Canada,54.31504,-130.32082
+Quebec,Canada,46.80328,-71.24280
+Saskatoon,Canada,52.13321,-106.67005
+Saint-Catharines,Canada,43.17000,-79.23000
+Saint-John,Canada,45.27000,-66.07000
+Saint-John's,Canada,47.57000,-52.73000
+Sarnia,Canada,42.97454,-82.40659
+Sorel,Canada,46.04283,-73.11230
+Sault-Sainte-Marie,Canada,46.52186,-84.34609
+Stoney Creek,Canada,43.22722,-79.71956
+Summerside,Canada,46.39338,-63.79023
+Texada Island,Canada,49.65966,-124.41219
+Thunder Bay,Canada,48.38090,-89.24768
+Toronto,Canada,43.65323,-79.38318
+Trois-Rivieres (Three Rivers),Canada,46.35924,-72.54753
+Trenton,Canada,44.10113,-77.57631
+Vancouver,Canada,49.28273,-123.12074
+Valleyfield,Canada,45.25000,-74.13000
+Winona,Canada,43.20796,-79.65092
+Winnipeg,Canada,49.89975,-97.13749
+Boma,Congo  The Democratic Republic of the,13.02288,-5.83472
+Matadi,Congo  The Democratic Republic of the,13.45099,-5.82379
+Pointe Noire,Congo,-4.76916,11.86636
+Abidjan,Côte d'Ivoire,5.35995,-4.00826
+San-Pedro,Côte d'Ivoire,4.73000,-6.62000
+Antofagasta,Chile,-23.63000,-70.38000
+Arica,Chile,-18.48000,-70.32000
+Bahia San Gregorio,Chile,-52.62000,-70.13000
+Barquito,Chile,-26.35000,-70.63000
+San Vicente,Chile,43.38131,-4.39706
+Calbuco,Chile,-41.75000,-73.13000
+Caleta Coloso,Chile,-18.43504,-70.29372
+Chacabuco,Chile,-45.48000,-72.82000
+Caldera,Chile,-27.03000,-70.80000
+Coronel,Chile,-37.02000,-73.15000
+Chanaral,Chile,-26.35000,-70.62000
+Cabo Negro,Chile,-52.97000,-70.85000
+Coquimbo,Chile,-29.97000,-71.33000
+Corral,Chile,-39.87000,-73.43000
+Dalcahue,Chile,-42.38000,-73.67000
+Guayacan,Chile,-29.98000,-71.37000
+Huasco,Chile,-28.45000,-71.22000
+Isla de Pascua,Chile,-27.15000,-109.42000
+Iquique,Chile,-20.22000,-70.13000
+Jureles,Chile,-73.22652,-36.97214
+Los Vilos,Chile,-31.90000,-71.50000
+Lirquen,Chile,-36.70000,-72.98000
+Las Ventanas,Chile,-33.27000,-71.65000
+Michilla,Chile,-22.71831,-70.27769
+Mejillones,Chile,-23.10000,-70.45000
+Puerto Angamos,Chile,-23.08000,-70.45000
+Puerto Chacabuco,Chile,-45.48000,-72.83000
+Penco,Chile,-36.72000,-72.98000
+Punta Chungo,Chile,-71.50386,-31.88555
+Puerto Montt,Chile,-41.47000,-72.95000
+Puerto Natales,Chile,-51.72000,-72.50000
+Punta Patache,Chile,-20.82000,-70.22000
+Punta Padrones,Chile,-70.84190,-27.05229
+Quellon (Puerto Quellon),Chile,-43.10000,-73.62000
+Patillos,Chile,-20.75000,-70.18000
+Punta Arenas,Chile,-53.13000,-70.93000
+Quemchi,Chile,-42.13000,-73.48000
+Quintero,Chile,-32.77000,-71.53000
+San Antonio,Chile,-33.60000,-71.60000
+San Vicente,Chile,-36.70000,-73.13000
+Talcahuano,Chile,-36.73000,-73.12000
+Talcahuano,Chile,-36.72478,-73.11698
+Tome,Chile,-36.60000,-72.95000
+Tocopilla,Chile,-22.08000,-70.18000
+Taltal,Chile,-25.40000,-70.47000
+Valparaiso,Chile,-33.03000,-71.63000
+Castro,Chile,-42.47000,-73.77000
+Chaiten,Chile,-42.92000,-72.70000
+Puerto Aisen,Chile,-45.38000,-72.70000
+Puerto Williams,Chile,-54.92000,-67.62000
+Ancud,Chile,-41.85000,-73.83000
+Douala,Cameroon,4.05106,9.76787
+Bayuquan,China,40.23064,122.10781
+Beihai Fucheng Apt,China,22.81548,108.32755
+Beijiao,China,26.35000,119.92000
+Guangzhou,China,23.12911,113.26439
+Changshu,China,31.65369,120.75250
+Chongqing,China,29.56301,106.55156
+Chaozhou Port,China,23.67000,116.63000
+Changsha,China,28.22821,112.93881
+Chengdu,China,30.57227,104.06654
+Chiwan Port,China,22.48000,113.88000
+Dagang,China,33.18919,120.10347
+Dalian,China,38.91400,121.61468
+Dongguan Port,China,23.02054,113.75177
+Dalian,China,38.91400,121.61468
+Doumen Port,China,22.20000,113.28000
+Fangcheng Port,China,21.77000,108.35000
+Fuyong,China,22.65000,113.78000
+Foshan,China,23.03000,113.10000
+Fuqing,China,25.72038,119.38381
+Gongyi,China,23.40331,113.21836
+Gongming,China,22.78000,113.87000
+Gaoming Port,China,22.88000,112.83000
+Guigang,China,23.10000,109.60000
+Haikou,China,20.04400,110.19829
+Huadu,China,23.40000,113.22000
+Hebei,China,39.88000,115.27000
+Hangzhou,China,30.27408,120.15507
+Haimen,China,32.10416,121.45308
+Humen Port,China,22.83000,113.67000
+Heshan Port,China,22.77000,112.95000
+Huangpu Port,China,23.10690,113.45971
+Huludao Port,China,40.75000,120.85000
+Huizhou Port,China,23.08000,114.37000
+Jingzhou,China,30.35000,112.18000
+Jiangyin Port,China,31.90000,120.28000
+Jian,China,27.12000,114.97000
+Jiujiang Port,China,29.72000,115.97000
+Jiangmen Port,China,22.58000,113.07000
+Jinzhou Port,China,41.12000,121.15000
+Jiao Xin,China,22.70248,113.31369
+Jiuzhou Port,China,24.28862,116.12224
+Nanchang,China,28.68289,115.85820
+Kunming,China,24.88010,102.83289
+Kaiping,China,39.70000,118.30000
+Lanshi Port,China,22.97016,113.98159
+Longhua,China,22.63964,114.02092
+Lianhuashan Port,China,23.02000,115.27000
+Longkou Port,China,37.65000,120.35000
+Lanshi,China,26.15000,113.60000
+Lianyungang,China,34.72000,119.43000
+Liuzhou Port,China,23.32000,109.40000
+Mawei Port,China,25.98000,119.45000
+Maoming,China,21.66300,110.92546
+Mawan Port,China,22.45000,113.88000
+Mianyang,China,31.50000,104.70000
+Nanhai Port,China,23.02000,113.15000
+Ningbo,China,29.86834,121.54399
+Ningbo,China,29.86834,121.54399
+Nangang,China,23.03727,113.20045
+Nanjing,China,32.06025,118.79688
+Nanning,China,22.81700,108.36654
+Nansha Port,China,22.75000,113.58000
+Nantong Port,China,32.02000,120.85000
+Shiqiao,China,22.95000,113.37000
+Putian,China,24.43000,119.02000
+Qianwan,China,36.05000,120.22000
+Qingdao,China,36.06712,120.38261
+Qingyuan,China,23.68176,113.05603
+Quanzhou Port,China,24.93000,118.60000
+Rongqi Port,China,22.78000,113.27000
+Rizhao Port,China,35.38000,119.53000
+Sanbu Port,China,22.36821,112.71619
+Shuidong Port,China,21.52000,111.00000
+Shanghai,China,31.23042,121.47370
+Shanghai,China,31.23042,121.47370
+Shekou Port,China,22.48000,113.92000
+Qinhuangdao Port,China,39.92000,119.58000
+Shatian,China,22.91900,113.61779
+Sanshui,China,23.17000,112.87000
+Shenwan,China,22.28153,113.36408
+Sanshan (Nanhai),China,23.03600,113.24133
+Shunde Port,China,22.83000,113.25000
+Jieyang Chaoshan Apt,China,23.13219,113.26653
+Shanwei Port,China,22.78000,115.35000
+Shenzhen Baoan,China,22.55526,113.88402
+Taicang,China,31.45773,121.13055
+Qingdao,China,36.06712,120.38261
+Taiping,China,21.03000,110.17000
+Taicheng (Taishan),China,22.25000,112.78000
+Tianjin,China,39.08416,117.20098
+Tianjin New Port,China,38.98000,117.70000
+Taizhou,China,32.48000,119.90000
+Wanzai,China,22.18000,113.52000
+Weihai,China,37.52000,122.12000
+Wuhu Port,China,31.32000,118.37000
+Wenzhou,China,27.99427,120.69937
+Wuhan,China,30.59310,114.30539
+Xinfeng,China,24.05976,114.20687
+Xiamen,China,24.47983,118.08943
+Xingang,China,39.00651,117.68493
+Xingang,China,39.00651,117.68493
+Xiaolan,China,22.67139,113.25140
+Xinhui Port,China,22.53000,113.02000
+Xintang Port,China,23.12000,113.62000
+Xiamen,China,24.47983,118.08943
+Yangshan,China,29.47670,121.86934
+Yichang,China,30.70000,111.28000
+Yingkou Port,China,40.65000,122.22000
+Yangjiang Port,China,21.83000,111.97000
+Yunfu,China,22.91509,112.04449
+Yantai,China,37.46382,121.44794
+Yangpu Port,China,19.70000,109.20000
+Beijiao,China,22.92831,113.20719
+Yantai,China,37.46382,121.44794
+Yantian Port,China,26.85000,119.87000
+Yangzhou Port,China,32.38000,119.43000
+Zhapu (Zhejiang),China,30.60355,121.09559
+Zhanjiang Potou Apt,China,23.13219,113.26653
+Zhenjiang Port,China,32.18000,119.45000
+Zhangjiagang,China,31.87000,120.53000
+Zhoushan Port,China,29.98529,122.20722
+Zhaoqing Port,China,23.05000,112.45000
+Zhongshan Port,China,22.52000,113.37000
+Zhuhai Port,China,22.28000,113.57000
+Barranquilla,Colombia,11.00411,-74.80698
+Buenaventura,Colombia,3.88305,-77.01972
+Cartagena,Colombia,10.39105,-75.47943
+Puerto Bolivar,Colombia,10.68000,-74.73000
+Santa Marta,Colombia,11.24035,-74.21102
+Tumaco,Colombia,1.80009,-78.80209
+Caldera,Costa Rica,9.95000,-84.72000
+Golfito,Costa Rica,8.65000,-83.15000
+Puerto Limon,Costa Rica,10.00000,-83.03000
+Moin,Costa Rica,10.00000,-83.08000
+Puntarenas,Costa Rica,9.97000,-84.83000
+Puerto Caldera,Costa Rica,9.93285,-84.08694
+San Jose,Costa Rica,9.93000,-84.08000
+La Habana,Cuba,23.12000,-82.35000
+Mariel,Cuba,23.00000,-82.75000
+Matanzas,Cuba,22.57671,-81.33994
+Santiago de Cuba,Cuba,20.01693,-75.83015
+Mindelo,Cape Verde,16.88000,-25.00000
+Palmeira,Cape Verde,16.75827,-22.97886
+Praia,Cape Verde,14.93305,-23.51333
+Limassol,Cyprus,34.68000,33.05000
+Nicosia,Cyprus,35.17000,33.37000
+Paphos,Cyprus,34.77000,32.42000
+Bahlingen,Germany,48.12140,7.74253
+Bingen am Rhein,Germany,49.97000,7.88000
+Brake,Germany,53.33000,8.48000
+Bad Oeynhausen,Germany,52.20846,8.80097
+Bramel,Germany,53.55000,8.70000
+Brunsbuttel,Germany,53.89889,9.13389
+Bremen,Germany,53.07930,8.80169
+Bremerhaven,Germany,53.53958,8.58094
+Burgstaaken/Fehmarn,Germany,54.41920,11.19255
+Koln,Germany,50.95000,6.93000
+Cuxhaven,Germany,53.88000,8.70000
+Dusseldorf,Germany,51.23000,6.78000
+Elsfleth,Germany,53.23000,8.47000
+Emden,Germany,53.37000,7.22000
+Flensburg,Germany,54.79374,9.44700
+Hamburg,Germany,53.55108,9.99368
+Harburg,Germany,53.46078,9.98342
+Hamm,Germany,51.68000,7.80000
+Kiel,Germany,54.33000,10.13000
+Kriegenbrunn,Germany,49.55640,10.95569
+Kochendorf,Germany,49.21782,9.21161
+Lubeck,Germany,53.86547,10.68656
+Leer,Germany,53.23566,7.46790
+Mannheim,Germany,49.48000,8.45000
+Nordenham,Germany,53.50000,8.48000
+Nordstrand,Germany,54.51089,8.92465
+Pfronten,Germany,47.57664,10.52644
+Rostock,Germany,54.08000,12.13000
+Wedel,Germany,53.58238,9.71375
+Worms,Germany,49.63414,8.35072
+Wilhelmshaven,Germany,53.52000,8.13000
+Djibouti,Djibouti,11.57208,43.14565
+Djibouti,Djibouti,11.57208,43.14565
+Aalborg,Denmark,57.04882,9.92175
+Aarhus,Denmark,56.15000,10.22000
+Assens,Denmark,55.27023,9.90082
+Kobenhavn,Denmark,55.67000,12.58000
+Esbjerg,Denmark,55.47647,8.45941
+Fredericia,Denmark,55.56893,9.74952
+Hirtshals,Denmark,57.58695,9.96684
+Helsingor,Denmark,56.03079,12.59213
+Holstebro,Denmark,56.36153,8.62173
+Kalundborg,Denmark,55.68643,11.08919
+Kerteminde,Denmark,55.45588,10.65498
+Nyborg,Denmark,55.32417,10.79956
+Odense,Denmark,55.40376,10.40237
+Rungsted,Denmark,55.88000,12.52000
+Skagen,Denmark,57.72500,10.57919
+Svendborg,Denmark,55.06743,10.60728
+Roseau,Dominica,15.30917,-61.37936
+Caucedo,Dominican Republic,18.42000,-69.63000
+Rio Haina,Dominican Republic,18.51327,-70.07311
+Manzanillo,Dominican Republic,19.70000,-71.75000
+Puerto Plata,Dominican Republic,19.78077,-70.68711
+Santo Domingo,Dominican Republic,18.47000,-69.90000
+San Pedro de Macoris,Dominican Republic,18.45000,-69.30000
+Annaba (ex Bone),Algeria,7.67407,36.91787
+Alger (Algiers),Algeria,36.75000,3.05000
+Bejaia (ex Bougie),Algeria,36.75089,5.05673
+Ghardaia,Algeria,32.48000,3.67000
+Mostaganem,Algeria,36.01312,0.14014
+Oran,Algeria,35.69765,-0.63374
+Skikda (ex Philippeville),Algeria,36.87152,6.91018
+Bahia de Caraquez,Ecuador,-0.55000,-80.50000
+Chanduy,Ecuador,-2.42000,-80.67000
+Esmeraldas,Ecuador,0.98000,-79.70000
+Guayaquil,Ecuador,-2.17000,-79.90000
+La Libertad,Ecuador,-2.23000,-80.90000
+Manta,Ecuador,-0.95000,-80.73000
+Monteverde,Ecuador,-2.03000,-80.72000
+Puerto Bolivar,Ecuador,-3.27000,-79.98000
+Haldi,Estonia,58.80940,22.46590
+Muuga,Estonia,59.50000,24.97000
+Tallinn,Estonia,59.43000,24.73000
+Ain Sukhna,Egypt,29.63256,32.33002
+El Iskandariya (Alexandria),Egypt,31.30911,30.06259
+Dumyat (Damietta),Egypt,31.42000,31.82000
+El Dekheila,Egypt,30.70515,30.77163
+Port Said,Egypt,31.26529,32.30187
+Sokhna Port,Egypt,29.65000,32.35000
+As Suways (Suez),Egypt,29.97000,32.52000
+Assab,Eritrea,13.00000,42.73000
+Massawa (Mitsiwa),Eritrea,15.60000,39.45000
+Lanzarote,Spain,28.97000,-13.53000
+Malaga,Spain,36.72000,-4.42000
+Alicante,Spain,38.34600,-0.49069
+Algeciras,Spain,36.14076,-5.45623
+Aviles,Spain,43.55795,-5.92467
+Barcelona,Spain,41.38506,2.17340
+Bilbao,Spain,43.25000,-2.97000
+Bermeo,Spain,43.43000,-2.72000
+Cadiz,Spain,36.52706,-6.28860
+Cartagena,Spain,37.62568,-0.99658
+Castellon de la Plana,Spain,39.98000,-0.03000
+Ceuta,Spain,35.88939,-5.32135
+Ferez,Spain,38.35000,-2.00000
+Puerto del Rosario-Fuerteventura,Spain,28.50082,-13.86284
+Gijon,Spain,43.53000,-5.67000
+Huelva,Spain,37.26142,-6.94472
+Ibiza,Spain,38.90000,1.43000
+La Coruna (A Coruna),Spain,43.37000,-8.38000
+Almeria,Spain,36.83000,-2.45000
+Las Palmas de Gran Canaria,Spain,28.10000,-15.42000
+Madrid,Spain,40.41678,-3.70379
+Mahon  Menorca,Spain,39.88000,4.25000
+Melilla,Spain,35.32000,-2.88000
+Motril,Spain,36.74897,-3.51804
+Marin  Pontevedra,Spain,42.39148,-8.70208
+Palamos,Spain,41.85000,3.13000
+Pasajes,Spain,43.32547,-1.93014
+Palma de Mallorca,Spain,39.57000,2.63000
+Santa Cruz de Tenerife,Spain,28.46363,-16.25185
+Santander,Spain,43.46231,-3.80998
+Santurce,Spain,43.33000,-3.03000
+Santa Cruz de La Palma,Spain,28.68000,-17.77000
+Sevilla,Spain,37.38909,-5.98446
+Tarragona,Spain,41.11888,1.24449
+Tabuenca,Spain,41.69494,-1.54326
+Tenerife,Spain,28.32000,-16.57000
+Tortosa,Spain,40.81258,0.52144
+Vigo,Spain,42.24060,-8.72073
+Valencia,Spain,39.46991,-0.37629
+Zaragoza,Spain,41.64882,-0.88909
+Helsingfors (Helsinki),Finland,60.17332,24.94102
+Hango (Hanko),Finland,59.82835,22.96586
+Fredrikshamn (Hamina),Finland,60.57000,27.20000
+Kemi/Tornea (Kemi/Tornio),Finland,65.73000,24.57000
+Karleby (Kokkola),Finland,63.83000,23.12000
+Kotka,Finland,60.47000,26.92000
+Mantyluoto,Finland,61.59188,21.48228
+Oulu,Finland,65.01261,25.47145
+Oulu (Uleaborg),Finland,65.02000,25.47000
+Bjorneborg (Pori),Finland,61.48000,21.80000
+Rauma (Raumo),Finland,61.13000,21.50000
+Abo (Turku),Finland,60.45000,22.28000
+Tornea (Tornio),Finland,65.85000,24.18000
+Lautoka,Fiji,-17.62000,177.45000
+Suva,Fiji,-18.12481,178.45008
+Port Stanley,Falkland Islands (Malvinas),-51.69771,-57.85166
+Pohnpei (ex Ponape),Micronesia  Federated States of,6.85413,158.26238
+Thorshavn,Faroe Islands,62.02000,-6.77000
+Bassens,France,44.89984,-0.51624
+Bayonne,France,43.49295,-1.47484
+Brest,France,48.40000,-4.48000
+Bordeaux,France,44.83779,-0.57918
+Boulogne-sur-Mer,France,50.72000,1.62000
+Calais,France,50.95129,1.85869
+Dunkerque,France,51.03437,2.37678
+Dieppe,France,49.92299,1.07748
+Fos-sur-Mer,France,43.43000,4.93000
+Chitry,France,47.76269,3.70240
+Honfleur,France,46.24757,5.13077
+Javrezac,France,46.24757,5.13077
+La Ciotat,France,43.17365,5.60515
+Le Havre,France,49.49437,0.10793
+La Planche,France,47.00000,-1.43000
+La Pallice,France,46.16257,-1.20511
+La Rochelle,France,46.16033,-1.15114
+Lorient,France,47.74825,-3.37024
+Le Treport,France,50.05917,1.38247
+Le Verdon-sur-Mer,France,45.55000,-1.07000
+Mundolsheim,France,48.64348,7.71444
+Marseille,France,43.30000,5.40000
+Monteton,France,44.62221,0.25769
+Montoir-de-Bretagne,France,47.33000,-2.15000
+Nantes,France,47.21837,-1.55362
+La Groise,France,50.07879,3.68177
+Paris,France,48.85661,2.35222
+Piriac-sur-Mer,France,47.38000,-2.55000
+Port-Vendres,France,42.52000,3.12000
+Sete,France,43.40788,3.70082
+Saint-Nazaire,France,47.28000,-2.20000
+Toulon,France,43.12423,5.92800
+Rouen,France,49.44323,1.09997
+Mus,France,43.95173,5.24185
+Cap Lopez,Gabon,-0.77265,8.78116
+Libreville,Gabon,0.41620,9.46727
+Owendo,Gabon,0.33796,9.48328
+Port Gentil,Gabon,-0.73510,8.75913
+Aberdeen,United Kingdom,57.13000,-2.10000
+Avonmouth,United Kingdom,51.50000,-2.68000
+Barry Dock,United Kingdom,51.38000,-3.25000
+Broadstairs,United Kingdom,51.37000,1.42000
+Belfast,United Kingdom,54.98000,-5.92000
+Burnham on Crouch,United Kingdom,51.62000,0.83000
+Bootle,United Kingdom,53.47000,-3.02000
+Boston,United Kingdom,52.97894,-0.02658
+Birkenhead,United Kingdom,53.40000,-3.03000
+Bristol,United Kingdom,51.45451,-2.58791
+Bridlington,United Kingdom,54.08000,-0.20000
+Bridgwater,United Kingdom,51.12789,-3.00363
+Cardiff,United Kingdom,51.50000,-3.20000
+Carrickfergus,United Kingdom,54.72619,-5.81012
+Charleston,United Kingdom,56.59980,-3.00630
+Cairnryan,United Kingdom,54.97000,-5.02000
+Dundee,United Kingdom,56.50000,-2.97000
+Dover,United Kingdom,51.12788,1.31340
+Edinburgh,United Kingdom,55.95000,-3.20000
+Ellesmere Port,United Kingdom,53.20683,-2.88740
+Seaton,United Kingdom,50.70531,-3.07187
+Falmouth,United Kingdom,50.15257,-5.06627
+Fawley,United Kingdom,50.82681,-1.35023
+Fraserburgh,United Kingdom,57.68000,-2.02000
+Felixstowe,United Kingdom,51.96173,1.35126
+Guernsey,United Kingdom,49.44820,-2.58949
+Glasgow,United Kingdom,55.83000,-4.25000
+Goole,United Kingdom,53.72000,-0.87000
+Grangemouth,United Kingdom,56.00000,-3.72000
+Greenock,United Kingdom,55.93000,-4.75000
+Grimsby,United Kingdom,53.53000,-0.50000
+Great Yarmouth,United Kingdom,52.59823,1.72805
+Gravesend,United Kingdom,51.44188,0.37076
+Harwich,United Kingdom,51.93473,1.26030
+Hull,United Kingdom,53.73000,-0.32000
+Immingham,United Kingdom,53.60000,-0.22000
+Inverkeithing,United Kingdom,56.03004,-3.39879
+Inverness,United Kingdom,57.47777,-4.22472
+Ipswich,United Kingdom,52.05674,1.14822
+Irlam,United Kingdom,53.43000,-2.42000
+King's Lynn,United Kingdom,52.75000,0.38000
+Lancaster,United Kingdom,54.04657,-2.80074
+London Gateway Port,United Kingdom,51.50000,0.48000
+Liverpool,United Kingdom,53.42000,-3.00000
+London,United Kingdom,51.50735,-0.12776
+Maldon,United Kingdom,51.73180,0.67145
+Macduff,United Kingdom,57.67000,-2.48000
+Middlesbrough,United Kingdom,54.57000,-1.15000
+Moaness  Hoy,United Kingdom,58.91635,-3.31081
+Montrose,United Kingdom,56.70000,-2.45000
+Maryport,United Kingdom,54.71444,-3.49494
+Newcastle upon Tyne,United Kingdom,54.97000,-1.60000
+Northfleet,United Kingdom,51.44107,0.33694
+Newhaven,United Kingdom,50.79307,0.04557
+Nelson,United Kingdom,53.83519,-2.21938
+Newport,United Kingdom,51.58119,-3.03059
+Purfleet,United Kingdom,51.48671,0.24331
+Plymouth,United Kingdom,50.40000,-4.12000
+Portsmouth,United Kingdom,50.81977,-1.08798
+Poole,United Kingdom,50.71505,-1.98725
+Preston,United Kingdom,53.75000,-2.72000
+Portbury,United Kingdom,51.47000,-2.72000
+Parkeston Quay,United Kingdom,51.94448,1.25585
+Queenborough,United Kingdom,51.41729,0.74702
+Rye,United Kingdom,50.94971,0.73726
+Scarborough,United Kingdom,54.28311,-0.39975
+Sheerness,United Kingdom,51.44011,0.76416
+Southampton,United Kingdom,50.90970,-1.40435
+Stanlow,United Kingdom,52.58000,-2.30000
+South Shields,United Kingdom,54.98000,-1.42000
+Sunderland,United Kingdom,54.90000,-1.38000
+Silvertown,United Kingdom,51.50000,0.03000
+Swansea,United Kingdom,51.63000,-3.97000
+Teesport,United Kingdom,54.58000,-1.15000
+Thamesport,United Kingdom,51.27871,0.52173
+Tilbury,United Kingdom,51.46302,0.36050
+Tyne,United Kingdom,55.00000,-1.43000
+Widnes,United Kingdom,53.35000,-2.73000
+Workington,United Kingdom,54.64357,-3.54275
+Stonehouse,United Kingdom,51.74388,-2.27903
+Saint George's,Grenada,12.05610,-61.74880
+Batumi,Georgia,41.61675,41.63675
+Poti,Georgia,42.15826,41.67137
+Tbilisi,Georgia,41.71514,44.82710
+Cayenne,French Guiana,4.92242,-52.31345
+Degrad des Cannes,French Guiana,4.85000,-52.27000
+Tema,Ghana,5.70892,0.01866
+Takoradi,Ghana,4.90158,-1.78310
+Gibraltar,Gibraltar,36.14077,-5.35360
+Banjul,Gambia,13.45488,-16.57903
+Conakry,Guinea,9.64119,-13.57840
+Basse-Terre,Guadeloupe,16.00000,-61.72000
+Gustavia,Guadeloupe,17.89688,-62.84865
+Pointe-a-Pitre,Guadeloupe,16.23769,-61.53404
+Saint Barthelemy,Guadeloupe,16.25441,-61.53235
+Bata,Equatorial Guinea,1.85332,9.77902
+Malabo,Equatorial Guinea,3.75041,8.73710
+Astakos,Greece,38.53000,21.08000
+Eleusina,Greece,38.03000,23.53000
+Heraklion (Iraklion),Greece,35.33000,25.17000
+Piraeus,Greece,37.93000,23.62000
+Rhodes,Greece,36.43496,28.21748
+Thessaloniki,Greece,40.63000,22.95000
+Volos,Greece,39.37000,22.95000
+Champerico,Guatemala,14.30000,-91.92000
+Guatemala City,Guatemala,14.63491,-90.50688
+Puerto Barrios,Guatemala,15.69536,-88.58552
+Puerto Quetzal,Guatemala,13.93063,-90.75803
+Puerto Santo Tomas de Castilla,Guatemala,15.70000,-88.62000
+Guam,Guam,13.44430,144.79373
+Bissau,Guinea-Bissau,11.85000,-15.58000
+Georgetown,Guyana,6.80128,-58.15513
+Hong Kong,Hong Kong,22.39643,114.10950
+Amapala,Honduras,13.29165,-87.65195
+La Ceiba,Honduras,15.77029,-86.79190
+Puerto Castilla,Honduras,16.01733,-85.95855
+Puerto Cortes,Honduras,15.82507,-87.92858
+Roatan,Honduras,16.30000,-86.55000
+San Lorenzo,Honduras,13.43262,-87.45544
+Tela,Honduras,15.77326,-87.46535
+Dubrovnik,Croatia,42.65000,18.08000
+Ploce,Croatia,43.05000,17.43000
+Rijeka,Croatia,45.33000,14.40000
+Split,Croatia,43.50000,16.45000
+Cap-Haitien,Haiti,19.75000,-72.20000
+Port-au-Prince,Haiti,18.59439,-72.30743
+Budapest,Hungary,47.49791,19.04023
+Amamapare  Ij,Indonesia,-4.86529,136.79761
+Banjarmasin,Indonesia,-3.31861,114.59438
+Bitung  Sulawesi,Indonesia,1.13218,124.63034
+Belawan  Sumatra,Indonesia,3.78430,98.69422
+Belanak Terminal,Indonesia,0.29335,101.70683
+Balikpapan,Indonesia,-1.28000,116.83000
+Batam Island,Indonesia,1.08283,104.03045
+Buatan,Indonesia,0.73620,101.81890
+Batu Ampal,Indonesia,-1.24600,116.85664
+Cigading,Indonesia,-6.01187,105.98767
+Jambi  Sumatra,Indonesia,-1.61012,103.61312
+Jayapura  Irian Jaya,Indonesia,-2.59160,140.66900
+Jakarta  Java,Indonesia,-6.13000,106.83000
+Kabil,Indonesia,1.05000,104.13000
+Lobam,Indonesia,1.00000,104.27000
+Makassar,Indonesia,-5.12000,119.40000
+Medan  Sumatra,Indonesia,3.59520,98.67222
+Merak  Java,Indonesia,-5.93493,106.00646
+Padang,Indonesia,-0.95000,100.35000
+Panjang (Lampung  Sumatra),Indonesia,-5.46412,105.32190
+Pekanbaru  Sumatra,Indonesia,0.50707,101.44778
+Palembang  Sumatra,Indonesia,-2.97607,104.77543
+Panjang,Indonesia,-5.46412,105.32190
+Pontianak  Kalimantan,Indonesia,-0.02633,109.34250
+Perawang,Indonesia,0.63000,101.62000
+Sungai Pakning  Sumatra,Indonesia,1.35014,102.07754
+Semarang,Indonesia,-6.97000,110.48000
+Samarinda  Kalimantan,Indonesia,-0.49482,117.14362
+Surabaya,Indonesia,-7.23000,112.75000
+Taboneo,Indonesia,-3.68000,114.42000
+Teluk Betung  Sumatra,Indonesia,-5.44587,105.26702
+Tanjung Priok,Indonesia,-6.13206,106.87148
+Tebingtinggi,Indonesia,3.32629,99.15669
+Ujung Pandang  Sulawesi,Indonesia,-5.07775,119.54948
+Drogheda,Ireland,53.71786,-6.35610
+Dublin,Ireland,53.34981,-6.26031
+Foynes,Ireland,52.61053,-9.10511
+Galway,Ireland,53.27067,-9.05679
+Kinsale,Ireland,51.70605,-8.52250
+Cork,Ireland,51.89689,-8.48632
+Waterford,Ireland,52.25000,-7.10000
+Ashdod,Israel,31.80438,34.65531
+Hadera,Israel,32.43405,34.91965
+Haifa,Israel,32.79405,34.98957
+Netanya,Israel,32.33000,34.87000
+Ramat Gan,Israel,32.08000,34.80000
+Tel Aviv-Yafo,Israel,32.05000,34.75000
+Agra,India,27.17667,78.00807
+Kakinada,India,16.98910,82.24750
+Ahmedabad,India,23.03000,72.62000
+Bangalore,India,12.98000,77.58000
+Mumbai (ex Bombay),India,18.97000,72.82000
+Kolkata (ex Calcutta),India,22.57000,88.35000
+Cuddalore,India,11.74470,79.76802
+Coimbatore,India,11.01684,76.95583
+Cochin,India,9.97000,76.23000
+Daman,India,20.39737,72.83280
+Dadri,India,28.57000,77.55000
+Goa,India,15.29933,74.12400
+Haldia,India,22.06667,88.06981
+Hyderabad,India,15.12838,79.17661
+New Delhi,India,28.60000,77.20000
+Mangalore,India,12.91414,74.85596
+Kandla,India,23.03000,70.22000
+Jaipur,India,26.92000,75.82000
+Jodhpur,India,26.25000,73.03000
+Kanpur,India,26.44992,80.33187
+Krishnapatnam,India,14.28860,80.12485
+Ludhiana,India,30.90096,75.85728
+Chennai (ex Madras),India,13.08000,80.28000
+Moradabad,India,28.83000,78.78000
+Marmagao (Marmugao),India,15.40000,73.78000
+Mundra,India,22.83952,69.72133
+Nagpur,India,21.14580,79.08815
+Jawaharlal Nehru (Nhava Sheva),India,18.94972,72.95049
+Panipat,India,29.39095,76.96350
+Pipavav (Victor) Port,India,20.97000,71.55000
+Pithampur,India,22.61325,75.68229
+Pune,India,18.52043,73.85674
+Surat,India,21.17000,72.83000
+Tuticorin,India,8.78000,78.13000
+Visakhapatnam,India,17.70000,83.30000
+Veraval,India,20.91590,70.36285
+Umm Qasr Port,Iraq,30.03000,47.93000
+Bandar Khomeini,Iran  Islamic Republic of,30.43000,49.10000
+Bandar Abbas,Iran  Islamic Republic of,27.18000,56.27000
+Bushehr,Iran  Islamic Republic of,28.97000,50.83000
+Khorramshahr,Iran  Islamic Republic of,30.42562,48.18912
+Chah Bahar,Iran  Islamic Republic of,25.29688,60.64593
+Eskifjordur - hofn,Iceland,-14.05390,65.07265
+Grundartangi,Iceland,64.36038,-21.77581
+Reykjavik,Iceland,64.15000,-21.95000
+Ancona,Italy,43.63000,13.50000
+Augusta,Italy,37.22000,15.22000
+Bari,Italy,41.13000,16.85000
+Cagliari,Italy,39.22000,9.12000
+Crotone,Italy,39.08000,17.13000
+Catania,Italy,37.50000,15.10000
+Civitavecchia,Italy,42.10000,11.80000
+Faenza,Italy,44.28985,11.87741
+Gaeta,Italy,41.20000,13.58000
+Gioia Tauro,Italy,38.42000,15.90000
+Genova,Italy,44.42000,8.95000
+Livorno,Italy,43.55000,10.32000
+Milano,Italy,45.46542,9.18592
+Monfalcone,Italy,45.80505,13.53317
+Modena,Italy,44.64713,10.92523
+Napoli,Italy,40.83000,14.25000
+Padova,Italy,45.40643,11.87676
+Pesaro,Italy,43.90000,12.92000
+Porto Garibaldi,Italy,44.67807,12.23957
+Palermo,Italy,38.12000,13.37000
+Capri,Italy,40.55000,14.23000
+Pescara,Italy,42.47000,14.23000
+Portoscuso (Porto Vesme),Italy,39.20000,8.38000
+Ravenna,Italy,44.41836,12.20353
+Salerno,Italy,40.68244,14.76810
+La Spezia,Italy,44.12000,9.83000
+Savona,Italy,44.28000,8.50000
+Taranto,Italy,40.48000,17.23000
+Trapani,Italy,38.02000,12.48000
+Torino,Italy,45.07031,7.68686
+Trieste,Italy,45.64953,13.77682
+Venezia,Italy,45.43000,12.33000
+Vado Ligure,Italy,44.27000,8.45000
+Viareggio,Italy,43.86573,10.25131
+Kingston,Jamaica,18.04233,-76.80289
+Montego Bay,Jamaica,18.47622,-77.89389
+Ocho Rios,Jamaica,18.40568,-77.09674
+Port Kaiser,Jamaica,17.89398,-77.13198
+Al 'Aqabah,Jordan,29.53000,35.00000
+Aburatsu,Japan,31.58298,131.40416
+Aomori,Japan,40.82207,140.74736
+Akita,Japan,39.72001,140.10256
+Chiba,Japan,35.60727,140.10629
+Fukuyama  Hiroshima,Japan,34.48590,133.36231
+Hachinohe,Japan,40.51228,141.48840
+Hibi,Japan,34.45748,133.92214
+Hitachinaka,Japan,36.39661,140.53468
+Hiroshima,Japan,34.38520,132.45529
+Himeji,Japan,34.81515,134.68535
+Hakodate,Japan,41.76879,140.72881
+Hakata/Fukuoka,Japan,33.60000,130.42000
+Hamada,Japan,34.89930,132.07978
+Hamamatsu,Japan,34.71083,137.72613
+Hososhima,Japan,32.42752,131.66902
+Hitachi,Japan,36.59915,140.65147
+Niihama,Japan,33.96029,133.28335
+Imabari,Japan,34.06610,132.99786
+Imari,Japan,33.26459,129.88027
+Ishigaki,Japan,24.33000,124.15000
+Ishikari,Japan,43.17138,141.31552
+Ishinomaki,Japan,38.43448,141.30292
+Isa,Japan,32.05000,130.60000
+Iwakuni,Japan,34.16656,132.21885
+Iyomishima,Japan,33.84162,132.76568
+Kochi,Japan,33.55880,133.53117
+Kakogawa,Japan,34.75695,134.84118
+Niigata,Japan,37.91619,139.03641
+Kumamoto,Japan,32.80310,130.70789
+Kanda  Fukuoka,Japan,33.59035,130.40172
+Kinuura,Japan,35.18019,136.90656
+Kanazawa,Japan,36.56133,136.65621
+Kagoshima,Japan,31.59655,130.55712
+Kure  Hiroshima,Japan,34.24925,132.56580
+Kashima  Ibaraki,Japan,35.96576,140.64481
+Kushiro,Japan,42.98485,144.38136
+Kawasaki,Japan,35.53091,139.70305
+Kisarazu,Japan,35.60727,140.10629
+Maizuru,Japan,35.01164,135.76803
+Miike  Fukuoka,Japan,33.04975,130.48019
+Moji/Kitakyushu,Japan,33.90000,130.97000
+Muroran,Japan,42.31523,140.97380
+Matsuyama,Japan,33.83916,132.76558
+Naha  Okinawa,Japan,26.21231,127.67916
+Nakanoseki,Japan,34.00000,131.53000
+Naoetsu,Japan,37.18586,138.25504
+Naoshima,Japan,34.45970,133.99569
+Nagoya  Aichi,Japan,35.18145,136.90640
+Nagasaki,Japan,32.75029,129.87767
+Oita,Japan,33.23956,131.60927
+Okinawa,Japan,26.33443,127.80558
+Omaezaki,Japan,34.63799,138.12813
+Onahama,Japan,36.94909,140.90559
+Onomichi,Japan,34.40888,133.20489
+Osaka,Japan,34.67000,135.50000
+Otake,Japan,34.23798,132.22248
+Saganoseki,Japan,33.24895,131.87552
+Shibushi,Japan,31.49544,131.04534
+Sendai  Miyagi,Japan,38.13000,140.92000
+Sendaishinko,Japan,38.26884,140.87210
+Sodegaura,Japan,35.60727,140.10629
+Satsumasendai,Japan,31.82000,130.25000
+Shimonoseki,Japan,33.95783,130.94146
+Sakaide,Japan,34.31632,133.86051
+Shikama,Japan,34.69127,135.18307
+Sakata,Japan,38.91443,139.83652
+Souma,Japan,37.79662,140.91947
+Sakaiminato,Japan,35.53959,133.23149
+Shimizu,Japan,35.01589,138.48953
+Takamatsu,Japan,34.34279,134.04657
+Tobata/Kitakyushu,Japan,33.88000,130.83000
+Tagonoura,Japan,34.97556,138.38276
+Toyohashi,Japan,35.18019,136.90656
+Tokushima,Japan,34.07027,134.55484
+Tokuyama,Japan,34.06475,131.81444
+Tsukumi,Japan,33.07218,131.86128
+Tomakomai,Japan,42.63430,141.60537
+Tonda,Japan,34.07489,131.76005
+Tokachi,Japan,42.91500,143.69100
+Toyamashinko,Japan,36.69595,137.21368
+Toyama,Japan,36.69595,137.21368
+Tsuruga,Japan,35.64524,136.05544
+Tokyo,Japan,35.68000,139.75000
+Ube,Japan,33.95151,131.24679
+Kobe,Japan,34.68000,135.17000
+Unten,Japan,26.68177,128.00331
+Wakayama,Japan,34.23051,135.17081
+Yatsushiro,Japan,32.50744,130.60174
+Yokkaichi,Japan,34.96516,136.62448
+Yokohama,Japan,35.45000,139.65000
+Yokosuka,Japan,35.28000,139.67000
+Yawata/Kitakyushu,Japan,33.85000,130.80000
+Mombasa,Kenya,-4.04348,39.66821
+Nairobi,Kenya,-1.29207,36.82195
+Kampong Saom,Cambodia,10.60000,103.52000
+Phnom Penh,Cambodia,11.54487,104.89217
+Tarawa,Kiribati,1.32905,172.97905
+Mutsamudu  Anjouan,Comoros,-12.15000,44.38000
+Moroni,Comoros,-11.71722,43.24731
+Basseterre  Saint Kitts,Saint Kitts and Nevis,17.30261,-62.71769
+Nevis,Saint Kitts and Nevis,17.15000,-62.58000
+Chongjin,Korea  Democratic People's Republic of,41.76697,129.72340
+Wonsan,Korea  Democratic People's Republic of,39.15385,127.44600
+Jeju,South Korea,33.50000,126.52000
+Jinhae,South Korea,35.13000,128.65000
+Janghang/Seocheon-gun,South Korea,36.00000,126.68000
+Cheonan,South Korea,36.80000,127.15000
+Chungju,South Korea,36.97000,127.92000
+Changwon,South Korea,35.22000,128.67000
+Cheongwon-gun,South Korea,36.63000,127.48000
+Goyang,South Korea,37.65000,126.82000
+Jinju,South Korea,35.17000,128.08000
+Hamyang-gun,South Korea,35.52000,127.72000
+Hyeonpoong/Daegu,South Korea,35.68000,128.43000
+Incheon,South Korea,37.47679,126.61690
+Incheon,South Korea,37.45000,126.62000
+Jeongeup,South Korea,35.57000,126.85000
+Geoje,South Korea,34.90000,128.68000
+Jangheung-gun,South Korea,34.67000,126.90000
+Gwangyang,South Korea,34.93000,127.70000
+Geoje,South Korea,34.85000,128.58000
+Gimcheon,South Korea,36.12000,128.10000
+Pohang,South Korea,36.03000,129.37000
+Gumi,South Korea,36.12000,128.33000
+Gunsan,South Korea,35.98000,126.72000
+Gwangju,South Korea,35.15000,126.90000
+Gwangju,South Korea,37.40000,127.25000
+Masan,South Korea,35.20000,128.57000
+Mokpo,South Korea,34.80000,126.38000
+Namyang/Goheung-gun,South Korea,34.72000,127.33000
+Namyangju,South Korea,37.63000,127.20000
+Okpo/Geoje,South Korea,34.88000,128.70000
+Onsan/Ulsan,South Korea,35.43000,129.35000
+Busan,South Korea,35.13000,129.05000
+Samcheonpo/Sacheon,South Korea,34.92000,128.07000
+Seoul,South Korea,37.52000,126.93000
+Seosan,South Korea,36.78000,126.45000
+Daegu,South Korea,35.87000,128.58000
+Daejeon,South Korea,36.32000,127.42000
+Tongyeong,South Korea,34.83000,128.42000
+Ulsan,South Korea,35.53000,129.32000
+Yesan,South Korea,36.68000,126.83000
+Yeosu,South Korea,34.75000,127.72000
+Kuwait,Kuwait,29.37586,47.97741
+Shuaiba,Kuwait,29.03000,48.13000
+Shuwaikh,Kuwait,29.36719,47.96709
+Grand Cayman,Cayman Islands,19.28000,-81.35000
+Georgetown  Grand Cayman,Cayman Islands,19.30000,-81.38000
+Beirut,Lebanon,33.83000,35.48000
+Tripoli,Lebanon,34.43809,35.83084
+Castries,Saint Lucia,14.02000,-60.97000
+Saint Lucia Apt,Saint Lucia,13.70000,-60.93000
+Vieux Fort,Saint Lucia,13.72061,-60.94964
+Colombo,Sri Lanka,6.92000,79.85000
+Monrovia,Liberia,6.30000,-10.80000
+Klaipeda,Lithuania,55.70329,21.14428
+Aizkraukle,Latvia,57.69488,25.27645
+Riga,Latvia,56.96103,24.09353
+Salacgriva,Latvia,57.70696,24.49239
+Ventspils,Latvia,57.28337,21.85876
+Bingazi (Benghazi),Libya,32.09477,20.18791
+Al Khums,Libya,32.65000,14.27000
+Misurata,Libya,32.31968,15.10251
+Tripoli,Libya,32.88721,13.19134
+Agadir,Morocco,30.42775,-9.59811
+Casablanca,Morocco,33.58000,-7.60000
+El Jadida,Morocco,33.25000,-8.50000
+Mohammedia,Morocco,33.68351,-7.38485
+Kenitra (ex Port Lyautey),Morocco,34.25405,-6.58902
+Tanger Med,Morocco,35.74077,-5.79073
+Safi,Morocco,32.30082,-9.22720
+Tangier,Morocco,35.78000,-5.82000
+Monaco,Monaco,43.73741,7.42082
+Giurgiulesti,Moldova  Republic of,45.47000,28.18000
+Bar,Montenegro,42.08000,19.08000
+Antsiranana,Madagascar,-12.32313,49.29428
+Ehoala,Madagascar,-25.10000,46.95000
+Majunga (Mahajanga),Madagascar,-15.69215,46.33369
+Nosy-Be,Madagascar,-13.33000,48.25000
+Tulear (Toliara),Madagascar,-23.35162,43.68549
+Tamatave (Toamasina),Madagascar,-18.14428,49.39578
+Toamasina,Madagascar,-18.14428,49.39578
+Majuro,Marshall Islands,7.10000,171.38000
+Bamako,Mali,12.63923,-8.00289
+Yangon,Myanmar,16.86607,96.19513
+Macau,Macao,22.20000,113.53000
+Saipan,Northern Mariana Islands,15.17780,145.75097
+Fort-de-France,Martinique,14.61606,-61.05878
+Nouadhibou,Mauritania,20.94252,-17.03623
+Nouakchott,Mauritania,18.07353,-15.95824
+Marsaxlokk,Malta,35.83000,14.53000
+Mgarr  Gozo,Malta,35.89050,14.41993
+Valletta,Malta,35.88000,14.50000
+Port Louis,Mauritius,-20.16690,57.50233
+Male,Maldives,4.17000,73.50000
+Blantyre,Malawi,-15.76667,35.01679
+Acapulco,Mexico,16.85000,-99.87000
+Altamira,Mexico,22.40000,-97.92000
+Coatzacoalcos,Mexico,18.13000,-94.40000
+Ensenada,Mexico,31.85000,-116.60000
+Guaymas,Mexico,27.92000,-110.88000
+Ciudad de Mexico,Mexico,19.43000,-99.13000
+Progreso,Mexico,21.27000,-89.65000
+Puerto Morelos,Mexico,20.83000,-86.87000
+Reynosa,Mexico,26.08000,-98.28000
+Salina Cruz,Mexico,16.17000,-95.18000
+Tampico,Mexico,22.25000,-97.87000
+Topolobampo,Mexico,25.60000,-109.05000
+Veracruz,Mexico,19.20000,-96.08000
+Manzanillo,Mexico,19.05000,-104.30000
+Kota Kinabalu  Sabah,Malaysia,5.98041,116.07346
+Bintulu  Sarawak,Malaysia,3.17132,113.04191
+Bagan Luar (Butterworth),Malaysia,5.41051,100.37084
+Johor Bahru,Malaysia,1.49266,103.74136
+Kuching  Sarawak,Malaysia,1.60768,110.37854
+Kuantan (Tanjong Gelang),Malaysia,3.96083,103.43000
+Labuan  Sabah,Malaysia,5.28315,115.23082
+Mersing,Malaysia,2.43092,103.83612
+Malacca,Malaysia,2.18959,102.25009
+Muar,Malaysia,2.06305,102.58487
+Miri  Sarawak,Malaysia,4.39949,113.99138
+Penang (Georgetown),Malaysia,5.41630,100.32337
+Pasir Gudang  Johor,Malaysia,1.47029,103.90297
+Port Klang (Pelabuhan Klang),Malaysia,3.00000,101.40000
+Sibu  Sarawak,Malaysia,2.28728,111.83053
+Sandakan  Sabah,Malaysia,5.83944,118.11717
+Tanjong Baran,Malaysia,4.59333,113.97694
+Kuala Terengganu,Malaysia,5.32962,103.13701
+Tanjung Pelepas,Malaysia,1.37000,103.55000
+Tawau  Sabah,Malaysia,4.24465,117.89119
+Westport/Port Klang,Malaysia,2.95000,101.30000
+Beira,Mozambique,-19.79638,34.88449
+Nacala,Mozambique,-14.56561,40.68543
+Maputo,Mozambique,-25.89197,32.60514
+Pemba,Mozambique,-12.97320,40.51780
+Quelimane,Mozambique,-17.85026,36.92186
+Luderitz,Namibia,-26.65000,15.17000
+Walvis Bay,Namibia,-22.93896,14.52475
+Noumea,New Caledonia,-22.27000,166.45000
+Apapa,Nigeria,6.45528,3.36408
+Calabar,Nigeria,4.97572,8.34170
+Lagos,Nigeria,6.52438,3.37921
+Onne,Nigeria,4.72000,7.15000
+Port Harcourt,Nigeria,4.81555,7.04984
+Tincan/Lagos,Nigeria,6.43348,3.34291
+Warri,Nigeria,5.55440,5.79320
+Corinto,Nicaragua,12.49074,-87.17843
+Managua,Nicaragua,12.11499,-86.23617
+Alkmaar,Netherlands,52.63238,4.75338
+Amsterdam,Netherlands,52.37022,4.89517
+Bergen op Zoom,Netherlands,51.50000,4.30000
+Dordrecht,Netherlands,51.81330,4.69009
+Eemshaven,Netherlands,53.43859,6.83549
+Groningen,Netherlands,53.21938,6.56650
+Hoek van Holland,Netherlands,51.98063,4.13418
+IJmuiden/Velsen,Netherlands,52.47000,4.60000
+Moerdijk,Netherlands,51.70182,4.62735
+Rotterdam,Netherlands,51.92000,4.50000
+Terneuzen,Netherlands,51.33229,3.83243
+Velsen,Netherlands,52.45206,4.63059
+Vlaardingen,Netherlands,51.91207,4.34944
+Vlissingen,Netherlands,51.45367,3.57091
+Zaandam,Netherlands,52.44204,4.82920
+Zeewolde,Netherlands,52.35000,5.55000
+Alvik,Norway,60.42000,6.42000
+Alesund,Norway,62.47000,6.15000
+Agotnes,Norway,60.40000,5.02000
+Andalsnes,Norway,62.57000,7.70000
+Austevoll,Norway,60.10000,5.15000
+Bergen,Norway,60.38000,5.32000
+Bodo,Norway,67.28000,14.37000
+Brevik,Norway,59.05000,9.70000
+Drammen,Norway,59.73000,10.23000
+Eigersund,Norway,58.37301,5.89917
+Frekhaug,Norway,60.51194,5.23971
+Fredrikstad,Norway,59.20000,10.92000
+Floro,Norway,61.60000,5.02000
+Fusa,Norway,60.20000,5.62000
+Gjemnes,Norway,62.95103,7.76289
+Halden,Norway,59.10000,11.37000
+Haugesund,Norway,59.40000,5.25000
+Hestvika,Norway,63.56377,9.19316
+Holla,Norway,59.60000,9.18000
+Hogset,Norway,67.13000,15.02000
+Husoy - Tonsberg,Norway,59.23000,10.45000
+Hareid,Norway,62.37000,6.03000
+Heroya,Norway,59.12000,9.62000
+Husnes,Norway,59.87000,5.77000
+Havik,Norway,59.30000,5.32000
+Ikornnes,Norway,62.38000,6.55000
+Karmoy,Norway,59.27678,5.26340
+Kristiansand,Norway,58.13000,7.98000
+Knarrevik,Norway,60.37000,5.15000
+Kristiansund,Norway,63.10000,7.73000
+Larvik,Norway,59.03000,10.02000
+Lyngdal,Norway,58.13790,7.07044
+Maloy,Norway,61.93000,5.10000
+Molde,Norway,62.73000,7.15000
+Mongstad,Norway,60.82000,5.02000
+Mo i Rana,Norway,66.32000,14.13000
+Moss,Norway,59.42000,10.65000
+Odda,Norway,60.07000,6.53000
+Orkanger,Norway,63.32000,9.83000
+Oslo,Norway,59.90000,10.73000
+Porsgrunn,Norway,59.13000,9.63000
+Sandefjord,Norway,59.12000,10.22000
+Sauda,Norway,59.63000,6.35000
+Skien,Norway,59.20000,9.60000
+Skogn,Norway,63.70000,11.15000
+Sortland,Norway,68.70000,15.42000
+Sarpsborg,Norway,59.27000,11.10000
+Stord,Norway,59.75000,5.48000
+Straumen,Norway,67.35000,15.60000
+Sunndalsora,Norway,62.67000,8.55000
+Svelgen,Norway,61.77000,5.28000
+Stavanger,Norway,58.97000,5.75000
+Tananger,Norway,58.92000,5.58000
+Tonsberg,Norway,59.25000,10.42000
+Tromso,Norway,69.67000,18.97000
+Trondheim,Norway,63.43000,10.40000
+Auckland,New Zealand,-36.83000,174.80000
+Bluff,New Zealand,-46.60000,168.32000
+Christchurch,New Zealand,-43.53000,172.63000
+Dunedin,New Zealand,-45.87000,170.50000
+Hamilton,New Zealand,-37.78000,175.28000
+Lyttelton,New Zealand,-43.60000,172.72000
+Middleton/Christchurch,New Zealand,-43.54420,172.59094
+Napier,New Zealand,-39.47000,176.90000
+New Plymouth,New Zealand,-39.05000,174.02000
+Nelson,New Zealand,-41.25000,173.27000
+Palmerston North,New Zealand,-40.35231,175.60821
+Port Chalmers,New Zealand,-45.82000,170.60000
+Timaru,New Zealand,-44.38000,171.25000
+Temuka,New Zealand,-44.25000,171.27000
+Tauranga,New Zealand,-37.68000,176.17000
+Wanganui,New Zealand,-39.93000,174.98000
+Wellington,New Zealand,-41.27000,174.78000
+Whangarei,New Zealand,-35.83000,174.48000
+Muscat,Oman,23.58589,58.40592
+Mina' Qabus,Oman,23.62000,58.57000
+Port Qaboos,Oman,23.62755,58.56152
+Salalah,Oman,17.05067,54.10659
+Sohar,Oman,24.34610,56.70751
+Puerto Armuelles,Panama,8.31176,-82.92864
+Balboa,Panama,8.96140,-79.56315
+Colon Free Zone,Panama,9.35000,-79.90000
+Coco Solo,Panama,9.36899,-79.87991
+Cristobal,Panama,9.35000,-79.90000
+Chitre,Panama,7.95231,-80.43822
+Canazas,Panama,8.13000,-80.70000
+Manzanillo,Panama,7.53333,-81.16667
+Colon,Panama,9.35000,-79.87000
+Rodman,Panama,8.95939,-79.58844
+Panama  Ciudad de,Panama,8.97000,-79.53000
+Atico,Peru,-16.22833,-73.60965
+Chimbote,Peru,-9.06334,-78.58901
+Callao,Peru,-12.05085,-77.12598
+General San Martin,Peru,-12.19759,-76.92425
+Huacho,Peru,-11.12272,-77.61057
+Ilo,Peru,-17.66808,-71.34681
+Iquitos,Peru,-3.74367,-73.25163
+Lobitos,Peru,-4.45644,-81.28216
+Matarani,Peru,-17.00541,-72.10014
+Pacasmayo,Peru,-7.40401,-79.56508
+Paita,Peru,-5.09385,-81.09622
+Puerto Chicama,Peru,-7.84799,-79.14074
+Pisco,Peru,-13.71346,-76.18417
+San Nicolas,Peru,-6.38671,-77.50533
+Supe,Peru,-10.79875,-77.71373
+Salaverry,Peru,-8.21412,-78.97690
+Talara,Peru,-4.58115,-81.26290
+Papeete,French Polynesia,-17.55163,-149.55848
+Lae,Papua New Guinea,-6.71553,146.99991
+Madang,Papua New Guinea,-5.22188,145.78563
+Port Moresby,Papua New Guinea,-9.44380,147.18027
+Rabaul,Papua New Guinea,-4.19996,152.16446
+Cebu,Philippines,10.31570,123.88544
+Cagayan de Oro  Mindanao,Philippines,8.45424,124.63190
+Davao  Mindanao,Philippines,7.19071,125.45534
+General Santos,Philippines,6.12000,125.15000
+Iligan  Mindanao,Philippines,8.22802,124.24524
+Isabela (Basilan),Philippines,6.70294,121.96900
+Magellanes/Masao,Philippines,12.87972,121.77402
+Manicani,Philippines,10.99552,125.63689
+Manila,Philippines,14.59951,120.98422
+Manila North Harbour,Philippines,14.61611,120.95667
+Manila South Harbour,Philippines,14.57583,120.96917
+Ozamis  Mindanao,Philippines,8.16241,123.77412
+Pasaleng  Luzon,Philippines,18.16473,120.71156
+Subic Bay,Philippines,14.79106,120.23973
+Zamboanga,Philippines,6.92144,122.07903
+Karachi-muhammad Bin Qasim,Pakistan,24.85501,67.01527
+Karachi,Pakistan,24.86146,67.00994
+Gdansk,Poland,54.35203,18.64664
+Gdynia,Poland,54.50000,18.55000
+Swinoujscie,Poland,53.90000,14.25000
+Szczecin,Poland,53.42854,14.55281
+Aguadilla,Puerto Rico,18.42745,-67.15407
+Mayaguez,Puerto Rico,18.20135,-67.14515
+Puerto Nuevo,Puerto Rico,18.41732,-66.08274
+Ponce,Puerto Rico,18.01108,-66.61406
+San Juan,Puerto Rico,18.45000,-66.08000
+Angra do Heroismo,Portugal,38.65000,-27.22000
+Canical,Portugal,32.73000,-16.73000
+Entroncamento,Portugal,39.47000,-8.47000
+Figueira da Foz,Portugal,40.15000,-8.87000
+Funchal  Madeira,Portugal,32.63000,-16.90000
+Horta,Portugal,38.53000,-28.63000
+Leixoes,Portugal,41.18000,-8.68000
+Lisboa,Portugal,38.72000,-9.13000
+Porto,Portugal,41.15000,-8.62000
+Ponta Delgada,Portugal,37.73000,-25.67000
+Praia da Vitoria,Portugal,38.73000,-27.07000
+Setubal,Portugal,38.53000,-8.90000
+Sines,Portugal,37.95000,-8.87000
+Terceira Island Apt,Portugal,38.72000,-27.22000
+Viana do Castelo,Portugal,41.70000,-8.83000
+Asuncion,Paraguay,-25.27000,-57.67000
+Barrio Caacupe Mi,Paraguay,-25.22000,-57.55000
+Fenix,Paraguay,-25.26374,-57.57593
+Pilar,Paraguay,-26.86343,-58.29185
+Pto Seguro/col Mariano Roque Alonso,Paraguay,-25.16667,-57.55000
+San Antonio,Paraguay,-25.42001,-57.54761
+Terport (San Antonio),Paraguay,-25.38000,-57.63000
+Doha,Qatar,25.35214,51.49399
+Mesaieed,Qatar,25.63000,51.92000
+Umm Sa'id (Mesaieed),Qatar,24.98000,51.53000
+Le Port,Réunion,-20.92000,55.30000
+Port de Pointe des Galets,Réunion,55.28561,-20.92392
+Reunion,Réunion,-20.88000,55.53000
+Saint-Denis de la Reunion Apt,Réunion,-20.88000,55.53000
+Agigea,Romania,44.08000,28.62000
+Braila,Romania,45.27000,27.98000
+Constanta,Romania,44.18000,28.65000
+Galati,Romania,45.43000,28.05000
+Mangalia,Romania,43.81524,28.57415
+Arkhangelsk,Russian Federation,64.54725,40.56016
+Magadan,Russian Federation,59.56115,150.83014
+Kaliningrad,Russian Federation,54.71043,20.45221
+Kholmsk,Russian Federation,47.05000,142.05000
+Korsakov,Russian Federation,46.63538,142.78419
+Krasnodar,Russian Federation,45.03927,38.98722
+Saint Petersburg (ex Leningrad),Russian Federation,59.88000,30.25000
+Murmansk,Russian Federation,68.95852,33.08266
+Nakhodka,Russian Federation,42.82228,132.88340
+Novorossiysk,Russian Federation,44.72000,37.77000
+Potapova,Russian Federation,56.13214,103.94863
+Rostov,Russian Federation,47.23571,39.70150
+Taganrog,Russian Federation,47.24163,38.86760
+Vladivostok,Russian Federation,43.17374,132.00645
+Vyborg,Russian Federation,60.71395,28.75716
+Vostochnyy Port,Russian Federation,42.77000,133.05000
+Kigali,Rwanda,-1.95788,30.11274
+Ad Dammam,Saudi Arabia,26.42000,50.10000
+Dammam,Saudi Arabia,26.39267,49.97771
+Jeddah,Saudi Arabia,21.28541,39.23755
+Jubail,Saudi Arabia,26.95977,49.56874
+King Abdullah City,Saudi Arabia,22.40000,39.08000
+Riyadh,Saudi Arabia,24.74940,46.90284
+Honiara  Guadalcanal Is,Solomon Islands,-9.44564,159.97290
+Noro  New Georgia,Solomon Islands,-8.24099,157.19988
+Mahe,Seychelles,-4.68267,55.48040
+Port Victoria,Seychelles,-4.61667,55.48333
+Port Sudan,Sudan,19.59035,37.19016
+Ahus,Sweden,55.92504,14.29799
+Falkenberg,Sweden,56.90273,12.48880
+Goteborg,Sweden,57.72000,11.97000
+Gavle,Sweden,60.67488,17.14127
+Halmstad,Sweden,56.67437,12.85779
+Helsingborg,Sweden,56.04647,12.69451
+Karlshamn,Sweden,56.17030,14.86307
+Karlstad,Sweden,59.40218,13.51150
+Landskrona,Sweden,55.87035,12.83008
+Malmo,Sweden,55.60000,13.00000
+Norrkoping,Sweden,58.58774,16.19242
+Oskarshamn,Sweden,57.26570,16.44740
+Oxelosund,Sweden,58.67017,17.10373
+Sundsvall,Sweden,62.38000,17.30000
+Skelleftea,Sweden,64.75024,20.95092
+Skelleftehamn,Sweden,64.68610,21.23613
+Sodertalje,Sweden,59.20000,17.62000
+Stockholm,Sweden,59.32932,18.06858
+Trelleborg,Sweden,55.37624,13.15742
+Uddevalla,Sweden,58.34980,11.93565
+Umea,Sweden,63.83000,20.25000
+Vasteras,Sweden,59.60990,16.54481
+Jurong/Singapore,Singapore,1.33000,103.70000
+Singapore,Singapore,1.28009,103.85095
+Koper,Slovenia,45.54806,13.73019
+Bratislava,Slovakia,48.15000,17.12000
+Freetown,Sierra Leone,8.46568,-13.23172
+Dakar,Senegal,14.76450,-17.36603
+Berbera,Somalia,10.43479,45.01399
+Kismayu,Somalia,-0.35605,42.54606
+Mogadishu,Somalia,2.04693,45.31816
+Paramaribo,Suriname,5.85204,-55.20383
+Sao Tome Island,Sao Tome and Principe,0.26026,6.62106
+Acajutla,El Salvador,13.59570,-89.82709
+La Libertad,El Salvador,13.48000,-89.32000
+La Union,El Salvador,13.33235,-87.85006
+San Salvador,El Salvador,13.69294,-89.21819
+Damascus (Damas),Syrian Arab Republic,33.51381,36.27653
+Latakia,Syrian Arab Republic,35.52000,35.78000
+Tartus,Syrian Arab Republic,34.90000,35.90000
+Providenciales,Turks and Caicos Islands,21.77377,-72.27191
+Lome,Togo,6.17250,1.23136
+Bangpakong,Thailand,13.72552,100.65417
+Bangkok,Thailand,13.75000,100.52000
+Bangkok Modern Terminals/Bangkok,Thailand,13.60000,100.58000
+Koh Sichang,Thailand,13.14992,100.80847
+Khlong Toei,Thailand,13.72000,100.57000
+Laem Chabang,Thailand,13.08000,100.88000
+Mab Tapud,Thailand,13.69350,100.53136
+Pat Bangkok,Thailand,13.70000,100.57000
+Paknam,Thailand,15.90504,103.16751
+Siam Bangkok Port,Thailand,13.65000,100.55000
+Songkhla,Thailand,7.20000,100.60000
+Samut Prakarn,Thailand,13.59910,100.59983
+Sriracha,Thailand,13.13366,100.87508
+Gabes,Tunisia,33.88000,10.12000
+Jarjis,Tunisia,33.50000,-11.10000
+La Goulette Nord (Halqueloued),Tunisia,36.82002,10.30208
+Rades,Tunisia,36.77000,10.27000
+Sfax,Tunisia,34.74785,10.76616
+Sousse,Tunisia,35.82560,10.60839
+Tunis,Tunisia,36.80649,10.18153
+Nuku'alofa,Tonga,-21.13000,-175.20000
+Aliaga,Turkey,38.79956,26.97074
+Ambarli,Turkey,41.32000,41.68000
+Avcilar,Turkey,40.97000,28.70000
+Antalya,Turkey,36.89689,30.71332
+Bayrampasa,Turkey,41.04815,28.90046
+Bandirma,Turkey,40.35000,27.97000
+Evyap Port /Kocaeli,Turkey,40.77000,29.70000
+Gebze,Turkey,40.78000,29.42000
+Gemlik,Turkey,40.43182,29.15542
+Haydarpasa,Turkey,41.00463,29.01140
+Hereke,Turkey,40.79377,29.62602
+Iskenderun,Turkey,36.58467,36.17562
+Istanbul,Turkey,41.00824,28.97836
+Izmir,Turkey,38.42000,27.15000
+Izmit,Turkey,40.78000,29.95000
+Kumport,Turkey,40.95000,28.82000
+Mardas,Turkey,41.02000,28.95000
+Marmara Ereglisi,Turkey,41.04145,27.90147
+Mersin,Turkey,36.72000,34.63000
+Nemrut Bay,Turkey,38.42373,27.14283
+Samsun,Turkey,41.27970,36.33607
+Tekirdag,Turkey,40.97809,27.51167
+Trabzon,Turkey,41.00270,39.71676
+Yarimca,Turkey,40.77159,29.72717
+Port-of-Spain,Trinidad and Tobago,10.65000,-61.52000
+Pointe a Pierre,Trinidad and Tobago,10.31554,-61.45960
+Point Lisas,Trinidad and Tobago,10.40570,-61.46307
+San Fernando,Trinidad and Tobago,10.29059,-61.44938
+Keelung (Chilung),Taiwan,25.13333,121.75000
+Kaohsiung,Taiwan,22.62728,120.30144
+Mai-liao,Taiwan,23.10000,120.13000
+Suao,Taiwan,24.59423,121.85333
+Taichung,Taiwan,24.14774,120.67365
+Taoyuan,Taiwan,24.99363,121.30098
+Dar es Salaam,Tanzania  United Republic of,-6.80000,39.28000
+Tanga,Tanzania  United Republic of,-5.08888,39.10232
+Zanzibar,Tanzania  United Republic of,-6.16592,39.20264
+Kiev,Ukraine,50.45010,30.52340
+Illichivs'k,Ukraine,46.30000,30.67000
+Kherson,Ukraine,46.63542,32.61687
+Mariupol (ex Zhdanov),Ukraine,47.10000,37.55000
+Odessa,Ukraine,46.48253,30.72331
+Sevastopol,Ukraine,44.60000,33.53000
+Jinja,Uganda,0.44786,33.20261
+Kampala,Uganda,0.34760,32.58252
+Kodiak,United States,57.79000,-152.40722
+Anchorage,United States,61.21806,-149.90028
+Annapolis,United States,38.97845,-76.49218
+Damascus,United States,35.36730,-92.40960
+Atlanta,United States,33.74900,-84.38798
+Baltimore,United States,39.28000,-76.62000
+Bear Creek,United States,60.16417,-149.39500
+Nashville,United States,36.16266,-86.78160
+Boston,United States,42.36008,-71.05888
+Beaumont,United States,30.08017,-94.12656
+Brownsville,United States,25.90000,-97.48000
+Buffalo,United States,42.88645,-78.87837
+Chattanooga,United States,35.03000,-85.30000
+Chicago,United States,41.87811,-87.62980
+Charleston,United States,32.77647,-79.93105
+Cleveland,United States,41.50000,-81.67000
+Port Angeles,United States,48.11815,-123.43074
+Charlotte,United States,35.22709,-80.84313
+Columbus,United States,39.96118,-82.99879
+Cape Canaveral,United States,28.39222,-80.60771
+Corpus Christi,United States,27.80058,-97.39638
+Cincinnati,United States,39.10312,-84.51202
+Cape Romanzof,United States,61.81222,-166.09778
+Dauphin,United States,40.36731,-76.93109
+Dallas,United States,32.77666,-96.79699
+Decatur,United States,39.84031,-88.95480
+Denver,United States,39.73924,-104.99025
+Detroit,United States,42.32000,-83.03000
+Dalton,United States,34.76980,-84.97022
+Des Moines,United States,41.60054,-93.60911
+Dutch Harbor,United States,53.88980,-166.54220
+El Paso,United States,31.75000,-106.48000
+Kenai,United States,60.55444,-151.25833
+Newark,United States,40.73000,-74.17000
+Fernandina Beach,United States,30.67000,-81.45000
+Fort Lauderdale,United States,26.12000,-80.13000
+Freeport,United States,28.95414,-95.35966
+Fresh Water Bay,United States,57.87420,-135.01604
+Fort Worth,United States,32.75549,-97.33077
+Galveston,United States,29.30135,-94.79770
+Gulfport,United States,30.36742,-89.09282
+Honolulu,United States,21.30000,-157.85000
+Houston,United States,29.75000,-95.35000
+Huntsville,United States,34.73037,-86.58610
+Wilmington,United States,34.22000,-77.93000
+Indianapolis,United States,39.77000,-86.15000
+Jacksonville,United States,42.31346,-122.96699
+Jacksonville,United States,30.33218,-81.65565
+Kansas City,United States,39.11405,-94.62746
+Las Vegas,United States,36.07000,-115.15000
+Los Alamitos,United States,33.80307,-118.07256
+Los Angeles,United States,34.05223,-118.24368
+Lake Charles,United States,30.22659,-93.21738
+Long Beach,United States,33.77000,-118.18000
+Laredo,United States,27.50000,-99.48000
+Louisville,United States,38.23000,-85.77000
+Memphis,United States,35.14953,-90.04898
+Minneapolis,United States,44.97775,-93.26501
+Miami,United States,25.76168,-80.19179
+Kansas City,United States,39.10000,-94.57000
+Milwaukee,United States,43.03890,-87.90647
+Mobile,United States,30.69537,-88.03989
+Morehead City,United States,34.72294,-76.72604
+Minneapolis/St Paul Apt,United States,44.88000,-93.20000
+New Orleans,United States,29.95107,-90.07153
+Newport News,United States,36.97000,-76.42000
+Port Hueneme,United States,34.13000,-119.18000
+North Charleston,United States,32.85462,-79.97481
+New York,United States,40.70000,-74.00000
+Oakland,United States,37.80436,-122.27111
+Oceanside,United States,33.19587,-117.37948
+Washington,United States,35.54655,-77.05217
+Olympia,United States,47.03787,-122.90070
+Omaha,United States,41.25236,-95.99799
+Norfolk,United States,36.85077,-76.28587
+Orlando,United States,28.53000,-81.37000
+Otay Mesa,United States,32.57000,-117.02000
+Palm Beach,United States,26.70562,-80.03643
+Portage Creek,United States,58.90611,-157.71750
+Port Canaveral,United States,28.24000,-80.36000
+Portland,United States,45.52306,-122.67648
+Port Elizabeth,United States,39.30000,-74.97000
+Port Everglades,United States,26.10000,-80.13000
+Panama City,United States,30.15881,-85.66021
+Pascagoula,United States,30.36576,-88.55613
+Hampton-Williamsburg-Newport News Apt,United States,37.12000,-76.48000
+Philadelphia,United States,39.95258,-75.16522
+Phoenix,United States,33.44838,-112.07404
+Peoria,United States,40.69365,-89.58899
+Pittsburgh,United States,40.44062,-79.99589
+Port Manatee,United States,27.63000,-82.55000
+Pensacola,United States,30.42131,-87.21691
+Port Arthur,United States,29.88000,-93.92000
+Pennsauken,United States,39.95000,-75.05000
+Pearson,United States,45.36413,-89.01650
+Portsmouth,United States,36.83543,-76.29827
+Providence,United States,41.82399,-71.41283
+Portland,United States,43.66147,-70.25533
+Port Wentworth,United States,32.14909,-81.16317
+Plymouth,United States,41.95845,-70.66726
+Rotterdam,United States,42.78702,-73.97096
+Riviera Beach,United States,26.77534,-80.05810
+Richmond,United States,37.55000,-77.45000
+Sacramento,United States,38.57000,-121.48000
+San Diego,United States,32.70000,-117.15000
+Savannah,United States,32.08354,-81.09983
+Stockton,United States,37.95000,-121.28000
+Seattle,United States,47.60621,-122.33207
+San Francisco,United States,37.77493,-122.41942
+Salt Lake City,United States,40.76078,-111.89105
+South Saint Paul,United States,44.88000,-93.05000
+Brunswick,United States,31.14995,-81.49149
+Saint Louis,United States,38.62700,-90.19940
+Saint Paul,United States,44.95370,-93.08996
+Sturgeon Bay,United States,44.83416,-87.37704
+Superior,United States,46.72077,-92.10408
+Newburgh,United States,41.50343,-74.01042
+Swartz Creek,United States,42.95000,-83.82000
+Tacoma,United States,47.25288,-122.44429
+Tamms,United States,37.23505,-89.27008
+Toledo,United States,41.66394,-83.55521
+Tampa,United States,27.95058,-82.45718
+Savannah,United States,35.22480,-88.24920
+Tulsa,United States,36.15398,-95.99278
+Waukegan,United States,42.35000,-87.83000
+Port Chester,United States,41.00176,-73.66568
+Tonawanda,United States,43.02033,-78.88031
+Virginia Beach,United States,36.85293,-75.97798
+Howard Beach/Queens/New York,United States,40.65000,-73.83000
+Kirkland,United States,47.68149,-122.20874
+Long Island City/Queens/New York,United States,40.73000,-73.93000
+Oakboro,United States,35.22570,-80.32895
+Colonia,Uruguay,-32.52278,-55.76584
+Montevideo,Uruguay,-34.90111,-56.16453
+Nueva Palmira,Uruguay,-33.87747,-58.40022
+Paysandu,Uruguay,-32.22166,-57.46273
+Kingstown,Saint Vincent and the Grenadines,13.13000,-61.22000
+Amuay,Venezuela,11.77690,-70.24232
+Barcelona,Venezuela,10.14457,-64.67768
+El Guamache,Venezuela,10.89590,-64.06650
+El Tablazo/Maracaibo L,Venezuela,10.59696,-71.64193
+Guaranao Bay,Venezuela,-70.21478,11.66567
+Guanta,Venezuela,10.23437,-64.59180
+La Guaira,Venezuela,10.58751,-66.92136
+La Salina/Maracaibo L,Venezuela,10.71567,-71.67772
+Maracaibo,Venezuela,10.65445,-71.71480
+Matanzas,Venezuela,8.31667,-62.80000
+Puerto Cabello,Venezuela,10.46977,-68.02987
+Punta Cardon,Venezuela,11.65000,-70.22000
+Puerto Sucre,Venezuela,8.96667,-68.38333
+Puerto Ordaz,Venezuela,8.27509,-62.76766
+Road Town  Tortola,Virgin Islands  British,18.42299,-64.61412
+Tortola,Virgin Islands  British,18.42299,-64.61412
+Charlotte Amalie  Saint Thomas,Virgin Islands  U.S.,18.34190,-64.93070
+Christiansted  Saint Croix,Virgin Islands  U.S.,17.74664,-64.70320
+Saint Thomas,Virgin Islands  U.S.,18.35000,-64.93000
+Saint Croix,Virgin Islands  U.S.,17.75000,-64.73000
+Cat Lai,Viet Nam,10.77000,106.78000
+Cai Lan,Viet Nam,21.42000,107.05000
+Da Nang,Viet Nam,16.05441,108.20217
+Haiphong,Viet Nam,20.84491,106.68808
+Nha Trang,Viet Nam,12.23879,109.19675
+Phuoc Long,Viet Nam,10.72000,106.95000
+Ho Chi Minh City,Viet Nam,10.77000,106.67000
+Su Tu Den,Viet Nam,10.98046,108.26148
+Cai Mep,Viet Nam,10.58502,107.15515
+Tan Thuan Dong,Viet Nam,10.73000,106.72000
+Qui Nhon,Viet Nam,13.77000,109.22000
+Ho Chi Minh  VICT,Viet Nam,10.79601,106.67215
+Vung Tau,Viet Nam,10.35000,107.07000
+Espiritu Santo,Vanuatu,-15.30035,166.91821
+Port Vila,Vanuatu,-17.73325,168.32732
+Apia,Samoa,-13.85070,-171.75136
+Aden,Yemen,12.78550,45.01865
+Hodeidah,Yemen,14.83000,42.90000
+Little Aden,Yemen,12.73000,44.87000
+Mukalla,Yemen,14.54043,49.12720
+Longoni,Mayotte,-12.75000,45.17000
+Bloemfontein,South Africa,-29.08521,26.15958
+Cape Town,South Africa,-33.92000,18.42000
+Durban,South Africa,-29.85868,31.02184
+East London,South Africa,-33.02916,27.85459
+Johannesburg,South Africa,-26.20000,28.08000
+Port Elizabeth,South Africa,-33.71392,25.52074
+Pretoria,South Africa,-25.70000,28.22000
+Richards Bay,South Africa,-28.78073,32.03829
+Coega,South Africa,-33.77000,25.67000
+Lusaka,Zambia,-15.38753,28.32282
+Bulawayo,Zimbabwe,-20.13251,28.62648
+Harare,Zimbabwe,-17.82517,31.03351
+Mutare,Zimbabwe,-18.97577,32.65035

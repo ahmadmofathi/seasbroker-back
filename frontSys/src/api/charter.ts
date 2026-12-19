@@ -29,6 +29,10 @@ export interface CharterVessel {
   id: string;
   name: string;
   imoNumber?: string | null;
+  /** 9-digit AIS identity used for live tracking. */
+  mmsi?: string | null;
+  /** Last live AIS position; null until the vessel has an MMSI and has been seen. */
+  position?: VesselPosition | null;
   vesselType: VesselTypeLabel;
   capacity: number;
   operatingArea?: string | null;
@@ -53,6 +57,18 @@ export interface CharterVessel {
   companyApprovalStatus?: ApprovalStatus | null;
   imageUrls: string[];
   created: string;
+}
+
+export interface VesselPosition {
+  latitude: number;
+  longitude: number;
+  speedKnots?: number | null;
+  courseDegrees?: number | null;
+  /** UTC time of the AIS report. */
+  at: string;
+  nearestPort?: string | null;
+  nearestPortCountry?: string | null;
+  nearestPortKm?: number | null;
 }
 
 export interface CostBreakdown {
@@ -197,6 +213,8 @@ export interface SearchCriteria {
 export interface SaveVesselBody {
   name?: string;
   imoNumber?: string;
+  /** 9 digits; empty string clears it. */
+  mmsi?: string;
   vesselType?: string;
   capacity?: number;
   operatingArea?: string;

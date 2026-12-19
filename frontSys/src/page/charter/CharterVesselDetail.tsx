@@ -5,6 +5,7 @@ import { companyApi, imageUrl, openDocument, publicApi } from '../../api/charter
 import { BookedPeriods, ErrorBox, Loading, StatusBadge, VesselImage, money, useLoad } from '../../component/Charter/ui';
 import { useCharterConfig } from '../../component/Charter/SearchPanel';
 import { VesselSpecs } from '../../component/Charter/Specs';
+import { LivePosition } from '../../component/Charter/LivePosition';
 import { countryName } from '../../data/countries';
 
 /** `as="company"` is the owner's view (any approval state, company sign-in required); otherwise the public page for approved vessels. */
@@ -36,6 +37,7 @@ const CharterVesselDetail: React.FC<{ as?: 'company' }> = ({ as }) => {
                 ))}
               </div>
             )}
+            <LivePosition vessel={v} owner={!!as} />
             <VesselSpecs vessel={v} fields={config?.specFields[v.vesselType] ?? []} downloadDoc={as ? (docId) => { void openDocument(v.id, docId); } : undefined} />
             {v.notes && <div className="ch-panel" style={{ marginTop: 20 }}><h3>About this vessel</h3><p style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{v.notes}</p></div>}
           </div>
@@ -51,6 +53,7 @@ const CharterVesselDetail: React.FC<{ as?: 'company' }> = ({ as }) => {
               <div><dt>Capacity</dt><dd>{v.capacity.toLocaleString()} t</dd></div>
               <div><dt>Operating area</dt><dd>{v.operatingArea || '—'}</dd></div>
               <div><dt>Flag</dt><dd>{v.flagCountry ? countryName(v.flagCountry) : '—'}</dd></div>
+              {v.mmsi && <div><dt>MMSI</dt><dd>{v.mmsi}</dd></div>}
               <div><dt>IMO</dt><dd>{v.imoNumber || '—'}{v.imoNumber && <> · <a href={`https://www.vesselfinder.com/vessels/details/${v.imoNumber}`} target="_blank" rel="noopener noreferrer">Track live</a></>}</dd></div>
             </dl>
             <hr style={{ margin: '18px 0', borderColor: 'var(--ch-line)' }} />

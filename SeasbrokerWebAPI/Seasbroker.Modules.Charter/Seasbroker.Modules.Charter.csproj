@@ -12,6 +12,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Application\Ais\ports.csv" LogicalName="Seasbroker.Modules.Charter.Ais.ports.csv" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Seasbroker.Infrastructure.Persistence\Seasbroker.Infrastructure.Persistence.csproj" />
     <ProjectReference Include="..\Seasbroker.Modules.Matching\Seasbroker.Modules.Matching.csproj" />
     <ProjectReference Include="..\Seasbroker.Modules.Notifications\Seasbroker.Modules.Notifications.csproj" />

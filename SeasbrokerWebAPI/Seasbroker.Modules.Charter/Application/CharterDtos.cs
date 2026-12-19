@@ -10,6 +10,10 @@ public class CharterVesselDto
     public Guid Id { get; set; }
     public string Name { get; set; } = string.Empty;
     public string? ImoNumber { get; set; }
+    /// <summary>9-digit AIS identity used for live tracking.</summary>
+    public string? Mmsi { get; set; }
+    /// <summary>Last live AIS position, or null when the vessel has no MMSI or hasn't been seen yet.</summary>
+    public VesselPositionDto? Position { get; set; }
     public string VesselType { get; set; } = string.Empty;
     /// <summary>Capacity in tonnes (stored as Vessel.Dwt).</summary>
     public double Capacity { get; set; }
@@ -42,6 +46,19 @@ public class CharterVesselDto
     public DateTime Created { get; set; }
 }
 
+public class VesselPositionDto
+{
+    public double Latitude { get; set; }
+    public double Longitude { get; set; }
+    public double? SpeedKnots { get; set; }
+    public double? CourseDegrees { get; set; }
+    /// <summary>UTC time of the AIS report.</summary>
+    public DateTime At { get; set; }
+    public string? NearestPort { get; set; }
+    public string? NearestPortCountry { get; set; }
+    public double? NearestPortKm { get; set; }
+}
+
 public class VesselDocumentDto
 {
     public Guid Id { get; set; }
@@ -57,6 +74,8 @@ public class SaveVesselRequest
 {
     public string? Name { get; set; }
     public string? ImoNumber { get; set; }
+    /// <summary>9-digit AIS identity; an empty string clears it.</summary>
+    public string? Mmsi { get; set; }
     public string? VesselType { get; set; }
     public double? Capacity { get; set; }
     public string? OperatingArea { get; set; }

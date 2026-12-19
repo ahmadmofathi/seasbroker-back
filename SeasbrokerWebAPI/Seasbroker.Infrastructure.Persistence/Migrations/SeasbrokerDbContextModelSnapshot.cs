@@ -1666,6 +1666,9 @@ namespace Seasbroker.Infrastructure.Persistence.Migrations
                     b.Property<Guid?>("CompanyId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<double?>("CourseDegrees")
+                        .HasColumnType("float");
+
                     b.Property<DateTime>("Created")
                         .HasColumnType("datetime2");
 
@@ -1702,8 +1705,18 @@ namespace Seasbroker.Infrastructure.Persistence.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
+                    b.Property<double?>("Latitude")
+                        .HasColumnType("float");
+
                     b.Property<double?>("LengthOverall")
                         .HasColumnType("float");
+
+                    b.Property<double?>("Longitude")
+                        .HasColumnType("float");
+
+                    b.Property<string>("Mmsi")
+                        .HasMaxLength(9)
+                        .HasColumnType("nvarchar(9)");
 
                     b.Property<decimal?>("MobilizationCost")
                         .HasPrecision(18, 2)
@@ -1722,6 +1735,9 @@ namespace Seasbroker.Infrastructure.Persistence.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<DateTime?>("PositionAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<bool>("ReeferPlugs")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bit")
@@ -1732,6 +1748,9 @@ namespace Seasbroker.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("SpecsJson")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<double?>("SpeedKnots")
+                        .HasColumnType("float");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -1767,6 +1786,11 @@ namespace Seasbroker.Infrastructure.Persistence.Migrations
                         .IsUnique()
                         .HasDatabaseName("IX_vessels_ImoNumber")
                         .HasFilter("[ImoNumber] IS NOT NULL");
+
+                    b.HasIndex("Mmsi")
+                        .IsUnique()
+                        .HasDatabaseName("IX_vessels_Mmsi")
+                        .HasFilter("[Mmsi] IS NOT NULL");
 
                     b.HasIndex("RequestedQuoteId")
                         .IsUnique()

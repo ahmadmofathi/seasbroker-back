@@ -29,6 +29,7 @@ public static class DependencyInjection
 
         services.AddHostedService<CharterRuleSeeder>();
         services.AddHostedService<VesselDocumentReminder>();
+        services.AddHostedService<Application.Ais.AisStreamTracker>();
 
         services.AddExceptionHandler<CharterExceptionHandler>();
         services.AddProblemDetails();

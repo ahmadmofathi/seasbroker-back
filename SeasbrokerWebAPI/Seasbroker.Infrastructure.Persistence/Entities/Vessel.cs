@@ -6,6 +6,23 @@ public class Vessel : AuditableEntity
 
     public string? ImoNumber { get; set; }
 
+    /// <summary>9-digit AIS identity; when set, the vessel's live position is tracked through AISstream.</summary>
+    public string? Mmsi { get; set; }
+
+    /// <summary>Last AIS position report (WGS84). Null until the vessel has been seen.</summary>
+    public double? Latitude { get; set; }
+
+    public double? Longitude { get; set; }
+
+    /// <summary>Speed over ground in knots, from the last AIS report.</summary>
+    public double? SpeedKnots { get; set; }
+
+    /// <summary>Course over ground in degrees, from the last AIS report.</summary>
+    public double? CourseDegrees { get; set; }
+
+    /// <summary>UTC time of the last AIS position report.</summary>
+    public DateTime? PositionAt { get; set; }
+
     public string VesselType { get; set; } = string.Empty;
 
     public double Dwt { get; set; }

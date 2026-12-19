@@ -25,6 +25,14 @@ public class VesselConfiguration : IEntityTypeConfiguration<Vessel>
         builder.Property(v => v.ImoNumber)
             .HasMaxLength(20);
 
+        builder.Property(v => v.Mmsi)
+            .HasMaxLength(9);
+
+        builder.HasIndex(v => v.Mmsi)
+            .IsUnique()
+            .HasFilter("[Mmsi] IS NOT NULL")
+            .HasDatabaseName("IX_vessels_Mmsi");
+
         builder.Property(v => v.VesselType)
             .IsRequired()
             .HasMaxLength(100);
