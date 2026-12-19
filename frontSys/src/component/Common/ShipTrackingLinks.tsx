@@ -22,10 +22,8 @@ const TRACKERS: Tracker[] = [
   {
     name: 'MarineTraffic',
     description: 'Global vessel tracking and maritime intelligence.',
-    href: (q) =>
-      q
-        ? `https://www.marinetraffic.com/en/ais/index/search/all?keyword=${encodeURIComponent(q)}`
-        : 'https://www.marinetraffic.com/',
+    // MarineTraffic has no working search link (checked Dec 2026: 404); open the live map and search there.
+    href: () => 'https://www.marinetraffic.com/',
   },
   {
     name: 'MyShipTracking',

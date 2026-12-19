@@ -3,7 +3,13 @@ using Seasbroker.Infrastructure.Persistence;
 
 namespace Seasbroker.Modules.Charter.Application.Ais;
 
-/// <summary>Saves AIS positions onto the matching vessels.</summary>
+/// <summary>One AIS position report for a vessel.</summary>
+public sealed record AisPosition(string Mmsi, double Latitude, double Longitude, double? SpeedKnots, double? CourseDegrees, DateTime AtUtc);
+
+/// <summary>
+/// Saves AIS positions onto the matching vessels (by MMSI). Not fed by any live source yet: the free
+/// AISstream.io feed closed in December 2026. A paid feed (e.g. VesselFinder) or AISHub can call this.
+/// </summary>
 public static class AisPositionWriter
 {
     /// <summary>A vessel this close to a known port is "in" that port, and its current port is updated to it.

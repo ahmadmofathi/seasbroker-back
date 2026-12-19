@@ -98,8 +98,8 @@ const VesselFormModal: React.FC<Props> = ({ vessel, onClose, onSaved }) => {
             {(config?.vesselTypes ?? [f.vesselType]).map((t) => <option key={t}>{t}</option>)}
           </select></label>
         <label className="ch-field"><span>IMO number</span><input className="ch-input" inputMode="numeric" maxLength={7} value={f.imoNumber} onChange={(e) => { set('imoNumber', e.target.value.replace(/\D/g, '')); }} /></label>
-        <label className="ch-field"><span>MMSI (for live tracking)</span><input className="ch-input" inputMode="numeric" minLength={9} maxLength={9} pattern="[0-9]{9}" title="9 digits" placeholder="9 digits, e.g. 622123456" value={f.mmsi} onChange={(e) => { set('mmsi', e.target.value.replace(/\D/g, '')); }} />
-          <small>With an MMSI the vessel&apos;s position and current port update automatically from live AIS data.</small></label>
+        <label className="ch-field"><span>MMSI</span><input className="ch-input" inputMode="numeric" minLength={9} maxLength={9} pattern="[0-9]{9}" title="9 digits" placeholder="9 digits, e.g. 622123456" value={f.mmsi} onChange={(e) => { set('mmsi', e.target.value.replace(/\D/g, '')); }} />
+          <small>Lets clients open this vessel&apos;s live position on VesselFinder and MyShipTracking.</small></label>
         <label className="ch-field"><span>Capacity / tonnage (t) *</span><input className="ch-input" type="number" required min={1} step="any" value={f.capacity} onChange={(e) => { set('capacity', e.target.value); }} /></label>
         <label className="ch-field"><span>Operating area *</span>
           <select className="ch-input" required value={f.operatingArea} onChange={(e) => { set('operatingArea', e.target.value); }}>
@@ -113,7 +113,7 @@ const VesselFormModal: React.FC<Props> = ({ vessel, onClose, onSaved }) => {
         <label className="ch-field"><span>Mobilization cost ({config?.currency})</span><input className="ch-input" type="number" min={0} step="0.01" value={f.mobilizationCost} onChange={(e) => { set('mobilizationCost', e.target.value); }} /></label>
         <label className="ch-field"><span>Demobilization cost ({config?.currency})</span><input className="ch-input" type="number" min={0} step="0.01" value={f.demobilizationCost} onChange={(e) => { set('demobilizationCost', e.target.value); }} /></label>
         <CountrySelect label="Flag" value={f.flagCountry} onChange={(iso) => { set('flagCountry', iso); }} />
-        <label className="ch-field"><span>Current port{f.mmsi.length === 9 ? ' (updated automatically)' : ''}</span><input className="ch-input" maxLength={200} value={f.currentPort} onChange={(e) => { set('currentPort', e.target.value); }} /></label>
+        <label className="ch-field"><span>Current port</span><input className="ch-input" maxLength={200} value={f.currentPort} onChange={(e) => { set('currentPort', e.target.value); }} /></label>
         <label className="ch-field"><span>Year built</span><input className="ch-input" type="number" min={1900} max={new Date().getFullYear() + 1} value={f.yearBuilt} onChange={(e) => { set('yearBuilt', e.target.value); }} /></label>
         <label className="ch-field"><span>Classification society</span><input className="ch-input" maxLength={100} placeholder="e.g. DNV, ABS, Lloyd's Register" value={f.classSociety} onChange={(e) => { set('classSociety', e.target.value); }} /></label>
         <label className="ch-field"><span>Number of crew</span><input className="ch-input" type="number" min={0} value={f.crewCount} onChange={(e) => { set('crewCount', e.target.value); }} /></label>

@@ -14,23 +14,22 @@ const ago = (iso: string) => {
 
 const fmt = (n: number, digits: number) => n.toFixed(digits);
 
-/** Live AIS position of a vessel (from AISstream via our API), with a map and links to public trackers. */
+/** Links to public trackers by MMSI; also a map when a stored AIS position exists (no live feed is connected yet). */
 export const LivePosition: React.FC<{ vessel: CharterVessel; owner?: boolean }> = ({ vessel, owner }) => {
   const p = vessel.position;
   const mmsi = vessel.mmsi;
 
   if (!mmsi) {
     return owner
-      ? <div className="ch-panel" style={{ marginTop: 20 }}><h3><i className="ri-map-pin-line" /> Live position</h3>
-          <p className="ch-muted" style={{ margin: 0 }}>Add the vessel&apos;s MMSI (Edit vessel) to show its live position here and update its current port automatically.</p></div>
+      ? <div className="ch-panel" style={{ marginTop: 20 }}><h3><i className="ri-map-pin-line" /> Track live</h3>
+          <p className="ch-muted" style={{ margin: 0 }}>Add the vessel&apos;s MMSI (Edit vessel) so you and clients can open it on live tracking sites.</p></div>
       : null;
   }
 
   const trackers = (
-    <p className="ch-muted" style={{ margin: '10px 0 0' }}>
-      Also on{' '}
+    <p className="ch-muted" style={{ margin: p ? '10px 0 0' : 0 }}>
+      {p ? 'Also on ' : `MMSI ${mmsi}: see the live position on `}
       <a href={`https://www.vesselfinder.com/vessels/details/${mmsi}`} target="_blank" rel="noopener noreferrer">VesselFinder</a> ·{' '}
-      <a href={`https://www.marinetraffic.com/en/ais/details/ships/mmsi:${mmsi}`} target="_blank" rel="noopener noreferrer">MarineTraffic</a> ·{' '}
       <a href={`https://www.myshiptracking.com/?mmsi=${mmsi}`} target="_blank" rel="noopener noreferrer">MyShipTracking</a>
     </p>
   );
@@ -38,8 +37,7 @@ export const LivePosition: React.FC<{ vessel: CharterVessel; owner?: boolean }> 
   if (!p) {
     return (
       <div className="ch-panel" style={{ marginTop: 20 }}>
-        <h3><i className="ri-map-pin-line" /> Live position</h3>
-        <p className="ch-muted" style={{ margin: 0 }}>MMSI {mmsi}: waiting for the first AIS report. Positions appear when the vessel is in range of a coastal AIS station.</p>
+        <h3><i className="ri-map-pin-line" /> Track live</h3>
         {trackers}
       </div>
     );

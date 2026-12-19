@@ -3,65 +3,11 @@ using Seasbroker.Modules.Charter.Application.Ais;
 
 namespace Seasbroker.Modules.Charter.Tests;
 
-/// <summary>Live vessel positions from AISstream.io.</summary>
+/// <summary>Saving vessel positions by MMSI, and locating the nearest port.</summary>
 public class AisTrackingTests
 {
     private static readonly CancellationToken Ct = CancellationToken.None;
     private static readonly DateTime Now = new(2026, 12, 19, 10, 0, 0, DateTimeKind.Utc);
-
-    // Shape of a real AISstream message (https://aisstream.io/documentation).
-    private static string Report(string type = "PositionReport", long mmsi = 622123456, double lat = 31.19, double lon = 29.87,
-        double sog = 8.4, double cog = 271.5, string time = "2026-12-19 09:58:12.123456789 +0000 UTC", bool valid = true) => FormattableString.Invariant($$$"""
-        {"Message":{"{{{type}}}":{"Cog":{{{cog}}},"Sog":{{{sog}}},"Latitude":{{{lat}}},"Longitude":{{{lon}}},"UserID":{{{mmsi}}},"Valid":{{{(valid ? "true" : "false")}}}}},
-         "MessageType":"{{{type}}}","MetaData":{"MMSI":{{{mmsi}}},"ShipName":"TEST","latitude":{{{lat}}},"longitude":{{{lon}}},"time_utc":"{{{time}}}"}}
-        """);
-
-    [Fact]
-    public void Parser_ReadsAPositionReport()
-    {
-        var p = AisMessageParser.TryParse(Report(), Now);
-
-        Assert.NotNull(p);
-        Assert.Equal("622123456", p.Mmsi);
-        Assert.Equal(31.19, p.Latitude);
-        Assert.Equal(29.87, p.Longitude);
-        Assert.Equal(8.4, p.SpeedKnots);
-        Assert.Equal(271.5, p.CourseDegrees);
-        Assert.Equal(new DateTime(2026, 12, 19, 9, 58, 12, DateTimeKind.Utc), p.AtUtc);
-    }
-
-    [Fact]
-    public void Parser_ReadsClassBReports_AndDropsNotAvailableSpeedAndCourse()
-    {
-        var p = AisMessageParser.TryParse(Report("StandardClassBPositionReport", sog: 102.3, cog: 360), Now);
-
-        Assert.NotNull(p);
-        Assert.Null(p.SpeedKnots);
-        Assert.Null(p.CourseDegrees);
-    }
-
-    [Theory]
-    [InlineData(91, 29.87)]   // latitude not available
-    [InlineData(31.19, 181)]  // longitude not available
-    [InlineData(0, 0)]        // no fix
-    public void Parser_IgnoresUnusablePositions(double lat, double lon) =>
-        Assert.Null(AisMessageParser.TryParse(Report(lat: lat, lon: lon), Now));
-
-    [Fact]
-    public void Parser_IgnoresInvalidReports_OtherTypes_AndGarbage()
-    {
-        Assert.Null(AisMessageParser.TryParse(Report(valid: false), Now));
-        Assert.Null(AisMessageParser.TryParse("""{"MessageType":"ShipStaticData","Message":{"ShipStaticData":{}}}""", Now));
-        Assert.Null(AisMessageParser.TryParse("not json", Now));
-    }
-
-    [Fact]
-    public void Parser_FallsBackToReceiveTime_WhenTheReportHasNone() =>
-        Assert.Equal(Now, AisMessageParser.TryParse(Report(time: "?"), Now)!.AtUtc);
-
-    [Fact]
-    public void Parser_ReadsSubscriptionErrors() =>
-        Assert.Equal("Api Key Is Not Valid", AisMessageParser.TryReadError("""{"error":"Api Key Is Not Valid"}"""));
 
     [Fact]
     public void PortLocator_FindsTheNearestPort()
@@ -81,7 +27,7 @@ public class AisTrackingTests
         vessel.Mmsi = "622123456";
         w.Db.SaveChanges();
 
-        var updated = await AisPositionWriter.ApplyAsync(w.Db, [AisMessageParser.TryParse(Report(lat: 31.20, lon: 29.88), Now)!], Ct);
+        var updated = await AisPositionWriter.ApplyAsync(w.Db, [new AisPosition("622123456", 31.20, 29.88, 8.4, 271.5, Now)], Ct);
 
         Assert.Equal(1, updated);
         Assert.Equal(31.20, vessel.Latitude);
