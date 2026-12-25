@@ -43,7 +43,7 @@ const ForgotPassword: React.FC = () => {
                       </p>
                       <div className="not_remember_area">
                         <p>
-                          <Link to="/admin/login">Back to sign in</Link>
+                          <Link to="/charter/signin">Back to sign in</Link>
                         </p>
                       </div>
                     </>
@@ -72,7 +72,7 @@ const ForgotPassword: React.FC = () => {
                         </div>
                         <div className="not_remember_area">
                           <p>
-                            Remembered it? <Link to="/admin/login">Sign in</Link>
+                            Remembered it? <Link to="/charter/signin">Sign in</Link>
                           </p>
                         </div>
                       </form>

@@ -109,7 +109,7 @@ const ResetPassword: React.FC = () => {
                       <p>Your password has been reset. You can now sign in with your new password.</p>
                       <div className="not_remember_area">
                         <p>
-                          <Link to="/admin/login">Go to sign in</Link>
+                          <Link to="/charter/signin">Go to sign in</Link>
                         </p>
                       </div>
                     </>
