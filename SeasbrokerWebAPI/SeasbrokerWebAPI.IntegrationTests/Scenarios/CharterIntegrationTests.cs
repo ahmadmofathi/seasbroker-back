@@ -53,7 +53,7 @@ public sealed class CharterIntegrationTests
         var vessel = await Ok<CharterVesselDto>(await company.PostAsJsonAsync("/api/charter/company/vessels", new SaveVesselRequest
         {
             Name = $"MV {Guid.NewGuid():N}"[..12], VesselType = type, Capacity = 900, OperatingArea = area,
-            DailyRate = daily, MobilizationCost = 500, DemobilizationCost = 250, ImoNumber = IntegrationTestDefaults.ImoNumber(),
+            DailyRate = daily, MobilizationCost = 500, DemobilizationCost = 250, ImoNumber = IntegrationTestDefaults.ImoNumber(), Mmsi = IntegrationTestDefaults.Mmsi(),
         }, Json));
         Assert.Equal("Pending", vessel.ApprovalStatus);
 
@@ -140,7 +140,7 @@ public sealed class CharterIntegrationTests
         await company.PostAsJsonAsync("/api/charter/company/vessels", new SaveVesselRequest
         {
             Name = "MV Pending", VesselType = "Tugboat", Capacity = 700, OperatingArea = "West Africa",
-            DailyRate = 100, ImoNumber = IntegrationTestDefaults.ImoNumber(),
+            DailyRate = 100, ImoNumber = IntegrationTestDefaults.ImoNumber(), Mmsi = IntegrationTestDefaults.Mmsi(),
         }, Json);
 
         var preview = await Ok<List<CharterMatchDto>>(await _fixture.Client.PostAsJsonAsync("/api/charter/matches/preview",

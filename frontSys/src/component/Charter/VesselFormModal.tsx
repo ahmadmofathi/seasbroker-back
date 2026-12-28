@@ -98,8 +98,8 @@ const VesselFormModal: React.FC<Props> = ({ vessel, onClose, onSaved }) => {
             {(config?.vesselTypes ?? [f.vesselType]).map((t) => <option key={t}>{t}</option>)}
           </select></label>
         <label className="ch-field"><span>IMO number</span><input className="ch-input" inputMode="numeric" maxLength={7} value={f.imoNumber} onChange={(e) => { set('imoNumber', e.target.value.replace(/\D/g, '')); }} /></label>
-        <label className="ch-field"><span>MMSI</span><input className="ch-input" inputMode="numeric" minLength={9} maxLength={9} pattern="[0-9]{9}" title="9 digits" placeholder="9 digits, e.g. 622123456" value={f.mmsi} onChange={(e) => { set('mmsi', e.target.value.replace(/\D/g, '')); }} />
-          <small>Lets clients open this vessel&apos;s live position on VesselFinder and MyShipTracking.</small></label>
+        <label className="ch-field"><span>MMSI *</span><input className="ch-input" required inputMode="numeric" minLength={9} maxLength={9} pattern="[0-9]{9}" title="9 digits" placeholder="9 digits, e.g. 622123456" value={f.mmsi} onChange={(e) => { set('mmsi', e.target.value.replace(/\D/g, '')); }} />
+          <small>Required. Lets clients open this vessel&apos;s live position on MyShipTracking and VesselFinder.</small></label>
         <label className="ch-field"><span>Capacity / tonnage (t) *</span><input className="ch-input" type="number" required min={1} step="any" value={f.capacity} onChange={(e) => { set('capacity', e.target.value); }} /></label>
         <label className="ch-field"><span>Operating area *</span>
           <select className="ch-input" required value={f.operatingArea} onChange={(e) => { set('operatingArea', e.target.value); }}>

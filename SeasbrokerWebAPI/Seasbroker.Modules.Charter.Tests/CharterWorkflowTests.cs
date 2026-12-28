@@ -536,8 +536,23 @@ public class CharterVesselManagementTests
     private static SaveVesselRequest Valid() => new()
     {
         Name = "MV Atlas", VesselType = "Tugboat", Capacity = 800, OperatingArea = "Red Sea",
-        DailyRate = 1500, MobilizationCost = 300, DemobilizationCost = 200, ImoNumber = "9123456",
+        DailyRate = 1500, MobilizationCost = 300, DemobilizationCost = 200, ImoNumber = "9123456", Mmsi = "622123456",
     };
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData(" ")]
+    [InlineData("12345")]
+    public async Task NewVessel_NeedsAValidMmsi(string? mmsi)
+    {
+        using var w = new TestWorld();
+        var r = Valid();
+        r.Mmsi = mmsi;
+
+        var ex = await Assert.ThrowsAsync<CharterException>(() => w.Vessels.CreateAsync(w.AddCompany(), r, Ct));
+        Assert.Contains("MMSI", ex.Message);
+        Assert.Empty(w.Db.Vessels);
+    }
 
     [Fact]
     public async Task NewVessel_StartsPendingApproval_AndIsNotMatched()

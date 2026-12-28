@@ -22,4 +22,7 @@ internal static class IntegrationTestDefaults
 
     public static string ImoNumber() =>
         Random.Shared.Next(1_000_000, 10_000_000).ToString();
+
+    public static string Mmsi() =>
+        Random.Shared.Next(200_000_000, 800_000_000).ToString();
 }

@@ -213,7 +213,7 @@ export interface SearchCriteria {
 export interface SaveVesselBody {
   name?: string;
   imoNumber?: string;
-  /** 9 digits; empty string clears it. */
+  /** 9 digits; required when registering, and cannot be cleared. */
   mmsi?: string;
   vesselType?: string;
   capacity?: number;

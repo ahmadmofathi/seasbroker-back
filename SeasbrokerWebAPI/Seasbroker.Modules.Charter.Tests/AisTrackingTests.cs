@@ -96,7 +96,7 @@ public class AisTrackingTests
         Assert.Null(dto.Position);
         Assert.Null(vessel.Latitude);
 
-        dto = await w.Vessels.UpdateAsync(company, vessel.Id, new SaveVesselRequest { Mmsi = "" }, Ct);
-        Assert.Null(dto.Mmsi);
+        await Assert.ThrowsAsync<CharterException>(() => w.Vessels.UpdateAsync(company, vessel.Id, new SaveVesselRequest { Mmsi = "" }, Ct));
+        Assert.Equal("622654321", vessel.Mmsi);
     }
 }

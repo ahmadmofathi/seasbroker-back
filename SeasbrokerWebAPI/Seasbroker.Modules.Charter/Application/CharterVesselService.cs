@@ -518,7 +518,9 @@ public class CharterVesselService : ICharterVesselService
 
         if (isCreate && string.IsNullOrWhiteSpace(r.Name)) errors.Add("Name is required.");
         if (r.Name is { Length: > 200 }) errors.Add("Name is too long.");
-        if (!string.IsNullOrWhiteSpace(r.Mmsi) && !System.Text.RegularExpressions.Regex.IsMatch(r.Mmsi.Trim(), "^[0-9]{9}$"))
+        // Partial updates may leave MMSI out, but it can't be blanked once a vessel has to have one.
+        if (string.IsNullOrWhiteSpace(r.Mmsi)) { if (isCreate || r.Mmsi is not null) errors.Add("MMSI is required."); }
+        else if (!System.Text.RegularExpressions.Regex.IsMatch(r.Mmsi.Trim(), "^[0-9]{9}$"))
             errors.Add("MMSI must be exactly 9 digits.");
 
         if (isCreate && string.IsNullOrWhiteSpace(r.VesselType)) errors.Add("Vessel type is required.");
