@@ -104,7 +104,7 @@ const VesselFormModal: React.FC<Props> = ({ vessel, onClose, onSaved }) => {
       </>}
     >
       {vessel?.approvalStatus === 'Approved' && (
-        <p className="ch-note" style={{ marginBottom: 14 }}>Changes to the details or photos are reviewed again: the vessel is hidden until an administrator approves them. Status and current port can be changed freely.</p>
+        <p className="ch-note" style={{ marginBottom: 14 }}>Changes to the details or photos are reviewed again: the vessel is hidden until an administrator approves them. Status and current location can be changed freely.</p>
       )}
       <form id="vessel-form" className="ch-form-grid" onSubmit={(e) => void save(e)}>
         <label className="ch-field full"><span>Vessel name *</span><input className="ch-input" required maxLength={200} value={f.name} onChange={(e) => { set('name', e.target.value); }} /></label>
@@ -128,7 +128,12 @@ const VesselFormModal: React.FC<Props> = ({ vessel, onClose, onSaved }) => {
         <label className="ch-field"><span>Mobilization cost ({config?.currency})</span><input className="ch-input" type="number" min={0} step="0.01" placeholder="0" value={f.mobilizationCost} onChange={(e) => { set('mobilizationCost', e.target.value); }} /></label>
         <label className="ch-field"><span>Demobilization cost ({config?.currency})</span><input className="ch-input" type="number" min={0} step="0.01" placeholder="0" value={f.demobilizationCost} onChange={(e) => { set('demobilizationCost', e.target.value); }} /></label>
         <CountrySelect label="Flag" value={f.flagCountry} onChange={(iso) => { set('flagCountry', iso); }} />
-        <label className="ch-field"><span>Current port</span><input className="ch-input" maxLength={200} value={f.currentPort} onChange={(e) => { set('currentPort', e.target.value); }} /></label>
+        <label className="ch-field"><span>Current location</span>
+          <select className="ch-input" value={f.currentPort} onChange={(e) => { set('currentPort', e.target.value); }}>
+            {!f.currentPort && <option value="">Select…</option>}
+            {f.currentPort && !config?.areas.some((a) => a.name === f.currentPort) && <option>{f.currentPort}</option>}
+            {config?.areas.map((a) => <option key={a.name}>{a.name}</option>)}
+          </select></label>
         <label className="ch-field"><span>Year built</span><input className="ch-input" type="number" min={1900} max={new Date().getFullYear() + 1} value={f.yearBuilt} onChange={(e) => { set('yearBuilt', e.target.value); }} /></label>
         <label className="ch-field"><span>Classification society</span>
           <select className="ch-input" value={f.classSociety} onChange={(e) => { set('classSociety', e.target.value); }}>

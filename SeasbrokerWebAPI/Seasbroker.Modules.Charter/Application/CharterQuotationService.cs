@@ -12,6 +12,7 @@ public interface ICharterQuotationService
     Task<CharterQuotationDto> GetForClientAsync(Guid clientId, Guid quotationId, CancellationToken ct);
     Task<CharterBookingDto> AcceptAsync(Guid clientId, Guid quotationId, CancellationToken ct);
     Task<CharterQuotationDto> RejectAsync(Guid clientId, Guid quotationId, string? reason, CancellationToken ct);
+    Task<CharterQuotationDto> CounterAsync(Guid clientId, Guid quotationId, CounterOfferRequest request, CancellationToken ct);
 
     // company
     Task<PagedResult<CharterQuotationDto>> ListForCompanyAsync(Company company, string? status, int page, int perPage, CancellationToken ct);
@@ -186,6 +187,54 @@ public class CharterQuotationService : ICharterQuotationService
         await _db.SaveChangesAsync(ct);
 
         await _notifier.QuotationDecisionAsync(q, request, accepted: false, ct);
+        return (await _mapper.MapQuotationsAsync([q], ct))[0];
+    }
+
+    /// <summary>
+    /// The client answers a quotation with their own price. The quotation goes back to the company, which can
+    /// quote again (at that price or another) or decline; nothing is booked until the client accepts a quotation.
+    /// </summary>
+    public async Task<CharterQuotationDto> CounterAsync(Guid clientId, Guid quotationId, CounterOfferRequest r, CancellationToken ct)
+    {
+        var q = await _db.CharterQuotations.FirstOrDefaultAsync(
+                    x => x.Id == quotationId
+                         && _db.CharterRequests.Any(c => c.Id == x.CharterRequestId && c.ClientUserId == clientId), ct)
+                ?? throw CharterException.NotFound("The quotation");
+        if (CharterMapper.EffectiveStatus(q, DateTime.UtcNow) == CharterQuotationStatus.Expired)
+            throw CharterException.Conflict("This quotation has expired. Ask the company for a new one.");
+        if (q.Status != CharterQuotationStatus.Submitted)
+            throw CharterException.Conflict($"A {q.Status} quotation can't be countered.");
+
+        var errors = new List<string>();
+        if (r.DailyRate <= 0) errors.Add("Daily rate must be greater than zero.");
+        if (r.MobilizationCost < 0) errors.Add("Mobilization cost cannot be negative.");
+        if (r.DemobilizationCost < 0) errors.Add("Demobilization cost cannot be negative.");
+        if (r.Notes is { Length: > 2000 }) errors.Add("Notes are too long (2000 characters max).");
+        if (errors.Count > 0) throw new CharterException(string.Join(" ", errors));
+
+        var request = await _db.CharterRequests.FirstAsync(x => x.Id == q.CharterRequestId, ct);
+        if (!CharterRequestStatus.Open.Contains(request.Status))
+            throw CharterException.Conflict($"A {request.Status} request can't be negotiated.");
+
+        var (_, total) = CharterRules.ComputeCosts(r.DailyRate, q.DurationDays, r.MobilizationCost, r.DemobilizationCost);
+        if (total == q.EstimatedTotalCost)
+            throw new CharterException("Your offer is the same as the quotation. Accept it, or enter a different price.");
+
+        q.CounterDailyRate = r.DailyRate;
+        q.CounterMobilizationCost = r.MobilizationCost;
+        q.CounterDemobilizationCost = r.DemobilizationCost;
+        q.CounterTotalCost = total;
+        q.CounterNotes = string.IsNullOrWhiteSpace(r.Notes) ? null : r.Notes.Trim();
+        q.CounteredAt = DateTime.UtcNow;
+        q.Status = CharterQuotationStatus.Requested;
+        q.ValidUntil = null;
+
+        var otherQuote = await _db.CharterQuotations.AnyAsync(
+            x => x.CharterRequestId == request.Id && x.Id != q.Id && x.Status == CharterQuotationStatus.Submitted, ct);
+        request.Status = otherQuote ? CharterRequestStatus.QuotationSent : CharterRequestStatus.QuotationRequested;
+        await _db.SaveChangesAsync(ct);
+
+        await _notifier.CounterOfferAsync(q, request, ct);
         return (await _mapper.MapQuotationsAsync([q], ct))[0];
     }
 

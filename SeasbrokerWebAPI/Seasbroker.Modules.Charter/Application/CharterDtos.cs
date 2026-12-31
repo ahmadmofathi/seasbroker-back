@@ -210,6 +210,24 @@ public class RequestQuotationRequest
     public Guid MatchResultId { get; set; }
 }
 
+/// <summary>What the client is willing to pay, in the same parts as the quotation.</summary>
+public class CounterOfferRequest
+{
+    public decimal DailyRate { get; set; }
+    public decimal MobilizationCost { get; set; }
+    public decimal DemobilizationCost { get; set; }
+    public string? Notes { get; set; }
+}
+
+public class CounterOfferDto
+{
+    public CostBreakdownDto Costs { get; set; } = new();
+    public string? Notes { get; set; }
+    public DateTime At { get; set; }
+    /// <summary>True until the company answers it.</summary>
+    public bool Pending { get; set; }
+}
+
 public class SubmitQuotationRequest
 {
     public decimal DailyRate { get; set; }
@@ -241,6 +259,7 @@ public class CharterQuotationDto
     public Guid CompanyId { get; set; }
     public string? CompanyName { get; set; }
     public CostBreakdownDto Costs { get; set; } = new();
+    public CounterOfferDto? CounterOffer { get; set; }
     public DateTime? ValidUntil { get; set; }
     public bool IsExpired { get; set; }
     public string? Notes { get; set; }

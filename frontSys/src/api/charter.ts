@@ -122,6 +122,9 @@ export interface CharterRequest {
 
 export type QuotationStatus = 'Requested' | 'Submitted' | 'Accepted' | 'Rejected' | 'Declined' | 'Expired' | 'Withdrawn';
 
+/** The client's own price in answer to a quotation. Pending until the company replies. */
+export interface CounterOffer { costs: CostBreakdown; notes?: string | null; at: string; pending: boolean }
+
 export interface CharterQuotation {
   id: string;
   charterRequestId: string;
@@ -137,6 +140,7 @@ export interface CharterQuotation {
   companyId: string;
   companyName?: string | null;
   costs: CostBreakdown;
+  counterOffer?: CounterOffer | null;
   validUntil?: string | null;
   isExpired: boolean;
   notes?: string | null;
@@ -438,6 +442,8 @@ export const clientApi = {
   messages: (qid: string) => call<CharterMessage[]>(`/quotations/${qid}/messages`),
   sendMessage: (qid: string, body: string) => call<CharterMessage>(`/quotations/${qid}/messages`, { method: 'POST', body: { body } }),
   accept: (qid: string) => call<CharterBooking>(`/quotations/${qid}/accept`, { method: 'POST' }),
+  counter: (qid: string, b: { dailyRate: number; mobilizationCost: number; demobilizationCost: number; notes?: string }) =>
+    call<CharterQuotation>(`/quotations/${qid}/counter`, { method: 'POST', body: b }),
   reject: (qid: string, reason?: string) => call<CharterQuotation>(`/quotations/${qid}/reject`, { method: 'POST', body: { reason } }),
   bookings: (p = 1) => call<PaginatedResponse<CharterBooking>>('/bookings', { query: page(p) }),
   booking: (id: string) => call<CharterBooking>(`/bookings/${id}`),

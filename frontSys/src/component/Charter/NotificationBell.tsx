@@ -10,7 +10,7 @@ import type { NotificationRecord } from '../../api/types';
 function targetFor(n: NotificationRecord, company: boolean, admin: boolean): string | null {
   try {
     const d = (JSON.parse(n.payload) as { data?: { requestId?: string; bookingId?: string; quotationId?: string; vesselId?: string; companyId?: string } }).data ?? {};
-    if (admin) return '/admin/charter';
+    if (admin) return `/admin/charter${d.bookingId ? '?tab=bookings' : d.quotationId ? '?tab=quotations' : d.requestId ? '?tab=requests' : d.vesselId ? '?tab=vessels' : ''}`;
     if (d.bookingId) return company ? `/charter/company/bookings/${d.bookingId}` : `/charter/bookings/${d.bookingId}`;
     const chat = n.notificationType === 'CharterChatMessage';
     if (!company) {

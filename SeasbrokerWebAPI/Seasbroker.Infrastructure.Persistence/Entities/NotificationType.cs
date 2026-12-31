@@ -17,6 +17,7 @@ public static class NotificationType
     public const string CharterMatchFound = "CharterMatchFound";
 
     public const string CharterQuotationRequested = "CharterQuotationRequested";
+    public const string CharterCounterOffer = "CharterCounterOffer";
 
     public const string CharterQuotationSubmitted = "CharterQuotationSubmitted";
 

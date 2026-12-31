@@ -82,6 +82,22 @@ public class CharterMapper
                 CompanyId = q.CompanyId,
                 CompanyName = companies.GetValueOrDefault(q.CompanyId),
                 Costs = Costs(q),
+                CounterOffer = q.CounteredAt is not { } at ? null : new CounterOfferDto
+                {
+                    Costs = new CostBreakdownDto
+                    {
+                        DailyRate = q.CounterDailyRate ?? 0,
+                        DurationDays = q.DurationDays,
+                        TotalRentalCost = (q.CounterDailyRate ?? 0) * q.DurationDays,
+                        MobilizationCost = q.CounterMobilizationCost ?? 0,
+                        DemobilizationCost = q.CounterDemobilizationCost ?? 0,
+                        EstimatedTotalCost = q.CounterTotalCost ?? 0,
+                        Currency = q.Currency,
+                    },
+                    Notes = q.CounterNotes,
+                    At = at,
+                    Pending = q.Status == CharterQuotationStatus.Requested,
+                },
                 ValidUntil = q.ValidUntil,
                 IsExpired = status == CharterQuotationStatus.Expired,
                 Notes = q.Notes,

@@ -22,6 +22,7 @@ public interface ICharterNotifier
     Task CompanyReviewedAsync(Company company, CancellationToken ct);
     Task VesselReviewedAsync(Vessel vessel, CancellationToken ct);
     Task VesselEditedAsync(Vessel vessel, CancellationToken ct);
+    Task CounterOfferAsync(CharterQuotation quotation, CharterRequest request, CancellationToken ct);
     Task ChatMessageAsync(CharterMessage message, CharterRequest request, Guid recipient, CancellationToken ct);
     Task DocumentExpiringAsync(VesselDocument document, Vessel vessel, Guid ownerUserId, CancellationToken ct);
 }
@@ -82,10 +83,19 @@ public class CharterNotifier : ICharterNotifier
             NotificationType.CharterQuotationRequested, "Quotation requested",
             $"A client requested a quotation for request {r.ReferenceNumber}.", new { requestId = r.Id, quotationId = q.Id }, ct);
 
+    /// <summary>The client's price goes to the vessel owner and to the administrators.</summary>
+    public async Task CounterOfferAsync(CharterQuotation q, CharterRequest r, CancellationToken ct) =>
+        await SendAsync((await CompanyOwnerAsync(q.CompanyId, ct)).Concat(await _recipients.ResolveSuperuserIdsAsync(ct)),
+            $"counter-offer:{q.Id}:{q.CounteredAt:O}", NotificationType.CharterCounterOffer, "Counter-offer received",
+            $"The client offered {q.CounterTotalCost:0.00} {q.Currency} on request {r.ReferenceNumber}. The quotation was {q.EstimatedTotalCost:0.00} {q.Currency}.",
+            new { requestId = r.Id, quotationId = q.Id }, ct);
+
     public async Task QuotationSubmittedAsync(CharterQuotation q, CharterRequest r, CancellationToken ct) =>
-        await SendAsync([r.ClientUserId], $"quotation-submitted:{q.Id}:{q.SubmittedAt:O}",
-            NotificationType.CharterQuotationSubmitted, "Quotation received",
-            $"A quotation for request {r.ReferenceNumber} is ready: {q.EstimatedTotalCost:0.00} {q.Currency}.",
+        await SendAsync([r.ClientUserId], $"quotation-submitted:{q.Id}:{q.SubmittedAt:O}", NotificationType.CharterQuotationSubmitted,
+            q.CounterTotalCost == q.EstimatedTotalCost ? "Your offer was accepted" : "Quotation received",
+            q.CounterTotalCost == q.EstimatedTotalCost
+                ? $"The company agreed to your offer of {q.EstimatedTotalCost:0.00} {q.Currency} for request {r.ReferenceNumber}. Accept the quotation to book."
+                : $"A quotation for request {r.ReferenceNumber} is ready: {q.EstimatedTotalCost:0.00} {q.Currency}.",
             new { requestId = r.Id, quotationId = q.Id }, ct);
 
     public async Task QuotationDecisionAsync(CharterQuotation q, CharterRequest r, bool accepted, CancellationToken ct) =>

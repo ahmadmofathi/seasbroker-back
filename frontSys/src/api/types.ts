@@ -247,6 +247,7 @@ export type NotificationType =
   | 'CharterRequestSubmitted'
   | 'CharterMatchFound'
   | 'CharterQuotationRequested'
+  | 'CharterCounterOffer'
   | 'CharterQuotationSubmitted'
   | 'CharterQuotationAccepted'
   | 'CharterQuotationRejected'

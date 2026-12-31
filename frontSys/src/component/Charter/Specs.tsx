@@ -10,7 +10,7 @@ export const VesselSpecs: React.FC<{ vessel: CharterVessel; fields: SpecField[];
   const rows = fields.filter((f) => vessel.specs[f.key] !== undefined && vessel.specs[f.key] !== '');
   const general: [string, string | number | null | undefined][] = [
     ['Year built', vessel.yearBuilt], ['Class society', vessel.classSociety], ['Crew', vessel.crewCount],
-    ['Current port', vessel.currentPort], ['Flag', vessel.flagCountry ? countryName(vessel.flagCountry) : null],
+    ['Current location', vessel.currentPort], ['Flag', vessel.flagCountry ? countryName(vessel.flagCountry) : null],
   ];
 
   return (

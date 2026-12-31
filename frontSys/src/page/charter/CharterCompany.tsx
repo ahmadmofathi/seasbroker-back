@@ -155,11 +155,11 @@ const CharterCompany: React.FC = () => {
                     <td><strong>{q.requestReference}</strong><br /><small className="ch-muted">{q.area}</small></td>
                     <td>{q.clientName ?? '—'}{q.client?.companyName && <><br /><small className="ch-muted">{q.client.companyName}</small></>}</td><td>{q.vessel?.name}</td>
                     <td>{day(q.startDate)} · {q.costs.durationDays}d</td>
-                    <td>{money(q.costs.estimatedTotalCost, q.costs.currency)}</td>
+                    <td>{money(q.costs.estimatedTotalCost, q.costs.currency)}{q.counterOffer && <><br /><small className="ch-muted">Client offered {money(q.counterOffer.costs.estimatedTotalCost, q.costs.currency)}</small></>}</td>
                     <td>{q.status === 'Submitted' ? day(q.validUntil) : '—'}</td>
                     <td><StatusBadge status={q.status} /></td>
                     <td><div className="actions">
-                      {q.status === 'Requested' && <><button className="ch-btn primary sm" onClick={() => { setQuoting(q); }}>Quote</button><button className="ch-btn danger sm" onClick={() => void decline(q)}>Decline</button></>}
+                      {q.status === 'Requested' && <><button className="ch-btn primary sm" onClick={() => { setQuoting(q); }}>{q.counterOffer ? 'Review offer' : 'Quote'}</button><button className="ch-btn danger sm" onClick={() => void decline(q)}>Decline</button></>}
                       {q.status !== 'Withdrawn' && <button className="ch-btn ghost sm" onClick={() => { setChatting(q); }}><i className="ri-chat-3-line" /> Chat</button>}
                       {q.status === 'Accepted' && <span className="ch-muted">See bookings</span>}
                     </div></td>
@@ -208,7 +208,10 @@ const CharterCompany: React.FC = () => {
 const QuoteModal: React.FC<{ q: CharterQuotation; onClose: () => void; onDone: () => void }> = ({ q, onClose, onDone }) => {
   const alert = useAlert();
   const { config } = useCharterConfig();
-  const [f, setF] = useState({ daily: String(q.costs.dailyRate), mob: String(q.costs.mobilizationCost), demob: String(q.costs.demobilizationCost), days: '7', notes: '' });
+  // A counter-offer fills the form, so sending it unchanged means agreeing to the client's price.
+  const offer = q.counterOffer;
+  const start = offer?.costs ?? q.costs;
+  const [f, setF] = useState({ daily: String(start.dailyRate), mob: String(start.mobilizationCost), demob: String(start.demobilizationCost), days: '7', notes: '' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const set = (k: keyof typeof f, v: string) => { setF((p) => ({ ...p, [k]: v })); };
@@ -216,13 +219,14 @@ const QuoteModal: React.FC<{ q: CharterQuotation; onClose: () => void; onDone: (
   const rental = Number(f.daily || 0) * q.costs.durationDays;
   const total = rental + Number(f.mob || 0) + Number(f.demob || 0);
   const cur = q.costs.currency || config?.currency || '';
+  const agree = !!offer && Math.abs(total - offer.costs.estimatedTotalCost) < 0.005;
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true); setError(null);
     try {
       await companyApi.submitQuotation(q.id, { dailyRate: Number(f.daily), mobilizationCost: Number(f.mob || 0), demobilizationCost: Number(f.demob || 0), validityDays: Number(f.days), notes: f.notes.trim() || undefined });
-      alert.success('Quotation sent to the client.');
+      alert.success(agree ? 'You agreed to the offer. The client can now accept and book.' : 'Quotation sent to the client.');
       onDone();
     } catch (err) { setError(formatApiError(err)); } finally { setBusy(false); }
   };
@@ -230,7 +234,14 @@ const QuoteModal: React.FC<{ q: CharterQuotation; onClose: () => void; onDone: (
   return (
     <Modal title={`Quote ${q.requestReference}`} onClose={onClose} footer={<>
       <button className="ch-btn ghost" onClick={onClose}>Cancel</button>
-      <button type="submit" form="quote-form" className="ch-btn primary" disabled={busy}>{busy ? 'Sending…' : 'Send quotation'}</button></>}>
+      <button type="submit" form="quote-form" className="ch-btn primary" disabled={busy}>{busy ? 'Sending…' : agree ? 'Agree to this price' : 'Send quotation'}</button></>}>
+      {offer && (
+        <div className="ch-note" style={{ marginBottom: 16 }}>
+          <strong>Counter-offer: {money(offer.costs.estimatedTotalCost, cur)}</strong> (your quotation was {money(q.costs.estimatedTotalCost, cur)}).
+          {offer.notes && <p style={{ margin: '6px 0 0', whiteSpace: 'pre-wrap' }}>{offer.notes}</p>}
+          <p style={{ margin: '6px 0 0' }}>The form below has the client&apos;s prices. Send them as they are to agree, or change them to quote again.</p>
+        </div>
+      )}
       <div className="ch-panel" style={{ boxShadow: 'none', marginBottom: 16 }}>
         <h3>Client requirements</h3>
         <dl className="ch-facts">

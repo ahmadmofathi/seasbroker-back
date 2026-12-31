@@ -1,5 +1,6 @@
 import { countryName } from '../../data/countries';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { adminCharterApi } from '../../api/charter';
 import type { CharterBooking, CharterCompany, CharterRequest, CharterVessel } from '../../api/charter';
 import AdminModal from '../../component/admin/AdminModal';
@@ -31,6 +32,14 @@ function Pager({ page, pages, set }: { page: number; pages: number; set: (p: num
 
 const AdminCharter: React.FC = () => {
   const [tab, setTab] = useState<Tab>('overview');
+  // Notifications link here with ?tab=; it is used once and removed.
+  const [params, setParams] = useSearchParams();
+  useEffect(() => {
+    const to = TABS.find(([k]) => k === params.get('tab'));
+    if (!to) return;
+    setTab(to[0]);
+    setParams({}, { replace: true });
+  }, [params, setParams]);
   return (
     <>
       <div className="ach-tabs" role="tablist">
@@ -164,11 +173,11 @@ function Quotations() {
       <div className="admin-panel-body no-pad">
         {loading ? <Loading /> : error ? <Err m={error} retry={() => void reload()} /> : !data?.items.length ? <Empty t="No quotations" /> : (
           <div className="admin-table-wrap"><table className="admin-table">
-            <thead><tr><th>Request</th><th>Company</th><th>Vessel</th><th>Rate/day</th><th>Mob.</th><th>Demob.</th><th>Total</th><th>Valid until</th><th>Status</th></tr></thead>
+            <thead><tr><th>Request</th><th>Company</th><th>Vessel</th><th>Rate/day</th><th>Mob.</th><th>Demob.</th><th>Total</th><th>Client&apos;s offer</th><th>Valid until</th><th>Status</th></tr></thead>
             <tbody>{data.items.map((q) => (
               <tr key={q.id}><td><strong>{q.requestReference}</strong></td><td>{q.companyName}</td><td>{q.vessel?.name}</td>
                 <td>{money(q.costs.dailyRate, q.costs.currency)}</td><td>{money(q.costs.mobilizationCost, q.costs.currency)}</td><td>{money(q.costs.demobilizationCost, q.costs.currency)}</td>
-                <td><strong>{money(q.costs.estimatedTotalCost, q.costs.currency)}</strong></td><td>{q.status === 'Submitted' ? day(q.validUntil) : '—'}</td><td><StatusBadge status={q.status} /></td></tr>))}</tbody></table></div>)}
+                <td><strong>{money(q.costs.estimatedTotalCost, q.costs.currency)}</strong></td><td>{q.counterOffer ? <span title={q.counterOffer.notes ?? undefined}>{money(q.counterOffer.costs.estimatedTotalCost, q.costs.currency)}{q.counterOffer.pending && ' (waiting for reply)'}</span> : '—'}</td><td>{q.status === 'Submitted' ? day(q.validUntil) : '—'}</td><td><StatusBadge status={q.status} /></td></tr>))}</tbody></table></div>)}
       </div>
       {data && <Pager page={data.page} pages={data.totalPages} set={setPage} />}
     </div>

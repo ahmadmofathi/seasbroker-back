@@ -225,6 +225,52 @@ public class CharterQuotationAndBookingTests
     }
 
     [Fact]
+    public async Task CounterOffer_GoesBackToTheCompany_AndTheAgreedPriceIsBooked()
+    {
+        using var w = new TestWorld();
+        var s = await Matched(w);
+        var q = await Submit(s, (await Request(s)).Id, rate: 900);
+        var offer = new CounterOfferRequest { DailyRate = 800, MobilizationCost = 100, DemobilizationCost = 50, Notes = " best price " };
+
+        var countered = await w.Quotations.CounterAsync(s.Client, q.Id, offer, Ct);
+
+        Assert.Equal(CharterQuotationStatus.Requested, countered.Status);
+        Assert.Equal(9150m, countered.Costs.EstimatedTotalCost); // the company's own quotation is untouched
+        Assert.Equal(8150m, countered.CounterOffer!.Costs.EstimatedTotalCost);
+        Assert.Equal("best price", countered.CounterOffer.Notes);
+        Assert.True(countered.CounterOffer.Pending);
+        Assert.Equal(CharterRequestStatus.QuotationRequested, w.Db.CharterRequests.Single().Status);
+        Assert.Equal("counter-offer", w.Notifier.Events[^1]);
+
+        // It is the company's turn: the client can neither book nor counter again until it answers.
+        await Assert.ThrowsAsync<CharterException>(() => w.Quotations.AcceptAsync(s.Client, q.Id, Ct));
+        await Assert.ThrowsAsync<CharterException>(() => w.Quotations.CounterAsync(s.Client, q.Id, offer, Ct));
+
+        var agreed = await Submit(s, q.Id, rate: 800);
+        Assert.False(agreed.CounterOffer!.Pending);
+        Assert.Equal(8150m, (await w.Quotations.AcceptAsync(s.Client, q.Id, Ct)).EstimatedTotalCost);
+    }
+
+    [Fact]
+    public async Task CounterOffer_IsOnlyForTheClientsOwnLiveQuotation_AtADifferentPrice()
+    {
+        using var w = new TestWorld();
+        var s = await Matched(w);
+        var id = (await Request(s)).Id;
+        CounterOfferRequest Offer(decimal rate) => new() { DailyRate = rate, MobilizationCost = 100, DemobilizationCost = 50 };
+
+        await Assert.ThrowsAsync<CharterException>(() => w.Quotations.CounterAsync(s.Client, id, Offer(800), Ct)); // not quoted yet
+        await Submit(s, id, rate: 900);
+        await Assert.ThrowsAsync<CharterException>(() => w.Quotations.CounterAsync(Guid.NewGuid(), id, Offer(800), Ct)); // someone else's
+        await Assert.ThrowsAsync<CharterException>(() => w.Quotations.CounterAsync(s.Client, id, Offer(0), Ct));
+        await Assert.ThrowsAsync<CharterException>(() => w.Quotations.CounterAsync(s.Client, id, Offer(900), Ct)); // same price
+        w.Db.CharterQuotations.Single().ValidUntil = DateTime.UtcNow.AddMinutes(-1);
+        w.Db.SaveChanges();
+        await Assert.ThrowsAsync<CharterException>(() => w.Quotations.CounterAsync(s.Client, id, Offer(800), Ct)); // expired
+        Assert.DoesNotContain("counter-offer", w.Notifier.Events);
+    }
+
+    [Fact]
     public async Task ExpiredQuotation_CannotBeAccepted_AndReadsAsExpired()
     {
         using var w = new TestWorld();

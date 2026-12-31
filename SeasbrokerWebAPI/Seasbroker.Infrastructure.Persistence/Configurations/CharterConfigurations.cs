@@ -99,6 +99,11 @@ public class CharterQuotationConfiguration : IEntityTypeConfiguration<CharterQuo
         builder.Property(q => q.MobilizationCost).HasPrecision(18, 2);
         builder.Property(q => q.DemobilizationCost).HasPrecision(18, 2);
         builder.Property(q => q.EstimatedTotalCost).HasPrecision(18, 2);
+        builder.Property(q => q.CounterDailyRate).HasPrecision(18, 2);
+        builder.Property(q => q.CounterMobilizationCost).HasPrecision(18, 2);
+        builder.Property(q => q.CounterDemobilizationCost).HasPrecision(18, 2);
+        builder.Property(q => q.CounterTotalCost).HasPrecision(18, 2);
+        builder.Property(q => q.CounterNotes).HasMaxLength(2000);
         builder.HasIndex(q => q.CharterRequestId).HasDatabaseName("IX_charter_quotations_RequestId");
         builder.HasIndex(q => q.CompanyId).HasDatabaseName("IX_charter_quotations_CompanyId");
         builder.HasIndex(q => q.Status).HasDatabaseName("IX_charter_quotations_Status");

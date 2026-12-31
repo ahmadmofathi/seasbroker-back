@@ -34,6 +34,22 @@ public class CharterQuotation : AuditableEntity
 
     public string? Notes { get; set; }
 
+    /// <summary>
+    /// The client's latest counter-offer. While the status is Requested it waits for the company; after the
+    /// company quotes again it stays as a record of what the client asked for.
+    /// </summary>
+    public decimal? CounterDailyRate { get; set; }
+
+    public decimal? CounterMobilizationCost { get; set; }
+
+    public decimal? CounterDemobilizationCost { get; set; }
+
+    public decimal? CounterTotalCost { get; set; }
+
+    public string? CounterNotes { get; set; }
+
+    public DateTime? CounteredAt { get; set; }
+
     public DateTime? SubmittedAt { get; set; }
 
     public DateTime? RespondedAt { get; set; }

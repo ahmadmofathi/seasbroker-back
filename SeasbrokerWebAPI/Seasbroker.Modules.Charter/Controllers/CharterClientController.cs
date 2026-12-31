@@ -91,6 +91,11 @@ public class CharterClientController : ControllerBase
     public async Task<ActionResult<CharterQuotationDto>> Reject(Guid id, [FromBody] ReasonRequest? body, CancellationToken ct) =>
         Ok(await _quotations.RejectAsync(_user.RequireUserId(), id, body?.Reason, ct));
 
+    /// <summary>Answers a quotation with the client's own price; the owner and the administrators are notified.</summary>
+    [HttpPost("quotations/{id:guid}/counter")]
+    public async Task<ActionResult<CharterQuotationDto>> Counter(Guid id, [FromBody] CounterOfferRequest body, CancellationToken ct) =>
+        Ok(await _quotations.CounterAsync(_user.RequireUserId(), id, body, ct));
+
     [HttpGet("bookings")]
     public async Task<ActionResult<PagedResult<CharterBookingDto>>> Bookings(
         [FromQuery] string? status, [FromQuery] int page = 1, [FromQuery] int perPage = 20, CancellationToken ct = default) =>

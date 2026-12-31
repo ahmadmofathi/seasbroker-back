@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { clientApi } from '../../api/charter';
 import type { CharterQuotation } from '../../api/charter';
+import CounterOfferModal from '../../component/Charter/CounterOfferModal';
 import ChatPanel from '../../component/Charter/ChatPanel';
 import { CostTable, Empty, ErrorBox, Loading, MatchCard, StatusBadge, day, dateTime, lastDay, money, useLoad, tonsPart } from '../../component/Charter/ui';
 import { useAlert } from '../../context/AlertContext';
@@ -17,6 +18,7 @@ const CharterRequestDetail: React.FC = () => {
   const navigate = useNavigate();
   const [busy, setBusy] = useState<string | null>(null);
   const [chatOpen, setChatOpen] = useState<string | null>(null);
+  const [countering, setCountering] = useState<CharterQuotation | null>(null);
 
   const req = useLoad(() => clientApi.request(id), [id]);
   const quotes = useLoad(() => clientApi.quotations(id), [id]);
@@ -163,10 +165,17 @@ const CharterRequestDetail: React.FC = () => {
                 </div>
                 {cheapest !== null && live && q.costs.estimatedTotalCost === cheapest && <p className="ch-badge green" style={{ margin: '8px 0 0' }}>Lowest total</p>}
                 <div style={{ margin: '14px 0' }}>
-                  {q.status === 'Requested'
+                  {q.status === 'Requested' && q.counterOffer
+                    ? <>
+                        <div className="ch-note">You offered <strong>{money(q.counterOffer.costs.estimatedTotalCost, q.counterOffer.costs.currency)}</strong>. Waiting for the company to reply.</div>
+                        <p className="ch-muted" style={{ margin: '12px 0 6px' }}>Company&apos;s last quotation:</p>
+                        <CostTable costs={q.costs} />
+                      </>
+                    : q.status === 'Requested'
                     ? <p className="ch-muted">Waiting for the company to quote. Indicative total {money(q.costs.estimatedTotalCost, q.costs.currency)}.</p>
                     : <CostTable costs={q.costs} />}
                 </div>
+                {live && q.counterOffer && <p className="ch-muted">{q.counterOffer.costs.estimatedTotalCost === q.costs.estimatedTotalCost ? 'The company agreed to your offer.' : `You had offered ${money(q.counterOffer.costs.estimatedTotalCost, q.costs.currency)}.`}</p>}
                 {q.validUntil && live && <p className="ch-muted">Valid until {dateTime(q.validUntil)}</p>}
                 {q.notes && <p className="ch-muted" style={{ whiteSpace: 'pre-wrap', marginTop: 6 }}>{q.notes}</p>}
                 {q.status !== 'Withdrawn' && (
@@ -180,6 +189,7 @@ const CharterRequestDetail: React.FC = () => {
                 {live && open && (
                   <div className="ch-card-actions" style={{ marginTop: 14 }}>
                     <button className="ch-btn primary" disabled={busy !== null} onClick={() => void accept(q)}>{busy === q.id ? 'Working…' : 'Accept'}</button>
+                    <button className="ch-btn ghost" disabled={busy !== null} onClick={() => { setCountering(q); }}>Counter-offer</button>
                     <button className="ch-btn danger" disabled={busy !== null} onClick={() => void reject(q)}>Reject</button>
                   </div>
                 )}
@@ -188,6 +198,7 @@ const CharterRequestDetail: React.FC = () => {
           })}
         </div>
       </div>
+      {countering && <CounterOfferModal q={countering} onClose={() => { setCountering(null); }} onDone={() => { setCountering(null); void reloadAll(); }} />}
     </section>
   );
 };
