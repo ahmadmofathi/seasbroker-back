@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { clientApi, companyApi } from '../../api/charter';
 import { useCharterConfig } from '../../component/Charter/SearchPanel';
-import { CostTable, ErrorBox, Loading, Modal, StatusBadge, VesselImage, dateTime, day, lastDay, money, useLoad } from '../../component/Charter/ui';
+import { CostTable, ErrorBox, Loading, Modal, StatusBadge, VesselImage, dateTime, day, lastDay, money, useLoad, tonsPart } from '../../component/Charter/ui';
 import { useAlert } from '../../context/AlertContext';
 import { formatApiError } from '../../utils/formatApiError';
 
@@ -72,7 +72,7 @@ const CharterBookingDetail: React.FC<{ as: 'client' | 'company' }> = ({ as }) =>
             <h3>Charter</h3>
             <dl className="ch-facts">
               <div><dt>Vessel</dt><dd>{b.vessel?.name}</dd></div>
-              <div><dt>Type · capacity</dt><dd>{b.vessel?.vesselType} · {b.vessel?.capacity.toLocaleString()} t</dd></div>
+              <div><dt>Type · capacity</dt><dd>{b.vessel?.vesselType}{tonsPart(b.vessel?.capacity)}</dd></div>
               <div><dt>Company</dt><dd>{b.companyName}</dd></div>
               <div><dt>Client</dt><dd>{b.clientName ?? '—'}</dd></div>
               <div><dt>Start</dt><dd>{day(b.startDate)}</dd></div>

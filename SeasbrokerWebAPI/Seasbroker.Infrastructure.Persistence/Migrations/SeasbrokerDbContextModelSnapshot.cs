@@ -579,7 +579,7 @@ namespace Seasbroker.Infrastructure.Persistence.Migrations
 
                     b.ToTable("charter_requests", null, t =>
                         {
-                            t.HasCheckConstraint("CK_charter_requests_Capacity", "[RequiredCapacity] > 0");
+                            t.HasCheckConstraint("CK_charter_requests_Capacity", "[RequiredCapacity] >= 0");
 
                             t.HasCheckConstraint("CK_charter_requests_Duration", "[DurationDays] > 0");
                         });
@@ -1805,7 +1805,7 @@ namespace Seasbroker.Infrastructure.Persistence.Migrations
 
                     b.ToTable("vessels", null, t =>
                         {
-                            t.HasCheckConstraint("CK_vessels_Dwt", "[Dwt] > 0");
+                            t.HasCheckConstraint("CK_vessels_Dwt", "[Dwt] >= 0");
                         });
                 });
 

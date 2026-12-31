@@ -52,9 +52,11 @@ public class CharterVesselService : ICharterVesselService
     private readonly SeasbrokerDbContext _db;
     private readonly ICharterSettings _settings;
     private readonly IFileStorageService _storage;
+    private readonly ICharterNotifier _notifier;
 
-    public CharterVesselService(SeasbrokerDbContext db, ICharterSettings settings, IFileStorageService storage)
+    public CharterVesselService(SeasbrokerDbContext db, ICharterSettings settings, IFileStorageService storage, ICharterNotifier notifier)
     {
+        _notifier = notifier;
         _db = db;
         _settings = settings;
         _storage = storage;
@@ -95,7 +97,10 @@ public class CharterVesselService : ICharterVesselService
             foreach (var key in s.Specs.Keys.Where(known.Contains))
             {
                 var needle = $"\"{key}\":";
-                query = query.Where(v => v.SpecsJson != null && v.SpecsJson.Contains(needle));
+                // Older tugs may only have kW on file, which reads as hp.
+                query = key == "powerHp"
+                    ? query.Where(v => v.SpecsJson != null && (v.SpecsJson.Contains(needle) || v.SpecsJson.Contains("\"powerKw\":")))
+                    : query.Where(v => v.SpecsJson != null && v.SpecsJson.Contains(needle));
             }
             if (s.Specs.Keys.Any(k => !known.Contains(k))) query = query.Where(v => false);
             var all = (await query.OrderBy(v => v.Name).ToListAsync(ct))
@@ -204,7 +209,7 @@ public class CharterVesselService : ICharterVesselService
         Apply(vessel, r);
         if (r.CurrentPort?.Trim() is { Length: > 0 } port) vessel.CurrentPort = port;
         else if (vessel.OperatingArea is not null && string.IsNullOrWhiteSpace(vessel.CurrentPort)) vessel.CurrentPort = vessel.OperatingArea;
-        await _db.SaveChangesAsync(ct);
+        await SaveEditAsync(vessel, ListingChanged(vessel), ct);
         return (await MapAsync([vessel], null, null, ct))[0];
     }
 
@@ -243,17 +248,38 @@ public class CharterVesselService : ICharterVesselService
             ContentType = file.ContentType.ToLowerInvariant(),
             SortOrder = existing,
         });
-        await _db.SaveChangesAsync(ct);
+        await SaveEditAsync(vessel, true, ct);
         return (await MapAsync([vessel], null, null, ct))[0];
     }
 
     public async Task RemoveImageAsync(Company company, Guid id, Guid imageId, CancellationToken ct)
     {
-        await GetOwnedAsync(company, id, ct);
+        var vessel = await GetOwnedAsync(company, id, ct);
         var image = await _db.VesselImages.FirstOrDefaultAsync(i => i.Id == imageId && i.VesselId == id, ct)
                     ?? throw CharterException.NotFound("The image");
         _db.VesselImages.Remove(image);
+        await SaveEditAsync(vessel, true, ct);
+    }
+
+    /// <summary>
+    /// Saves an owner's edit. When the listing itself changed, a vessel that was already reviewed goes back
+    /// to Pending and the administrators are told, so nothing unreviewed is ever public.
+    /// </summary>
+    private async Task SaveEditAsync(Vessel vessel, bool listingChanged, CancellationToken ct)
+    {
+        var needsReview = listingChanged && vessel.ApprovalStatus != ApprovalState.Pending;
+        if (needsReview) vessel.ApprovalStatus = ApprovalState.Pending;
         await _db.SaveChangesAsync(ct);
+        if (needsReview) await _notifier.VesselEditedAsync(vessel, ct);
+    }
+
+    /// <summary>Availability and current port are day-to-day updates; any other change needs a review. Blank and missing are the same.</summary>
+    private bool ListingChanged(Vessel vessel)
+    {
+        static object? Norm(object? v) => v is string s && s.Length == 0 ? null : v;
+        return _db.Entry(vessel).Properties.Any(p =>
+            p.Metadata.Name is not (nameof(Vessel.Status) or nameof(Vessel.CurrentPort) or nameof(Vessel.Updated))
+            && !Equals(Norm(p.OriginalValue), Norm(p.CurrentValue)));
     }
 
     public async Task<(Stream Stream, string ContentType)> OpenImageAsync(Guid vesselId, Guid imageId, CancellationToken ct)
@@ -451,7 +477,7 @@ public class CharterVesselService : ICharterVesselService
                 YearBuilt = v.YearBuilt,
                 ClassSociety = v.ClassSociety,
                 CrewCount = v.CrewCount,
-                Specs = CharterSpecs.Parse(v.SpecsJson),
+                Specs = CharterSpecs.ForVessel(v.VesselType, v.SpecsJson),
                 Documents = docs[v.Id].Select(d => new VesselDocumentDto
                 {
                     Id = d.Id,
@@ -530,8 +556,10 @@ public class CharterVesselService : ICharterVesselService
         if (r.CrewCount is < 0) errors.Add("Number of crew cannot be negative.");
         if (r.ClassSociety is { Length: > 100 }) errors.Add("Classification society is too long.");
 
-        if (isCreate && r.Capacity is null) errors.Add("Capacity is required.");
-        if (r.Capacity is <= 0) errors.Add("Capacity must be greater than zero.");
+        // Optional: 0 means not specified (a tug is chosen by bollard pull, not tonnage).
+        if (r.Capacity is < 0) errors.Add("Capacity cannot be negative.");
+        if (!string.IsNullOrWhiteSpace(r.ImoNumber) && !System.Text.RegularExpressions.Regex.IsMatch(r.ImoNumber.Trim(), "^[0-9]{7}$"))
+            errors.Add("IMO number must be exactly 7 digits.");
 
         if (isCreate && string.IsNullOrWhiteSpace(r.OperatingArea)) errors.Add("Operating area is required.");
         if (!string.IsNullOrWhiteSpace(r.OperatingArea))

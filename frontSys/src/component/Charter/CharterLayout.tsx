@@ -8,7 +8,7 @@ import NotificationBell from './NotificationBell';
 import JourneyBar from './JourneyBar';
 import TrialBanner from '../Common/TrialBanner';
 
-/** Own header per the charter design: Home, Companies, Requests, Reports and the Get a Quote CTA. */
+/** Own header per the charter design: Home, Companies, Requests and Reports. */
 const CharterLayout: React.FC = () => {
   const [open, setOpen] = useState(false);
   const { user, hasRole, logout } = useCharterAuth();
@@ -22,7 +22,6 @@ const CharterLayout: React.FC = () => {
 
   // Only show what this account may actually use: clients request, companies manage a fleet, admins see reports.
   const isClient = hasRole('Client');
-  const canRequest = !user || isClient;
   const link = ({ isActive }: { isActive: boolean }) => (isActive ? 'active' : undefined);
 
   return (
@@ -60,7 +59,6 @@ const CharterLayout: React.FC = () => {
                 <Link to="/charter/signup" className="ch-btn ghost sm" onClick={close} title="Find a vessel for a job, or list the vessels you own">Register</Link>
               </>
             )}
-            {canRequest && <Link to="/charter/request/new" className="ch-btn primary sm" onClick={close}>Get a Quote</Link>}
           </div>
         </div>
       </header>

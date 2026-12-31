@@ -35,9 +35,6 @@ const TopHeader: React.FC = () => {
                 <li className="mr-20">
                   <Link to="/contact">24/7 Customer Service</Link>
                 </li>
-                <li className="mr-20">
-                  <Link to="/track_ship">Track Your Service</Link>
-                </li>
               </ul>
             </div>
           </div>

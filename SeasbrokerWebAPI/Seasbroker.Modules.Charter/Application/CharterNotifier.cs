@@ -21,6 +21,7 @@ public interface ICharterNotifier
     Task RequestStatusChangedAsync(CharterRequest request, CancellationToken ct);
     Task CompanyReviewedAsync(Company company, CancellationToken ct);
     Task VesselReviewedAsync(Vessel vessel, CancellationToken ct);
+    Task VesselEditedAsync(Vessel vessel, CancellationToken ct);
     Task ChatMessageAsync(CharterMessage message, CharterRequest request, Guid recipient, CancellationToken ct);
     Task DocumentExpiringAsync(VesselDocument document, Vessel vessel, Guid ownerUserId, CancellationToken ct);
 }
@@ -149,6 +150,12 @@ public class CharterNotifier : ICharterNotifier
             NotificationType.CharterApprovalChanged, ok ? "Vessel approved" : "Vessel rejected",
             ok ? $"{v.Name} is approved and now listed." : $"{v.Name} was not approved.", new { vesselId = v.Id }, ct);
     }
+
+    /// <summary>An owner changed a reviewed vessel, so it waits for approval again.</summary>
+    public async Task VesselEditedAsync(Vessel v, CancellationToken ct) =>
+        await SendAsync(await _recipients.ResolveSuperuserIdsAsync(ct), $"vessel-edited:{v.Id}:{DateTime.UtcNow.Ticks}",
+            NotificationType.CharterApprovalChanged, "Vessel edited, approval needed",
+            $"{v.Name} was edited by its owner and is hidden until you approve it.", new { vesselId = v.Id }, ct);
 
     public async Task ChatMessageAsync(CharterMessage m, CharterRequest r, Guid recipient, CancellationToken ct) =>
         await SendAsync([recipient], $"chat:{m.Id}", NotificationType.CharterChatMessage, "New message",

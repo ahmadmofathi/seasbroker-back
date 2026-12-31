@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { adminCharterApi } from '../../api/charter';
 import type { CharterBooking, CharterCompany, CharterRequest, CharterVessel } from '../../api/charter';
 import AdminModal from '../../component/admin/AdminModal';
-import { StatusBadge, day, humanize, money, useLoad } from '../../component/Charter/ui';
+import { StatusBadge, day, humanize, money, useLoad, tons } from '../../component/Charter/ui';
 import { useAlert } from '../../context/AlertContext';
 import { formatApiError } from '../../utils/formatApiError';
 import '../../assets/css/charter.css';
@@ -124,7 +124,7 @@ function Requests() {
             <thead><tr><th>Reference</th><th>Client</th><th>Area</th><th>Type</th><th>Capacity</th><th>Start · days</th><th>Quotes</th><th>Status</th><th /></tr></thead>
             <tbody>{data.items.map((r) => (
               <tr key={r.id}><td><strong>{r.referenceNumber}</strong></td><td>{r.clientName ?? r.clientEmail}</td><td>{r.area}</td><td>{r.vesselType}</td>
-                <td>{r.requiredCapacity.toLocaleString()} t</td><td>{day(r.startDate)} · {r.durationDays}</td><td>{r.quotationCount}</td>
+                <td>{tons(r.requiredCapacity, 'Any')}</td><td>{day(r.startDate)} · {r.durationDays}</td><td>{r.quotationCount}</td>
                 <td><StatusBadge status={r.status} /></td>
                 <td><button className="admin-btn-sm outline" onClick={() => void view(r.id)}>Details</button></td></tr>))}</tbody></table></div>)}
       </div>
@@ -138,7 +138,7 @@ function Requests() {
           {!['Cancelled', 'Completed', 'Rejected', 'Draft'].includes(open.status) && <button className="admin-btn-sm danger" onClick={() => void act(() => adminCharterApi.setRequestStatus(open.id, 'Cancelled'), 'Request cancelled.')}>Cancel</button>}
         </>}>
           <p><StatusBadge status={open.status} /> · {open.clientName} ({open.clientEmail})</p>
-          <p>{open.vesselType} in <strong>{open.area}</strong>, {open.requiredCapacity.toLocaleString()} t, {day(open.startDate)} for {open.durationDays} days.</p>
+          <p>{open.vesselType} in <strong>{open.area}</strong>, {tons(open.requiredCapacity, 'any tonnage')}, {day(open.startDate)} for {open.durationDays} days.</p>
           {open.additionalRequirements && <p style={{ whiteSpace: 'pre-wrap' }}>{open.additionalRequirements}</p>}
           <h4 style={{ margin: '14px 0 6px' }}>Matching results</h4>
           {!open.matches?.length ? <Empty t="No matches stored" /> : open.matches.map((m) => (
@@ -237,7 +237,7 @@ function Vessels() {
             <thead><tr><th>Vessel</th><th>Company</th><th>Type</th><th>Capacity</th><th>Area</th><th>Rate/day</th><th>Availability today</th><th>Approval</th><th /></tr></thead>
             <tbody>{data.items.map((v: CharterVessel) => (
               <tr key={v.id}><td><strong>{v.name}</strong><br /><small>{v.imoNumber ?? 'No IMO'}</small></td><td>{v.companyName}</td><td>{v.vesselType}</td>
-                <td>{v.capacity.toLocaleString()} t</td><td>{v.operatingArea}</td><td>{money(v.dailyRate, v.currency)}</td>
+                <td>{tons(v.capacity, '—')}</td><td>{v.operatingArea}</td><td>{money(v.dailyRate, v.currency)}</td>
                 <td><StatusBadge status={v.availabilityStatus} /></td><td><StatusBadge status={v.approvalStatus} /></td>
                 <td><div className="admin-actions-cell">
                   {v.approvalStatus !== 'Approved' && <button className="admin-btn-sm success" onClick={() => void act(() => adminCharterApi.approveVessel(v.id), 'Vessel approved.')}>Approve</button>}

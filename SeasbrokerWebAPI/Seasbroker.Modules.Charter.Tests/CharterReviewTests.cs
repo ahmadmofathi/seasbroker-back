@@ -84,6 +84,11 @@ public class CharterReviewTests
 
         Assert.DoesNotContain("nonsense", w.Db.Vessels.Single(v => v.Id == tug.Id).SpecsJson!);
 
+        // Owner edits wait for approval before they are public again.
+        Assert.Empty((await w.Vessels.SearchPublicAsync(new VesselSearch(null, null, null, null, null, null, null, 1, 20), Ct)).Items);
+        foreach (var v in w.Db.Vessels) v.ApprovalStatus = ApprovalState.Approved;
+        w.Db.SaveChanges();
+
         var found = await w.Vessels.SearchPublicAsync(new VesselSearch(null, null, null, null, null, null, null, 1, 20, null,
             new Dictionary<string, string> { ["bollardPull"] = "50" }), Ct);
         Assert.Equal("Strong Tug", found.Items.Single().Name);

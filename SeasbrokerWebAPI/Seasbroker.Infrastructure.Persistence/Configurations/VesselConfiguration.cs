@@ -10,7 +10,7 @@ public class VesselConfiguration : IEntityTypeConfiguration<Vessel>
     {
         builder.ToTable("vessels", tableBuilder =>
         {
-            tableBuilder.HasCheckConstraint("CK_vessels_Dwt", "[Dwt] > 0");
+            tableBuilder.HasCheckConstraint("CK_vessels_Dwt", "[Dwt] >= 0");
         });
 
         builder.HasKey(v => v.Id);

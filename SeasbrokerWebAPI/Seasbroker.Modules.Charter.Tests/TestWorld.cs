@@ -25,6 +25,7 @@ public sealed class RecordingNotifier : ICharterNotifier
     public Task RequestStatusChangedAsync(CharterRequest request, CancellationToken ct) => Add("request-status");
     public Task CompanyReviewedAsync(Company company, CancellationToken ct) => Add("company-reviewed");
     public Task VesselReviewedAsync(Vessel vessel, CancellationToken ct) => Add("vessel-reviewed");
+    public Task VesselEditedAsync(Vessel vessel, CancellationToken ct) => Add("vessel-edited");
     public Task ChatMessageAsync(CharterMessage message, CharterRequest request, Guid recipient, CancellationToken ct) => Add("chat");
     public Task DocumentExpiringAsync(VesselDocument document, Vessel vessel, Guid ownerUserId, CancellationToken ct) => Add("document-expiring");
 
@@ -57,7 +58,7 @@ public sealed class TestWorld : IDisposable
             .Options;
         Db = new SeasbrokerDbContext(options);
         Settings = new CharterSettings(Db);
-        Vessels = new CharterVesselService(Db, Settings, null!);
+        Vessels = new CharterVesselService(Db, Settings, null!, Notifier);
         Matching = new CharterMatchingService(Db, Settings, Vessels);
         Mapper = new CharterMapper(Db, Vessels);
         Requests = new CharterRequestService(Db, Settings, Matching, Vessels, Notifier);

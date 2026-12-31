@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { clientApi } from '../../api/charter';
 import type { CharterQuotation } from '../../api/charter';
 import ChatPanel from '../../component/Charter/ChatPanel';
-import { CostTable, Empty, ErrorBox, Loading, MatchCard, StatusBadge, day, dateTime, lastDay, money, useLoad } from '../../component/Charter/ui';
+import { CostTable, Empty, ErrorBox, Loading, MatchCard, StatusBadge, day, dateTime, lastDay, money, useLoad, tonsPart } from '../../component/Charter/ui';
 import { useAlert } from '../../context/AlertContext';
 import { formatApiError } from '../../utils/formatApiError';
 
@@ -94,11 +94,17 @@ const CharterRequestDetail: React.FC = () => {
           <div>
             <p className="ch-eyebrow">Charter request</p>
             <h2>{r.referenceNumber} <StatusBadge status={r.status} /></h2>
-            <p>{r.vesselType === 'Any' ? 'Any vessel' : r.vesselType} · {r.area} · {r.requiredCapacity.toLocaleString()} t · {day(r.startDate)} – {lastDay(r.endDate)} ({r.durationDays} days)</p>
+            <p>{r.vesselType === 'Any' ? 'Any vessel' : r.vesselType} · {r.area}{tonsPart(r.requiredCapacity)} · {day(r.startDate)} – {lastDay(r.endDate)} ({r.durationDays} days)</p>
           </div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             {(r.status === 'UnderReview' || r.status === 'Matched') && (
               <button className="ch-btn ghost" disabled={busy !== null} onClick={() => void run('rematch', () => clientApi.rematch(r.id), 'Matching refreshed.')}><i className="ri-refresh-line" /> Re-run matching</button>
+            )}
+            {r.status !== 'Draft' && (
+              <Link className="ch-btn ghost" to="/charter/request/new" title="Start a new request with the same details and pick another vessel type"
+                state={{ criteria: { area: r.area, vesselType: r.vesselType, durationDays: r.durationDays, requiredCapacity: r.requiredCapacity, startDate: r.startDate.slice(0, 10) } }}>
+                <i className="ri-swap-line" /> Try another vessel type
+              </Link>
             )}
             {!['Cancelled', 'Completed', 'Rejected', 'Accepted'].includes(r.status) && (
               <button className="ch-btn danger" disabled={busy !== null} onClick={() => void cancel()}>Cancel request</button>

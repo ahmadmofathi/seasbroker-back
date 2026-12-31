@@ -1,5 +1,3 @@
-import { Link } from 'react-router';
-
 const Banner: React.FC = () => {
   return (
     <>
@@ -13,7 +11,6 @@ const Banner: React.FC = () => {
                     <div className="banner-text-two">
                       <h1>Reliable Shipping, Every Time</h1>
                       <p>Streamlining international trade with efficient and reliable logistics. Let us handle the complexities while you focus on your business.</p>
-                      <Link className="btn btn-theme" to="/register">Get A Quote</Link>
                     </div>
                   </div>
                 </div>

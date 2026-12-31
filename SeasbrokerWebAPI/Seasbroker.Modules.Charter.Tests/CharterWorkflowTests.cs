@@ -27,8 +27,7 @@ public class CharterRequestTests
     [InlineData("Red Sea", "Submarine", 10, 500)]       // unknown type
     [InlineData("Red Sea", "Supply Boat", 0, 500)]      // duration
     [InlineData("Red Sea", "Supply Boat", 366, 500)]
-    [InlineData("Red Sea", "Supply Boat", 10, 0)]       // capacity
-    [InlineData("Red Sea", "Supply Boat", 10, -5)]
+    [InlineData("Red Sea", "Supply Boat", 10, -5)]      // capacity (0 is fine: not specified)
     public async Task InvalidRequests_AreRejected(string area, string type, int days, double capacity)
     {
         using var w = new TestWorld();
@@ -595,7 +594,8 @@ public class CharterVesselManagementTests
     [Theory]
     [InlineData("Name", "")]
     [InlineData("VesselType", "Bulk")]
-    [InlineData("Capacity", "0")]
+    [InlineData("Capacity", "-1")]
+    [InlineData("ImoNumber", "120244")]
     [InlineData("OperatingArea", "Atlantis")]
     [InlineData("DailyRate", "0")]
     [InlineData("MobilizationCost", "-1")]
@@ -611,6 +611,7 @@ public class CharterVesselManagementTests
             case "Name": r.Name = value; break;
             case "VesselType": r.VesselType = value; break;
             case "Capacity": r.Capacity = double.Parse(value); break;
+            case "ImoNumber": r.ImoNumber = value; break;
             case "OperatingArea": r.OperatingArea = value; break;
             case "DailyRate": r.DailyRate = decimal.Parse(value); break;
             case "MobilizationCost": r.MobilizationCost = decimal.Parse(value); break;
@@ -620,6 +621,73 @@ public class CharterVesselManagementTests
 
         await Assert.ThrowsAsync<CharterException>(() => w.Vessels.CreateAsync(company, r, Ct));
         Assert.Empty(w.Db.Vessels);
+    }
+
+    [Fact]
+    public async Task EditingAReviewedVessel_NeedsApprovalAgain_EveryTime()
+    {
+        using var w = new TestWorld();
+        var company = w.AddCompany();
+        var id = (await w.Vessels.CreateAsync(company, Valid(), Ct)).Id;
+        var admin = new CharterAdminService(w.Db, w.Settings, w.Vessels, w.Notifier);
+
+        foreach (var rate in new[] { 1600m, 1700m })
+        {
+            await admin.SetVesselApprovalAsync(id, true, Ct);
+            var r = Valid();
+            r.DailyRate = rate;
+            Assert.Equal(ApprovalState.Pending, (await w.Vessels.UpdateAsync(company, id, r, Ct)).ApprovalStatus);
+            // Still pending: a second save does not notify the administrators again.
+            r.Notes = $"rate {rate}";
+            await w.Vessels.UpdateAsync(company, id, r, Ct);
+        }
+
+        Assert.Equal(["vessel-reviewed", "vessel-edited", "vessel-reviewed", "vessel-edited"], w.Notifier.Events);
+    }
+
+    [Fact]
+    public async Task AvailabilityPortOrUnchangedSave_KeepsApproval()
+    {
+        using var w = new TestWorld();
+        var company = w.AddCompany();
+        var id = (await w.Vessels.CreateAsync(company, Valid(), Ct)).Id;
+        await new CharterAdminService(w.Db, w.Settings, w.Vessels, w.Notifier).SetVesselApprovalAsync(id, true, Ct);
+
+        var r = Valid();
+        r.FlagCountry = "";
+        r.Notes = "";
+        r.Status = "Busy";
+        r.CurrentPort = "Suez";
+
+        Assert.Equal(ApprovalState.Approved, (await w.Vessels.UpdateAsync(company, id, r, Ct)).ApprovalStatus);
+        Assert.DoesNotContain("vessel-edited", w.Notifier.Events);
+    }
+
+    [Fact]
+    public async Task Tonnage_IsOptional_ForVesselsAndRequests()
+    {
+        using var w = new TestWorld();
+        var company = w.AddCompany();
+        var r = Valid();
+        r.Capacity = null;
+        var vessel = await w.Vessels.CreateAsync(company, r, Ct);
+        w.Db.Vessels.Single().ApprovalStatus = ApprovalState.Approved;
+        w.Db.SaveChanges();
+
+        var request = await w.Requests.CreateAsync(Guid.NewGuid(), w.NewRequest(type: "Tugboat", capacity: 0), Ct);
+
+        Assert.Equal(vessel.Id, Assert.Single(request.Matches!).Vessel!.Id);
+        // A client who does ask for a minimum is never offered a vessel with no tonnage on file.
+        Assert.Empty(await w.Matching.RankAsync("Red Sea", "Tugboat", 5, 100, TestWorld.Start, Ct));
+    }
+
+    [Fact]
+    public void TugWithOnlyKw_ShowsItsPowerInHp()
+    {
+        var specs = CharterSpecs.ForVessel("Tugboat", "{\"powerKw\":3600}");
+        Assert.Equal(4828, specs["powerHp"].GetDouble());
+        Assert.False(specs.ContainsKey("powerKw"));
+        Assert.True(CharterSpecs.ForVessel("Supply Boat", "{\"powerKw\":3600}").ContainsKey("powerKw"));
     }
 
     [Fact]

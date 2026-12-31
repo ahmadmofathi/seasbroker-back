@@ -68,16 +68,16 @@ const CharterRequestNew: React.FC = () => {
                 <option value="">Select area…</option>
                 {config?.areas.map((a) => <option key={a.name}>{a.name}</option>)}
               </select></label>
-            <label className="ch-field"><span>Vessel type *</span>
+            <label className="ch-field"><span>Vessel type</span>
               <select className="ch-input" value={c.vesselType} onChange={(e) => { set('vesselType', e.target.value); }}>
                 <option value="Any">Any</option>{config?.vesselTypes.map((t) => <option key={t}>{t}</option>)}
               </select></label>
             <label className="ch-field"><span>Required duration (days) *</span>
               <input className="ch-input" type="number" required min={1} max={365} step={1} value={c.durationDays || ''} onChange={(e) => { set('durationDays', Number(e.target.value)); }} />
               <small>Between 1 and 365 days.</small></label>
-            <label className="ch-field"><span>Required capacity / tonnage (t) *</span>
-              <input className="ch-input" type="number" required min={1} step="any" value={c.requiredCapacity || ''} onChange={(e) => { set('requiredCapacity', Number(e.target.value)); }} />
-              <small>Vessels below this capacity are never proposed.</small></label>
+            <label className="ch-field"><span>Required capacity / tonnage (t) (optional)</span>
+              <input className="ch-input" type="number" min={0} step="any" value={c.requiredCapacity || ''} onChange={(e) => { set('requiredCapacity', Number(e.target.value)); }} />
+              <small>Leave empty for any tonnage. Otherwise smaller vessels are not proposed.</small></label>
             <label className="ch-field"><span>Expected start date *</span>
               <input className="ch-input" type="date" required min={todayIso()} value={c.startDate} onChange={(e) => { set('startDate', e.target.value); }} /></label>
             <div />
@@ -90,7 +90,7 @@ const CharterRequestNew: React.FC = () => {
 
           <div style={{ display: 'flex', gap: 12, marginTop: 22, flexWrap: 'wrap' }}>
             <button type="submit" className="ch-btn primary lg" disabled={!isComplete(c) || busy !== null}>
-              {busy === 'submit' ? 'Submitting…' : 'Submit & find matches'}
+              {busy === 'submit' ? 'Submitting…' : 'Match'}
             </button>
             <button type="button" className="ch-btn ghost lg" disabled={!isComplete(c) || busy !== null} onClick={() => void send(false)}>
               {busy === 'draft' ? 'Saving…' : 'Save as draft'}

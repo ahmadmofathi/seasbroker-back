@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { companyApi, imageUrl, openDocument } from '../../api/charter';
-import type { CharterVessel, SaveVesselBody } from '../../api/charter';
+import type { CharterVessel, SaveVesselBody, SpecField } from '../../api/charter';
 import { useAlert } from '../../context/AlertContext';
 import { formatApiError } from '../../utils/formatApiError';
 import { useCharterConfig } from './SearchPanel';
@@ -11,13 +11,21 @@ interface Props { vessel: CharterVessel | null; onClose: () => void; onSaved: ()
 
 const toForm = (v: CharterVessel | null) => ({
   name: v?.name ?? '', imoNumber: v?.imoNumber ?? '', mmsi: v?.mmsi ?? '', vesselType: v?.vesselType ?? 'Supply Boat',
-  capacity: v ? String(v.capacity) : '', operatingArea: v?.operatingArea ?? '',
+  capacity: v?.capacity ? String(v.capacity) : '', operatingArea: v?.operatingArea ?? '',
   dailyRate: v?.dailyRate != null ? String(v.dailyRate) : '', mobilizationCost: v?.mobilizationCost ? String(v.mobilizationCost) : '',
   demobilizationCost: v?.demobilizationCost ? String(v.demobilizationCost) : '', status: v?.status ?? 'Available',
   flagCountry: v?.flagCountry ?? '', notes: v?.notes ?? '',
   currentPort: v?.currentPort ?? '', yearBuilt: v?.yearBuilt != null ? String(v.yearBuilt) : '',
-  classSociety: v?.classSociety ?? '', crewCount: v?.crewCount != null ? String(v.crewCount) : '',
+  classSociety: toSociety(v?.classSociety ?? ''), crewCount: v?.crewCount != null ? String(v.crewCount) : '',
 });
+
+const CLASS_SOCIETIES = [
+  'ABS (American Bureau of Shipping)', 'BV (Bureau Veritas)', 'CCS (China Classification Society)', 'CRS (Croatian Register of Shipping)', 'DNV',
+  'IRS (Indian Register of Shipping)', 'KR (Korean Register)', "LR (Lloyd's Register)", 'NK (ClassNK)', 'PRS (Polish Register of Shipping)',
+  'RINA', 'RS (Russian Maritime Register)', 'TL (Türk Loydu)', 'Other',
+];
+/** Short names typed before this was a list ("BV") select the matching entry; anything else stays as its own option. */
+const toSociety = (v: string) => CLASS_SOCIETIES.find((s) => s.split(' (')[0].toLowerCase() === v.trim().toLowerCase()) ?? v;
 
 type SpecValues = Record<string, string | number | boolean>;
 
@@ -38,6 +46,9 @@ const VesselFormModal: React.FC<Props> = ({ vessel, onClose, onSaved }) => {
   const windows = useLoad(() => (current ? companyApi.windows(current.id) : Promise.resolve([])), [current?.id]);
   const set = (k: keyof typeof f, v: string) => { setF((p) => ({ ...p, [k]: v })); };
 
+  // Text saved before a field became a list may not be one of its options; the owner picks again.
+  const known = (s: SpecField) => s.kind !== 'choice' || !!s.options?.includes(String(specs[s.key]));
+
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
@@ -47,16 +58,17 @@ const VesselFormModal: React.FC<Props> = ({ vessel, onClose, onSaved }) => {
       operatingArea: f.operatingArea, dailyRate: Number(f.dailyRate), mobilizationCost: Number(f.mobilizationCost || 0),
       demobilizationCost: Number(f.demobilizationCost || 0), status: f.status, flagCountry: f.flagCountry.trim(), notes: f.notes.trim(),
       currentPort: f.currentPort.trim() || undefined,
-      yearBuilt: f.yearBuilt ? Number(f.yearBuilt) : undefined, classSociety: f.classSociety.trim() || undefined,
+      yearBuilt: f.yearBuilt ? Number(f.yearBuilt) : undefined, // An untouched short name ("BV") is sent back as it was, so it doesn't count as an edit.
+      classSociety: current && f.classSociety === toSociety(current.classSociety ?? '') ? current.classSociety ?? '' : f.classSociety,
       crewCount: f.crewCount ? Number(f.crewCount) : undefined,
       // Only this type's fields are sent; blank ones are left out.
-      specs: Object.fromEntries(fields.filter((s) => specs[s.key] !== undefined && specs[s.key] !== '').map((s) => [s.key, specs[s.key]])),
+      specs: Object.fromEntries(fields.filter((s) => specs[s.key] !== undefined && specs[s.key] !== '' && known(s)).map((s) => [s.key, specs[s.key]])),
     };
     try {
       if (current) {
         const v = await companyApi.updateVessel(current.id, body);
         setCurrent(v);
-        alert.success('Vessel updated.');
+        alert.success(v.approvalStatus === 'Pending' ? 'Vessel updated. It will be listed once an administrator approves it.' : 'Vessel updated.');
         onSaved();
       } else {
         const v = await companyApi.createVessel(body);
@@ -91,16 +103,19 @@ const VesselFormModal: React.FC<Props> = ({ vessel, onClose, onSaved }) => {
         <button type="submit" form="vessel-form" className="ch-btn primary" disabled={busy}>{busy ? 'Saving…' : current ? 'Save changes' : 'Register vessel'}</button>
       </>}
     >
+      {vessel?.approvalStatus === 'Approved' && (
+        <p className="ch-note" style={{ marginBottom: 14 }}>Changes to the details or photos are reviewed again: the vessel is hidden until an administrator approves them. Status and current port can be changed freely.</p>
+      )}
       <form id="vessel-form" className="ch-form-grid" onSubmit={(e) => void save(e)}>
         <label className="ch-field full"><span>Vessel name *</span><input className="ch-input" required maxLength={200} value={f.name} onChange={(e) => { set('name', e.target.value); }} /></label>
         <label className="ch-field"><span>Type *</span>
           <select className="ch-input" value={f.vesselType} onChange={(e) => { set('vesselType', e.target.value); }}>
             {(config?.vesselTypes ?? [f.vesselType]).map((t) => <option key={t}>{t}</option>)}
           </select></label>
-        <label className="ch-field"><span>IMO number</span><input className="ch-input" inputMode="numeric" maxLength={7} value={f.imoNumber} onChange={(e) => { set('imoNumber', e.target.value.replace(/\D/g, '')); }} /></label>
+        <label className="ch-field"><span>IMO number</span><input className="ch-input" inputMode="numeric" minLength={7} maxLength={7} pattern="[0-9]{7}" title="7 digits" placeholder="7 digits, e.g. 9123456" value={f.imoNumber} onChange={(e) => { set('imoNumber', e.target.value.replace(/\D/g, '')); }} /></label>
         <label className="ch-field"><span>MMSI *</span><input className="ch-input" required inputMode="numeric" minLength={9} maxLength={9} pattern="[0-9]{9}" title="9 digits" placeholder="9 digits, e.g. 622123456" value={f.mmsi} onChange={(e) => { set('mmsi', e.target.value.replace(/\D/g, '')); }} />
           <small>Required. Lets clients open this vessel&apos;s live position on MyShipTracking and VesselFinder.</small></label>
-        <label className="ch-field"><span>Capacity / tonnage (t) *</span><input className="ch-input" type="number" required min={1} step="any" value={f.capacity} onChange={(e) => { set('capacity', e.target.value); }} /></label>
+        <label className="ch-field"><span>Capacity / tonnage (t) (optional)</span><input className="ch-input" type="number" min={0} step="any" value={f.capacity} onChange={(e) => { set('capacity', e.target.value); }} /></label>
         <label className="ch-field"><span>Operating area *</span>
           <select className="ch-input" required value={f.operatingArea} onChange={(e) => { set('operatingArea', e.target.value); }}>
             <option value="">Select…</option>{config?.areas.map((a) => <option key={a.name}>{a.name}</option>)}
@@ -115,7 +130,12 @@ const VesselFormModal: React.FC<Props> = ({ vessel, onClose, onSaved }) => {
         <CountrySelect label="Flag" value={f.flagCountry} onChange={(iso) => { set('flagCountry', iso); }} />
         <label className="ch-field"><span>Current port</span><input className="ch-input" maxLength={200} value={f.currentPort} onChange={(e) => { set('currentPort', e.target.value); }} /></label>
         <label className="ch-field"><span>Year built</span><input className="ch-input" type="number" min={1900} max={new Date().getFullYear() + 1} value={f.yearBuilt} onChange={(e) => { set('yearBuilt', e.target.value); }} /></label>
-        <label className="ch-field"><span>Classification society</span><input className="ch-input" maxLength={100} placeholder="e.g. DNV, ABS, Lloyd's Register" value={f.classSociety} onChange={(e) => { set('classSociety', e.target.value); }} /></label>
+        <label className="ch-field"><span>Classification society</span>
+          <select className="ch-input" value={f.classSociety} onChange={(e) => { set('classSociety', e.target.value); }}>
+            <option value="">Not specified</option>
+            {f.classSociety && !CLASS_SOCIETIES.includes(f.classSociety) && <option>{f.classSociety}</option>}
+            {CLASS_SOCIETIES.map((s) => <option key={s}>{s}</option>)}
+          </select></label>
         <label className="ch-field"><span>Number of crew</span><input className="ch-input" type="number" min={0} value={f.crewCount} onChange={(e) => { set('crewCount', e.target.value); }} /></label>
 
         {fields.length > 0 && <h4 className="full" style={{ fontSize: '1rem', margin: '10px 0 0' }}>{f.vesselType}: technical specifications</h4>}
@@ -128,7 +148,7 @@ const VesselFormModal: React.FC<Props> = ({ vessel, onClose, onSaved }) => {
                 <option value="">Not specified</option><option value="true">Yes</option><option value="false">No</option>
               </select>
             ) : s.kind === 'choice' ? (
-              <select className="ch-input" value={String(specs[s.key] ?? '')} onChange={(e) => { setSpecs((p) => ({ ...p, [s.key]: e.target.value })); }}>
+              <select className="ch-input" value={known(s) ? String(specs[s.key]) : ''} onChange={(e) => { setSpecs((p) => ({ ...p, [s.key]: e.target.value })); }}>
                 <option value="">Not specified</option>{s.options?.map((o) => <option key={o}>{o}</option>)}
               </select>
             ) : (

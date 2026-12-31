@@ -45,7 +45,7 @@ public class CharterRequestConfiguration : IEntityTypeConfiguration<CharterReque
         builder.ToTable("charter_requests", t =>
         {
             t.HasCheckConstraint("CK_charter_requests_Duration", "[DurationDays] > 0");
-            t.HasCheckConstraint("CK_charter_requests_Capacity", "[RequiredCapacity] > 0");
+            t.HasCheckConstraint("CK_charter_requests_Capacity", "[RequiredCapacity] >= 0");
         });
         builder.HasKey(r => r.Id);
         builder.Property(r => r.Id).ValueGeneratedNever();

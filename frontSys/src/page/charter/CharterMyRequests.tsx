@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { clientApi } from '../../api/charter';
-import { Empty, ErrorBox, Loading, Pager, StatusBadge, day, money, useLoad } from '../../component/Charter/ui';
+import { Empty, ErrorBox, Loading, Pager, StatusBadge, day, money, useLoad, tons } from '../../component/Charter/ui';
 
 const CharterMyRequests: React.FC = () => {
   const [tab, setTab] = useState<'requests' | 'bookings'>('requests');
@@ -48,7 +48,7 @@ const CharterMyRequests: React.FC = () => {
                             <td><strong>{r.referenceNumber}</strong></td>
                             <td>{r.area}</td>
                             <td>{r.vesselType}</td>
-                            <td>{r.requiredCapacity.toLocaleString()} t</td>
+                            <td>{tons(r.requiredCapacity, 'Any')}</td>
                             <td>{day(r.startDate)} · {r.durationDays}d</td>
                             <td>{r.quotationCount}</td>
                             <td><StatusBadge status={r.status} /></td>

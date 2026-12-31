@@ -303,7 +303,8 @@ public class CharterRequestService : ICharterRequestService
             errors.Add("Vessel type must be one of the available types or 'Any'.");
 
         if (durationDays is < 1 or > 365) errors.Add("Duration must be between 1 and 365 days.");
-        if (capacity <= 0 || double.IsNaN(capacity) || double.IsInfinity(capacity)) errors.Add("Required capacity must be greater than zero.");
+        // Tonnage is optional: 0 means the client did not ask for a minimum.
+        if (capacity < 0 || double.IsNaN(capacity) || double.IsInfinity(capacity)) errors.Add("Required capacity cannot be negative.");
         if (startDate == default) errors.Add("Expected start date is required.");
         else if (CharterRules.NormalizeDate(startDate) < DateTime.UtcNow.Date) errors.Add("Expected start date can't be in the past.");
         if (extra is { Length: > 2000 }) errors.Add("Additional requirements are too long (2000 characters max).");

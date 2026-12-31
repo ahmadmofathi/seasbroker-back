@@ -4,7 +4,7 @@ import { companyApi } from '../../api/charter';
 import type { CharterQuotation, CharterVessel } from '../../api/charter';
 import ChatPanel from '../../component/Charter/ChatPanel';
 import VesselFormModal from '../../component/Charter/VesselFormModal';
-import { BookedPeriods, Empty, ErrorBox, Loading, Modal, StatusBadge, VesselImage, day, money, useLoad } from '../../component/Charter/ui';
+import { BookedPeriods, Empty, ErrorBox, Loading, Modal, StatusBadge, VesselImage, day, money, useLoad, tons, tonsPart } from '../../component/Charter/ui';
 import { useCharterConfig } from '../../component/Charter/SearchPanel';
 import { useAlert } from '../../context/AlertContext';
 import { formatApiError } from '../../utils/formatApiError';
@@ -109,7 +109,7 @@ const CharterCompany: React.FC = () => {
                   <div className="ch-card-media"><VesselImage vessel={v} /><span className="ch-card-status"><StatusBadge status={v.status} /></span></div>
                   <div className="ch-card-body">
                     <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}><h3>{v.name}</h3><StatusBadge status={v.approvalStatus} /></div>
-                    <p className="ch-muted">{v.vesselType} · {v.capacity.toLocaleString()} t · {v.operatingArea}</p>
+                    <p className="ch-muted">{v.vesselType}{tonsPart(v.capacity)} · {v.operatingArea}</p>
                     {v.approvalStatus !== 'Approved' && v.companyApprovalStatus !== 'Approved' && (
                       <p className="ch-note" style={{ margin: '6px 0' }}>Not published: your company has to be approved first, then the vessel.</p>
                     )}
@@ -134,7 +134,7 @@ const CharterCompany: React.FC = () => {
                 <thead><tr><th>Reference</th><th>Area</th><th>Capacity</th><th>Period</th><th>Requirements</th><th>Your match</th><th>Status</th></tr></thead>
                 <tbody>{requests.data.items.map((r) => (
                   <tr key={r.id}>
-                    <td><strong>{r.referenceNumber}</strong></td><td>{r.area}</td><td>{r.requiredCapacity.toLocaleString()} t</td>
+                    <td><strong>{r.referenceNumber}</strong></td><td>{r.area}</td><td>{tons(r.requiredCapacity, 'Any')}</td>
                     <td>{day(r.startDate)} · {r.durationDays}d</td>
                     <td style={{ maxWidth: 260 }}>{r.additionalRequirements ?? <span className="ch-muted">—</span>}</td>
                     <td><button className="ch-link" onClick={() => void showMatch(r.id)}>View</button></td>
@@ -241,7 +241,7 @@ const QuoteModal: React.FC<{ q: CharterQuotation; onClose: () => void; onDone: (
           {q.client?.country && <div><dt>Country</dt><dd>{countryName(q.client.country)}</dd></div>}
           {q.client?.phone && <div><dt>Phone</dt><dd>{q.client.phone}</dd></div>}
           {q.client?.email && <div><dt>Email</dt><dd>{q.client.email}</dd></div>}
-          <div><dt>Area</dt><dd>{q.area}</dd></div><div><dt>Required capacity</dt><dd>{q.requiredCapacity.toLocaleString()} t</dd></div>
+          <div><dt>Area</dt><dd>{q.area}</dd></div><div><dt>Required capacity</dt><dd>{tons(q.requiredCapacity, 'Any')}</dd></div>
           <div><dt>Start</dt><dd>{day(q.startDate)}</dd></div><div><dt>Duration</dt><dd>{q.costs.durationDays} days</dd></div>
           {q.matchScore != null && <div><dt>Matching score</dt><dd>{q.matchScore}%</dd></div>}
         </dl>

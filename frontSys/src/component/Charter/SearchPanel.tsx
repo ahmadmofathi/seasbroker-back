@@ -28,7 +28,7 @@ export const emptyCriteria = (): SearchCriteria => ({
 });
 
 export function isComplete(c: SearchCriteria): boolean {
-  return !!c.area && c.durationDays > 0 && c.requiredCapacity > 0 && !!c.startDate;
+  return !!c.area && c.durationDays > 0 && !!c.startDate;
 }
 
 interface Props {
@@ -40,7 +40,7 @@ interface Props {
 }
 
 /** Structured search: every field is a dropdown or date picker, no free text. */
-const SearchPanel: React.FC<Props> = ({ value, onChange, onSubmit, busy, submitLabel = 'Find Matches' }) => {
+const SearchPanel: React.FC<Props> = ({ value, onChange, onSubmit, busy, submitLabel = 'Match' }) => {
   const { config } = useCharterConfig();
   const set = <K extends keyof SearchCriteria>(k: K, v: SearchCriteria[K]) => { onChange({ ...value, [k]: v }); };
 
@@ -62,9 +62,9 @@ const SearchPanel: React.FC<Props> = ({ value, onChange, onSubmit, busy, submitL
           </select>
         </label>
         <label className="ch-field">
-          <span>Capacity / tonnage</span>
-          <select className="ch-input" required value={value.requiredCapacity || ''} onChange={(e) => { set('requiredCapacity', Number(e.target.value)); }}>
-            <option value="">Select…</option>
+          <span>Capacity / tonnage (optional)</span>
+          <select className="ch-input" value={value.requiredCapacity || ''} onChange={(e) => { set('requiredCapacity', Number(e.target.value)); }}>
+            <option value="">Any</option>
             {CAPACITIES.map((c) => <option key={c} value={c}>{c.toLocaleString()} t or more</option>)}
           </select>
         </label>

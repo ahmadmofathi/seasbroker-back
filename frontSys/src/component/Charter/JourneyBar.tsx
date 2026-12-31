@@ -38,7 +38,7 @@ const JourneyBar: React.FC = () => {
   const dismiss = () => { setWelcome(false); try { localStorage.setItem(SEEN, '1'); } catch { /* storage unavailable: it just shows again */ } };
   const next = !user ? 'Create an account to get started.'
     : owner ? 'Next: register your vessels with their technical data and certificates, then wait for approval.'
-    : 'Next: describe the job (area, duration, capacity) to get ranked vessels and request quotations.';
+    : 'Next: describe the job (area, duration, vessel type) to get ranked vessels and request quotations.';
 
   return (
     <div className="ch-journey" role="navigation" aria-label="Your progress">

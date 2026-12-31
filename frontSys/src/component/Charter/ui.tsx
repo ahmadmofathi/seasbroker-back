@@ -9,6 +9,11 @@ import { formatApiError } from '../../utils/formatApiError';
 export const money = (n: number | null | undefined, currency: string): string =>
   n == null ? '—' : `${new Intl.NumberFormat('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(n)} ${currency}`;
 
+/** Tonnage is optional; 0 means it was not given. */
+export const tons = (n: number | null | undefined, none = 'Not specified'): string => (n ? `${n.toLocaleString()} t` : none);
+/** " · 800 t" for one-line summaries, or nothing. */
+export const tonsPart = (n: number | null | undefined): string => (n ? ` · ${n.toLocaleString()} t` : '');
+
 /** API dates are whole UTC days without a zone, e.g. 2027-01-15T00:00:00. */
 export const day = (iso?: string | null): string => {
   if (!iso) return '—';
@@ -180,7 +185,7 @@ export function MatchCard({ match, actions }: { match: CharterMatch; actions?: R
           <div>
             <p className="ch-eyebrow">{v.companyName}</p>
             <h3>{v.name}</h3>
-            <p className="ch-muted">{v.vesselType} · {v.capacity.toLocaleString()} t · {v.operatingArea}</p>
+            <p className="ch-muted">{v.vesselType}{tonsPart(v.capacity)} · {v.operatingArea}</p>
           </div>
           <ScoreRing score={match.score} />
         </div>
@@ -222,7 +227,7 @@ export function MatchRow({ match, actions }: { match: CharterMatch; actions?: Re
         <h3>{v.companyName}{v.companyApprovalStatus === 'Approved' && <i className="ri-checkbox-circle-fill ch-verified" title="Verified company" />}</h3>
         <p className="ch-muted">{v.vesselType}</p>
         <p className="ch-row-cap">
-          <span className="ch-row-cap-text"><i className="ri-stack-line" /> Capacity: {v.capacity.toLocaleString()} Tons</span>
+          <span className="ch-row-cap-text"><i className="ri-stack-line" /> Capacity: {tons(v.capacity)}</span>
           <span className={`ch-row-status ${STATUS_DOT[v.availabilityStatus] ?? 'gray'}`}><span className={`ch-dot ${STATUS_DOT[v.availabilityStatus] ?? 'gray'}`} /> {humanize(v.availabilityStatus)}</span>
         </p>
       </div>
@@ -260,7 +265,7 @@ export function VesselCard({ vessel }: { vessel: CharterVessel }) {
       <div className="ch-card-body">
         <p className="ch-eyebrow">{vessel.companyName}</p>
         <h3>{vessel.name}</h3>
-        <p className="ch-muted">{vessel.vesselType} · {vessel.capacity.toLocaleString()} t</p>
+        <p className="ch-muted">{vessel.vesselType}{tonsPart(vessel.capacity)}</p>
         <p className="ch-muted"><i className="ri-map-pin-2-line" /> {vessel.operatingArea ?? '—'}</p>
         <BookedPeriods periods={vessel.bookedPeriods} />
         <div className="ch-card-foot">

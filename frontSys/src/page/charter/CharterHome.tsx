@@ -9,7 +9,7 @@ import { Empty, ErrorBox, Loading, MatchRow, VesselCard, useLoad } from '../../c
 import { formatApiError } from '../../utils/formatApiError';
 
 const STEPS = [
-  { icon: 'ri-search-eye-line', title: 'Describe the job', text: 'Pick the area, duration, capacity and vessel type.' },
+  { icon: 'ri-search-eye-line', title: 'Describe the job', text: 'Pick the area, duration and vessel type.' },
   { icon: 'ri-medal-line', title: 'Get ranked matches', text: 'We score approved, available vessels and explain every recommendation.' },
   { icon: 'ri-file-list-3-line', title: 'Compare quotations', text: 'Ask companies for a formal quote and compare the full cost breakdown.' },
   { icon: 'ri-ship-line', title: 'Book the vessel', text: 'Accept a quotation and the vessel is reserved for your dates.' },

@@ -123,7 +123,8 @@ public static class CharterScoreCalculator
         };
 
         // Tighter fit is better: a vessel far bigger than needed is paid for but unused.
-        var capacityRatio = c.Capacity <= 0 ? 0m : Math.Clamp((decimal)(requiredCapacity / c.Capacity), 0m, 1m);
+        // With no tonnage requested there is nothing to compare, so every vessel fits.
+        var capacityRatio = requiredCapacity <= 0 ? 1m : c.Capacity <= 0 ? 0m : Math.Clamp((decimal)(requiredCapacity / c.Capacity), 0m, 1m);
 
         var priceRatio = c.EstimatedTotalCost <= 0 ? 1m : Math.Clamp(cheapestTotal / c.EstimatedTotalCost, 0m, 1m);
 
@@ -158,8 +159,12 @@ public static class CharterScoreCalculator
             ? "approved company, no charter history yet"
             : $"approved company, {c.CompletedBookings} of {finished} finished charters completed";
 
+        var capacityText = requiredCapacity <= 0
+            ? "no minimum tonnage requested"
+            : string.Create(CultureInfo.InvariantCulture, $"{capacityRatio:P0} of its {c.Capacity:0.##} t capacity is used");
+
         var explanation = string.Create(CultureInfo.InvariantCulture,
-            $"{c.CompanyName}'s {c.VesselName} {areaText}; {capacityRatio:P0} of its {c.Capacity:0.##} t capacity is used; {priceText}; {reliabilityText}.");
+            $"{c.CompanyName}'s {c.VesselName} {areaText}; {capacityText}; {priceText}; {reliabilityText}.");
 
         return new CharterScore { TotalScore = total, Explanation = explanation, Breakdown = breakdown };
     }

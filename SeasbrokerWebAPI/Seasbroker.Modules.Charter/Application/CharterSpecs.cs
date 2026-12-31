@@ -20,6 +20,14 @@ public static class CharterSpecs
 
     private static readonly string[] Dp = ["None", "DP1", "DP2", "DP3"];
 
+    private static readonly string[] PropellerTypes =
+    [
+        "Fixed pitch (FPP)", "Controllable pitch (CPP)", "Kort nozzle (ducted)", "ASD (azimuth stern drive)", "ATD (azimuth tractor drive)",
+        "Voith Schneider (VSP)", "Z-drive", "Contra-rotating", "Water jet", "Other",
+    ];
+
+    private const double HpPerKw = 1.34102;
+
     public static readonly IReadOnlyDictionary<string, SpecField[]> ByType = new Dictionary<string, SpecField[]>
     {
         [CharterVesselTypes.SupplyBoat] =
@@ -33,8 +41,8 @@ public static class CharterSpecs
         ],
         [CharterVesselTypes.Tugboat] =
         [
-            N("bollardPull", "Bollard pull", "t"), N("powerKw", "Installed power", "kW"), N("powerHp", "Installed power", "hp"),
-            N("mainEngines", "Number of main engines"), T("propellerType", "Propeller type"),
+            N("bollardPull", "Bollard pull", "t"), N("powerHp", "Installed power", "hp"),
+            N("mainEngines", "Number of main engines"), C("propellerType", "Propeller type", PropellerTypes),
             B("towingWinch", "Towing winch"), N("towWireLength", "Towing wire length", "m"), N("towWireDiameter", "Towing wire diameter", "mm"),
             B("fifi", "Fire-fighting system"), B("oceanTowingCert", "Ocean towing certificate"), N("draft", "Draft", "m"),
         ],
@@ -104,6 +112,19 @@ public static class CharterSpecs
     }
 
     /// <summary>
+    /// Stored specs for a vessel of this type. Tugs used to carry kW as well; the ones that only have kW
+    /// keep their power, shown in hp.
+    /// </summary>
+    public static Dictionary<string, JsonElement> ForVessel(string? type, string? json)
+    {
+        var specs = Parse(json);
+        if (type == CharterVesselTypes.Tugboat && specs.Remove("powerKw", out var kw)
+            && !specs.ContainsKey("powerHp") && kw.ValueKind == JsonValueKind.Number)
+            specs["powerHp"] = JsonSerializer.SerializeToElement(Math.Round(kw.GetDouble() * HpPerKw));
+        return specs;
+    }
+
+    /// <summary>
     /// Validates user input against the type's fields and returns the normalized JSON. Unknown keys and
     /// blank values are dropped; wrong kinds are reported.
     /// </summary>
@@ -155,7 +176,7 @@ public static class CharterSpecs
     public static bool Matches(string? specsJson, string type, IReadOnlyDictionary<string, string> wanted)
     {
         if (wanted.Count == 0) return true;
-        var specs = Parse(specsJson);
+        var specs = ForVessel(type, specsJson);
         var fields = For(type).ToDictionary(f => f.Key);
 
         foreach (var (key, want) in wanted)

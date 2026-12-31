@@ -1,65 +1,40 @@
-import { GoogleMap, LoadScript, MarkerF } from "@react-google-maps/api";
-import ports from "../../utils/ports.json";
+import { useEffect, useRef } from 'react';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
+import ports from '../../utils/ports.json';
 
-interface PortMarker {
-  id: string;
-  name: string;
-  country: string;
-  position: { lat: number; lng: number };
-}
+interface Props { center?: [number, number]; zoom?: number }
 
-const Map: React.FC = () => {
-  const mapStyles = {
-    height: "50vh",
-    width: "100%",
-    margin: "0 0 0 0",
-  };
+const EGYPT: [number, number] = [27, 34];
 
-  const portMarkers: PortMarker[] = Object.entries(ports)
-    .map(([id, port]) => {
-      if (!("coordinates" in port)) return null;
-      const coordinates = port.coordinates;
-      if (!coordinates || coordinates.length !== 2) return null;
+/** World ports on an OpenStreetMap base (no API key). Hover or tap a port for its name. */
+const Map: React.FC<Props> = ({ center = EGYPT, zoom = 4 }) => {
+  const box = useRef<HTMLDivElement>(null);
+  const [lat, lng] = center;
 
-      // Source data stores coordinates as [lng, lat].
-      const [lng, lat] = coordinates;
-      if (typeof lat !== "number" || typeof lng !== "number") return null;
+  useEffect(() => {
+    if (!box.current) return;
+    // Page scrolling must not get trapped by the map: zoom with the buttons, double click or pinch.
+    const map = L.map(box.current, { center: [lat, lng], zoom, minZoom: 2, scrollWheelZoom: false, preferCanvas: true, worldCopyJump: true });
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 18,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    }).addTo(map);
 
-      return {
-        id,
-        name: port.name,
-        country: port.country ?? "",
-        position: { lat, lng },
-      };
-    })
-    .filter((marker): marker is PortMarker => marker !== null)
-    .slice(0, 500);
+    for (const port of Object.values(ports)) {
+      // Source data stores coordinates as [lng, lat]; a few ports have none.
+      const c = 'coordinates' in port ? port.coordinates : null;
+      if (c?.length !== 2) continue;
+      const name = document.createElement('span');
+      name.textContent = `⚓ ${port.name}${port.country ? `, ${port.country}` : ''}`;
+      L.circleMarker([c[1], c[0]], { radius: 6, color: '#fff', weight: 1.5, fillColor: '#d90000', fillOpacity: 0.9 })
+        .bindTooltip(name).bindPopup(name).addTo(map);
+    }
+    return () => { map.remove(); };
+  }, [lat, lng, zoom]);
 
-  const defaultCenter = {
-    lat: 31.21564,
-    lng: 29.95527,
-  };
-  return (
-    <>
-      <LoadScript googleMapsApiKey="AIzaSyDtygZ5JPTLgwFLA8nU6bb4d_6SSLlTPGw">
-        {" "}
-        {/* TODO: Replace with own google maps api key. */}
-        <GoogleMap
-          mapContainerStyle={mapStyles}
-          zoom={3}
-          center={defaultCenter}
-        >
-          {portMarkers.map((port) => (
-            <MarkerF
-              key={port.id}
-              position={port.position}
-              title={`${port.name}${port.country ? ` - ${port.country}` : ""}`}
-            />
-          ))}
-        </GoogleMap>
-      </LoadScript>
-    </>
-  );
+  // isolation keeps Leaflet's own z-indexes below the site header.
+  return <div ref={box} role="region" aria-label="Map of ports" style={{ height: '50vh', width: '100%', isolation: 'isolate' }} />;
 };
 
 export default Map;

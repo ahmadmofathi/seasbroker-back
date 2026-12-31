@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { useCharterAuth } from '../../context/CharterAuthContext';
 import { companyApi, imageUrl, openDocument, publicApi } from '../../api/charter';
-import { BookedPeriods, ErrorBox, Loading, StatusBadge, VesselImage, money, useLoad } from '../../component/Charter/ui';
+import { BookedPeriods, ErrorBox, Loading, StatusBadge, VesselImage, money, useLoad, tons } from '../../component/Charter/ui';
 import { useCharterConfig } from '../../component/Charter/SearchPanel';
 import { VesselSpecs } from '../../component/Charter/Specs';
 import { LivePosition } from '../../component/Charter/LivePosition';
@@ -50,7 +50,7 @@ const CharterVesselDetail: React.FC<{ as?: 'company' }> = ({ as }) => {
             {as && v.approvalStatus !== 'Approved' && v.companyApprovalStatus !== 'Approved' && <p className="ch-note" style={{ marginTop: 10 }}>Hidden from the marketplace: your company is not approved yet.</p>}
             <dl className="ch-facts" style={{ marginTop: 18 }}>
               <div><dt>Type</dt><dd>{v.vesselType}</dd></div>
-              <div><dt>Capacity</dt><dd>{v.capacity.toLocaleString()} t</dd></div>
+              <div><dt>Capacity</dt><dd>{tons(v.capacity)}</dd></div>
               <div><dt>Operating area</dt><dd>{v.operatingArea || '—'}</dd></div>
               <div><dt>Flag</dt><dd>{v.flagCountry ? countryName(v.flagCountry) : '—'}</dd></div>
               {v.mmsi && <div><dt>MMSI</dt><dd>{v.mmsi}</dd></div>}

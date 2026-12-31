@@ -61,6 +61,15 @@ public class CharterScoreCalculatorTests
     }
 
     [Fact]
+    public void NoTonnageRequested_CostsNoPoints()
+    {
+        var s = CharterScoreCalculator.Score(Candidate(capacity: 0), 0, 10000, Defaults);
+
+        Assert.Equal(20m, s.Breakdown[CharterCriteria.Capacity]);
+        Assert.Contains("no minimum tonnage", s.Explanation);
+    }
+
+    [Fact]
     public void NoHistory_IsNeutral_NotPerfectAndNotZero()
     {
         var s = CharterScoreCalculator.Score(Candidate(), 500, 10000, Defaults);
