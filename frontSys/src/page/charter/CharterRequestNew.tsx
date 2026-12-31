@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router';
 import { clientApi } from '../../api/charter';
 import type { SearchCriteria } from '../../api/charter';
 import { emptyCriteria, isComplete, useCharterConfig } from '../../component/Charter/SearchPanel';
+import AddAccountType from '../../component/Charter/AddAccountType';
 import { todayIso } from '../../component/Charter/ui';
 import { useAlert } from '../../context/AlertContext';
 import { useCharterAuth } from '../../context/CharterAuthContext';
@@ -22,20 +23,19 @@ const CharterRequestNew: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const set = <K extends keyof SearchCriteria>(k: K, v: SearchCriteria[K]) => { setC((p) => ({ ...p, [k]: v })); };
 
-  if (!user || !hasRole('Client')) {
+  if (user && !hasRole('Client')) return <AddAccountType type="Client" />;
+  if (!user) {
     return (
       <section className="ch-wrap" style={{ padding: '40px 0' }}>
         <div className="ch-form-card" style={{ maxWidth: 560, margin: '0 auto', textAlign: 'center' }}>
           <h1 style={{ fontSize: '1.6rem' }}>Create a charter request</h1>
           <p className="ch-muted" style={{ margin: '10px 0 22px' }}>
-            {user ? 'Only client accounts can create charter requests.' : 'Sign in or create a client account to request a quote.'}
+            Sign in or create an account to request a quote.
           </p>
-          {!user && (
-            <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
-              <Link className="ch-btn primary" to="/charter/signin" state={{ from: '/charter/request/new' }}>Sign in</Link>
-              <Link className="ch-btn ghost" to="/charter/signup" state={{ from: '/charter/request/new' }}>Create account</Link>
-            </div>
-          )}
+          <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
+            <Link className="ch-btn primary" to="/charter/signin" state={{ from: '/charter/request/new' }}>Sign in</Link>
+            <Link className="ch-btn ghost" to="/charter/signup" state={{ from: '/charter/request/new' }}>Create account</Link>
+          </div>
         </div>
       </section>
     );

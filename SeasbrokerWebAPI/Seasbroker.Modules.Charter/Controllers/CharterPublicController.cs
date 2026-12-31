@@ -15,12 +15,14 @@ public class CharterPublicController : ControllerBase
     private readonly ICharterAdminService _admin;
     private readonly ICharterVesselService _vessels;
     private readonly ICharterRequestService _requests;
+    private readonly ICharterUser _user;
 
-    public CharterPublicController(ICharterAdminService admin, ICharterVesselService vessels, ICharterRequestService requests)
+    public CharterPublicController(ICharterAdminService admin, ICharterVesselService vessels, ICharterRequestService requests, ICharterUser user)
     {
         _admin = admin;
         _vessels = vessels;
         _requests = requests;
+        _user = user;
     }
 
     /// <summary>Currency, operating areas, vessel types/statuses and cancellation rules.</summary>
@@ -57,5 +59,5 @@ public class CharterPublicController : ControllerBase
     /// <summary>Ranks up to three vessels for the criteria without saving anything.</summary>
     [HttpPost("matches/preview")]
     public async Task<ActionResult<IReadOnlyList<CharterMatchDto>>> Preview([FromBody] FindMatchesRequest request, CancellationToken ct) =>
-        Ok(await _requests.PreviewAsync(request, ct));
+        Ok(await _requests.PreviewAsync(request, ct, _user.UserId));
 }

@@ -512,6 +512,30 @@ public class CharterQuotationAndBookingTests
         await Assert.ThrowsAsync<CharterException>(() => w.Bookings.CancelAsync(BookingActor.Client(s.Client), booking.Id, null, Ct));
     }
 
+    [Fact]
+    public async Task OwnVessels_AreNeverMatchedOrQuoted_EvenWhenTheyWouldTakeEveryPlace()
+    {
+        using var w = new TestWorld();
+        var mine = w.AddCompany("Mine");
+        for (var i = 0; i < 3; i++) w.AddVessel(mine, $"Mine {i}", daily: 100);
+        var other = w.AddVessel(w.AddCompany("Other"), "Other", daily: 5000);
+
+        var ranked = await w.Matching.RankAsync("Red Sea", "Supply Boat", 10, 500, TestWorld.Start, Ct, mine.OwnerUserId);
+        Assert.Equal(other.Id, Assert.Single(ranked).Vessel.Id);
+
+        var request = await w.Requests.CreateAsync(mine.OwnerUserId, new CreateCharterRequestRequest
+        {
+            Area = "Red Sea", VesselType = "Supply Boat", DurationDays = 10, RequiredCapacity = 500, StartDate = TestWorld.Start, Submit = true,
+        }, Ct);
+        var match = Assert.Single(request.Matches!);
+        Assert.Equal(other.Id, match.Vessel!.Id);
+
+        // The vessel changed hands after the match was made.
+        w.Db.CharterMatchResults.Single().CompanyId = mine.Id;
+        w.Db.SaveChanges();
+        await Assert.ThrowsAsync<CharterException>(() => w.Quotations.RequestAsync(mine.OwnerUserId, request.Id, match.Id, Ct));
+    }
+
     // ---- authorization / data isolation -----------------------------------------------------------------
 
     [Fact]

@@ -20,12 +20,13 @@ export function useQuoteFlow() {
 
   const start = async (criteria: SearchCriteria, vesselId: string) => {
     if (!user) {
-      alert.info('Sign in or create a client account to request a quotation.');
+      alert.info('Sign in or create an account to request a quotation.');
       void navigate('/charter/signin', { state: { from: location.pathname + location.search } });
       return;
     }
     if (!hasRole('Client')) {
-      alert.warning('Only client accounts can request quotations.');
+      // That page adds chartering to this account, then opens the request filled in.
+      void navigate('/charter/request/new', { state: { criteria } });
       return;
     }
 

@@ -17,7 +17,7 @@ const STEPS = [
 
 const CharterHome: React.FC = () => {
   const { user, hasRole } = useCharterAuth();
-  const canRequest = !user || hasRole('Client');
+  const canRequest = !hasRole('Superuser');
   const [criteria, setCriteria] = useState<SearchCriteria>(emptyCriteria());
   const [searched, setSearched] = useState<SearchCriteria | null>(null);
   const [results, setResults] = useState<CharterMatch[] | null>(null);
@@ -64,9 +64,7 @@ const CharterHome: React.FC = () => {
             {canRequest
             ? <SearchPanel value={criteria} onChange={setCriteria} onSubmit={() => void search()} busy={busy} />
             : <div style={{ marginTop: 20 }}>
-                {hasRole('Company')
-                  ? <Link to="/charter/company" className="ch-btn primary lg">Go to my fleet &amp; quotations</Link>
-                  : <Link to="/admin/charter" className="ch-btn primary lg">Open the admin reports</Link>}
+                <Link to="/admin/charter" className="ch-btn primary lg">Open the admin reports</Link>
               </div>}
 
             {error && <ErrorBox message={error} onRetry={() => void search()} />}
@@ -136,7 +134,7 @@ const CharterHome: React.FC = () => {
         <div className="ch-wrap">
           <div className="ch-panel">
             <h3><i className="ri-user-add-line" /> Find or list a vessel</h3>
-            <p className="ch-muted">Need a supply boat, tug, barge or other unit for a job? Describe it, compare quotations, book. Own vessels? Add your fleet and answer charter requests.</p>
+            <p className="ch-muted">Need a supply boat, tug, barge or other unit for a job? Describe it, compare quotations, book. Own vessels? Add your fleet and answer charter requests. One account does both.</p>
             <Link to="/charter/signup" className="ch-link"><strong>Register</strong></Link>
           </div>
         </div>

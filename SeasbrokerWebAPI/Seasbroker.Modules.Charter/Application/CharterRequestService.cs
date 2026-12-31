@@ -16,7 +16,7 @@ public interface ICharterRequestService
     Task<CharterRequestDto> RematchAsync(Guid? clientId, Guid id, CancellationToken ct);
 
     /// <summary>Anonymous-friendly ranking for the search panel; nothing is stored.</summary>
-    Task<IReadOnlyList<CharterMatchDto>> PreviewAsync(FindMatchesRequest request, CancellationToken ct);
+    Task<IReadOnlyList<CharterMatchDto>> PreviewAsync(FindMatchesRequest request, CancellationToken ct, Guid? clientUserId = null);
 
     // Company view: only requests that have a recommendation or quotation for one of the company's vessels.
     Task<PagedResult<CharterRequestDto>> ListForCompanyAsync(Company company, int page, int perPage, CancellationToken ct);
@@ -153,10 +153,10 @@ public class CharterRequestService : ICharterRequestService
         return (await MapAsync([request], true, ct))[0];
     }
 
-    public async Task<IReadOnlyList<CharterMatchDto>> PreviewAsync(FindMatchesRequest r, CancellationToken ct)
+    public async Task<IReadOnlyList<CharterMatchDto>> PreviewAsync(FindMatchesRequest r, CancellationToken ct, Guid? clientUserId = null)
     {
         await ValidateAsync(r.Area, r.VesselType, r.DurationDays, r.RequiredCapacity, r.StartDate, null, ct);
-        var ranked = await _matching.RankAsync(r.Area!.Trim(), r.VesselType ?? CharterVesselTypes.Any, r.DurationDays, r.RequiredCapacity, r.StartDate, ct);
+        var ranked = await _matching.RankAsync(r.Area!.Trim(), r.VesselType ?? CharterVesselTypes.Any, r.DurationDays, r.RequiredCapacity, r.StartDate, ct, clientUserId);
 
         var start = CharterRules.NormalizeDate(r.StartDate);
         var dtos = await _vessels.MapAsync(ranked.Select(x => x.Vessel).ToList(), start, start.AddDays(r.DurationDays), ct);

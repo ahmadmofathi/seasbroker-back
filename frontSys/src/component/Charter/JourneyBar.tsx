@@ -29,7 +29,8 @@ const JourneyBar: React.FC = () => {
 
   // Visitors see no step bar; it appears after sign-in. Admins don't take part in the journey.
   if (!user || hasRole('Superuser')) return null;
-  const owner = hasRole('Company');
+  // An account that does both sees the steps of the side it is on.
+  const owner = hasRole('Company') && (!hasRole('Client') || /^\/charter\/company(\/|$)/.test(pathname));
   const steps = owner ? OWNER : CLIENT;
   const found = steps.findIndex((s) => s.match(pathname));
   // Signed-in users are past "Create account"; signed-out visitors are on it.

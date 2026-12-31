@@ -73,6 +73,29 @@ public class AuthController : ControllerBase
         }
     }
 
+    /// <summary>Lets the signed-in account also charter ("Client") or also list vessels ("Company"). Refresh the token afterwards.</summary>
+    [HttpPost("account-types")]
+    [Authorize]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> AddAccountType(
+        [FromBody] AddAccountTypeRequest request,
+        [FromServices] IRegistrationService registrationService,
+        CancellationToken cancellationToken)
+    {
+        var claim = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue(JwtRegisteredClaimNames.Sub);
+        if (!Guid.TryParse(claim, out var userId)) return Unauthorized();
+
+        try
+        {
+            await registrationService.AddAccountTypeAsync(userId, request, cancellationToken);
+            return NoContent();
+        }
+        catch (RegistrationException ex)
+        {
+            return BadRequest(new AuthErrorResponse { Message = ex.Message, Status = StatusCodes.Status400BadRequest });
+        }
+    }
+
     [HttpPost("refresh")]
     [AllowAnonymous]
     [ProducesResponseType(typeof(AuthResponse), StatusCodes.Status200OK)]

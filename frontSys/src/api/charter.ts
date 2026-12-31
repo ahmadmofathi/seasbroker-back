@@ -422,7 +422,8 @@ export const publicApi = {
   config: () => call<CharterConfig>('/config', { auth: 'none' }),
   vessels: (q: Query) => call<PaginatedResponse<CharterVessel>>('/vessels', { auth: 'none', query: q }),
   vessel: (id: string, q?: Query) => call<CharterVessel>(`/vessels/${id}`, { auth: 'none', query: q }),
-  preview: (c: SearchCriteria) => call<CharterMatch[]>('/matches/preview', { auth: 'none', method: 'POST', body: c }),
+  // Signed in, the search leaves out the user's own vessels.
+  preview: (c: SearchCriteria) => call<CharterMatch[]>('/matches/preview', { auth: getSession() ? 'user' : 'none', method: 'POST', body: c }),
 };
 
 /* ---------------------------------------------------------------- client */
@@ -508,3 +509,10 @@ export const adminCharterApi = {
   bookingAction: (id: string, action: 'confirm' | 'start' | 'complete' | 'cancel', reason?: string) =>
     adm<CharterBooking>(`/bookings/${id}/${action}`, { method: 'POST', body: { reason } }),
 };
+
+/** Adds the other side (chartering or listing vessels) to the signed-in account. */
+export async function addAccountType(body: { accountType: 'Client' | 'Company'; companyName?: string; projectField?: string; jobRole?: string }): Promise<void> {
+  await call('/account-types', { prefix: '/api/auth', method: 'POST', body });
+  // Roles are inside the access token, so a new one is needed right away.
+  if (!(await refreshSession())) throw new SeasBrokerApiError('Done. Please sign in again to continue.', 401);
+}

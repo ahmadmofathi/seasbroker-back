@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { signalrApi } from '../../api';
-import { getSession, listMyNotifications, markAllNotificationsRead, markNotificationRead } from '../../api/charter';
+import { clientApi, getSession, listMyNotifications, markAllNotificationsRead, markNotificationRead } from '../../api/charter';
 import { useAlert } from '../../context/AlertContext';
 import { useCharterAuth } from '../../context/CharterAuthContext';
 import type { NotificationRecord } from '../../api/types';
 
-/** Where a charter notification leads, from the ids in its payload and the viewer's role. */
+/** Where a charter notification leads, from the ids in its payload and which side the viewer is on. */
 function targetFor(n: NotificationRecord, company: boolean, admin: boolean): string | null {
   try {
     const d = (JSON.parse(n.payload) as { data?: { requestId?: string; bookingId?: string; quotationId?: string; vesselId?: string; companyId?: string } }).data ?? {};
@@ -28,6 +28,22 @@ function targetFor(n: NotificationRecord, company: boolean, admin: boolean): str
     return '/charter/company';
   } catch {
     return null;
+  }
+}
+
+/**
+ * For an account that both charters and lists vessels: is this notification about its fleet?
+ * The client endpoints only return the user's own requests and bookings, so "not found" means the owner side.
+ */
+async function isOwnerSide(n: NotificationRecord): Promise<boolean> {
+  try {
+    const d = (JSON.parse(n.payload) as { data?: { requestId?: string; bookingId?: string } }).data ?? {};
+    if (d.bookingId) await clientApi.booking(d.bookingId);
+    else if (d.requestId) await clientApi.request(d.requestId);
+    else return true;
+    return false;
+  } catch {
+    return true;
   }
 }
 
@@ -69,13 +85,14 @@ const NotificationBell: React.FC = () => {
   if (!user) return null;
   const unread = items.filter((n) => n.status === 'Unread').length;
 
-  const openOne = (n: NotificationRecord) => {
+  const openOne = async (n: NotificationRecord) => {
     setOpen(false);
     if (n.status === 'Unread') {
       setItems((p) => p.map((x) => (x.id === n.id ? { ...x, status: 'Read' } : x)));
       void markNotificationRead(n.id);
     }
-    const to = targetFor(n, hasRole('Company'), hasRole('Superuser'));
+    const owner = hasRole('Company') && (!hasRole('Client') || await isOwnerSide(n));
+    const to = targetFor(n, owner, hasRole('Superuser'));
     if (to) void navigate(to);
   };
 
@@ -100,7 +117,7 @@ const NotificationBell: React.FC = () => {
           {items.length === 0 && <p className="ch-muted ch-bell-empty">You're all caught up.</p>}
           {items.map((n) => (
             <button type="button" key={n.id} role="menuitem" className={`ch-bell-item${n.status === 'Unread' ? ' unread' : ''}`}
-              onClick={() => { openOne(n); }}>
+              onClick={() => void openOne(n)}>
               <b>{n.title}</b>
               <span>{n.message}</span>
               <small>{new Date(n.createdAt + (n.createdAt.endsWith('Z') ? '' : 'Z')).toLocaleString()}</small>

@@ -60,7 +60,7 @@ const CharterAuth: React.FC<{ mode: Mode }> = ({ mode }) => {
     <section className="ch-wrap">
       <div className="ch-auth ch-form-card">
         <h1>{mode === 'signin' ? 'Sign in' : 'Create your account'}</h1>
-        <p className="ch-muted">{mode === 'signin' ? 'Access your requests, quotations and bookings.' : 'Charter vessels as a client, or list your fleet as a company.'}</p>
+        <p className="ch-muted">{mode === 'signin' ? 'Access your requests, quotations and bookings.' : 'Charter vessels, list your own, or do both with the same account. Pick what you want to start with.'}</p>
 
         {mode === 'signup' && (
           <>

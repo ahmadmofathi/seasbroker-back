@@ -20,8 +20,8 @@ const CharterLayout: React.FC = () => {
     logout(); close(); void navigate('/charter');
   };
 
-  // Only show what this account may actually use: clients request, companies manage a fleet, admins see reports.
-  const isClient = hasRole('Client');
+  // One account can both charter and list vessels; a side it hasn't used yet opens with a short form.
+  const member = !!user && !hasRole('Superuser');
   const link = ({ isActive }: { isActive: boolean }) => (isActive ? 'active' : undefined);
 
   return (
@@ -41,8 +41,8 @@ const CharterLayout: React.FC = () => {
             <NavLink to="/charter" end className={link} onClick={close}>Chartering</NavLink>
             <NavLink to="/charter/companies" className={link} onClick={close}>Companies</NavLink>
             <NavLink to="/charter/vessels" className={link} onClick={close}>Vessels</NavLink>
-            {isClient && <NavLink to="/charter/my-requests" className={link} onClick={close}>Requests</NavLink>}
-            {hasRole('Company') && <NavLink to="/charter/company" className={link} onClick={close}>My Fleet</NavLink>}
+            {member && <NavLink to="/charter/my-requests" className={link} onClick={close}>Requests</NavLink>}
+            {member && <NavLink to="/charter/company" className={link} onClick={close}>{hasRole('Company') ? 'My Fleet' : 'List a vessel'}</NavLink>}
             {/* Admin-only: clients and companies only ever see their own data. */}
             {hasRole('Superuser') && <Link to="/admin/charter" onClick={close}>Reports</Link>}
           </nav>

@@ -184,6 +184,53 @@ public sealed class CharterIntegrationTests
         Assert.Single(bookings.Items, x => x.Vessel!.Id == vessel.Id);
     }
 
+    [Theory]
+    [InlineData("Client", "Company")]
+    [InlineData("Company", "Client")]
+    public async Task OneAccount_CanAddTheOtherSide(string first, string second)
+    {
+        var register = new RegisterRequest
+        {
+            Email = UniqueTestData.Email("both"), Password = "Charter_Test_12!", DisplayName = "Both", AccountType = first,
+            CompanyName = "Both Co", Phone = "+201001234567", Country = "EG", ProjectField = "Offshore", JobRole = "Manager",
+        };
+        var auth = await Ok<AuthResponse>(await _fixture.Client.PostAsJsonAsync("/api/auth/register", register, Json));
+        var user = _fixture.CreateAuthenticatedClient(auth.AccessToken);
+
+        // The same email can't register twice; the message points to signing in instead.
+        var again = await _fixture.Client.PostAsJsonAsync("/api/auth/register", register, Json);
+        Assert.Equal(HttpStatusCode.BadRequest, again.StatusCode);
+        Assert.Contains("already has an account", await again.Content.ReadAsStringAsync());
+
+        // Details are required, and no other role can be asked for.
+        Assert.Equal(HttpStatusCode.BadRequest, (await user.PostAsJsonAsync("/api/auth/account-types", new AddAccountTypeRequest { AccountType = second }, Json)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await user.PostAsJsonAsync("/api/auth/account-types", new AddAccountTypeRequest { AccountType = "Superuser" }, Json)).StatusCode);
+
+        // Repeating it changes nothing.
+        var add = new AddAccountTypeRequest { AccountType = second, CompanyName = "Both Co", ProjectField = "Port works", JobRole = "Owner" };
+        for (var i = 0; i < 2; i++)
+            Assert.Equal(HttpStatusCode.NoContent, (await user.PostAsJsonAsync("/api/auth/account-types", add, Json)).StatusCode);
+
+        var refreshed = await Ok<AuthResponse>(await _fixture.Client.PostAsJsonAsync("/api/auth/refresh", new { refreshToken = auth.RefreshToken }, Json));
+        Assert.Equal(["Client", "Company"], refreshed.User.Roles.Order());
+
+        user = _fixture.CreateAuthenticatedClient(refreshed.AccessToken);
+        var company = await Ok<CompanyDto>(await user.GetAsync("/api/charter/company/profile"));
+        Assert.Equal("Pending", company.ApprovalStatus);
+        Assert.Equal("Both Co", company.Name);
+        var request = await Ok<CharterRequestDto>(await user.PostAsJsonAsync("/api/charter/requests", NewRequest("North Sea"), Json));
+        var seen = await Ok<CharterRequestDto>(await (await AdminAsync()).GetAsync($"/api/charter/admin/requests/{request.Id}"));
+        Assert.Equal("Both Co", seen.Client!.CompanyName);
+    }
+
+    [Fact]
+    public async Task AddingAnAccountType_NeedsASignedInNonAdmin()
+    {
+        var add = new AddAccountTypeRequest { AccountType = "Company", CompanyName = "X" };
+        Assert.Equal(HttpStatusCode.Unauthorized, (await _fixture.Client.PostAsJsonAsync("/api/auth/account-types", add, Json)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await (await AdminAsync()).PostAsJsonAsync("/api/auth/account-types", add, Json)).StatusCode);
+    }
+
     [Fact]
     public async Task Authorization_IsEnforcedByTheBackend()
     {

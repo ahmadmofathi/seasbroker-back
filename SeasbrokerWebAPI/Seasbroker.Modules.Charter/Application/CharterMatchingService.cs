@@ -13,9 +13,9 @@ public sealed record RankedVessel(Vessel Vessel, Company Company, CharterScore S
 
 public interface ICharterMatchingService
 {
-    /// <summary>Ranks vessels for the criteria. Nothing is persisted.</summary>
+    /// <summary>Ranks vessels for the criteria, leaving out the client's own fleet. Nothing is persisted.</summary>
     Task<List<RankedVessel>> RankAsync(
-        string area, string vesselType, int durationDays, double requiredCapacity, DateTime startDate, CancellationToken ct);
+        string area, string vesselType, int durationDays, double requiredCapacity, DateTime startDate, CancellationToken ct, Guid? clientUserId = null);
 
     /// <summary>Re-runs matching for a request and replaces its stored recommendations.</summary>
     Task<List<CharterMatchResult>> RunForRequestAsync(CharterRequest request, CancellationToken ct);
@@ -35,7 +35,7 @@ public class CharterMatchingService : ICharterMatchingService
     }
 
     public async Task<List<RankedVessel>> RankAsync(
-        string area, string vesselType, int durationDays, double requiredCapacity, DateTime startDate, CancellationToken ct)
+        string area, string vesselType, int durationDays, double requiredCapacity, DateTime startDate, CancellationToken ct, Guid? clientUserId = null)
     {
         var start = CharterRules.NormalizeDate(startDate);
         var end = start.AddDays(durationDays);
@@ -48,6 +48,10 @@ public class CharterMatchingService : ICharterMatchingService
             && v.Dwt >= requiredCapacity
             && v.DailyRate != null && v.DailyRate > 0
             && v.OperatingArea != null);
+
+        // One account can both charter and list vessels; nobody hires their own.
+        if (clientUserId is { } client)
+            query = query.Where(v => !_db.Companies.Any(c => c.Id == v.CompanyId && c.OwnerUserId == client));
 
         if (vesselType != CharterVesselTypes.Any)
         {
@@ -131,7 +135,7 @@ public class CharterMatchingService : ICharterMatchingService
 
     public async Task<List<CharterMatchResult>> RunForRequestAsync(CharterRequest request, CancellationToken ct)
     {
-        var ranked = await RankAsync(request.Area, request.VesselType, request.DurationDays, request.RequiredCapacity, request.StartDate, ct);
+        var ranked = await RankAsync(request.Area, request.VesselType, request.DurationDays, request.RequiredCapacity, request.StartDate, ct, request.ClientUserId);
 
         // Keep recommendations a quotation was already requested from; replace the rest.
         var referenced = (await _db.CharterQuotations.Where(q => q.CharterRequestId == request.Id && q.MatchResultId != null)

@@ -244,6 +244,9 @@ public class CharterSettings : ICharterSettings
 /// <summary>The authenticated caller and, for company users, their company.</summary>
 public interface ICharterUser
 {
+    /// <summary>The signed-in user, or null for a visitor.</summary>
+    Guid? UserId { get; }
+
     Guid RequireUserId();
 
     Task<Company> RequireCompanyAsync(CancellationToken ct = default);
@@ -264,14 +267,18 @@ public class CharterUser : ICharterUser
 
     public bool IsSuperuser => _http.HttpContext?.User.IsInRole("Superuser") == true;
 
-    public Guid RequireUserId()
+    public Guid? UserId
     {
-        var user = _http.HttpContext?.User;
-        var claim = user?.FindFirstValue(ClaimTypes.NameIdentifier) ?? user?.FindFirstValue("sub");
-        return Guid.TryParse(claim, out var id)
-            ? id
-            : throw new CharterException("Authentication is required.", StatusCodes.Status401Unauthorized);
+        get
+        {
+            var user = _http.HttpContext?.User;
+            var claim = user?.FindFirstValue(ClaimTypes.NameIdentifier) ?? user?.FindFirstValue("sub");
+            return Guid.TryParse(claim, out var id) ? id : null;
+        }
     }
+
+    public Guid RequireUserId() =>
+        UserId ?? throw new CharterException("Authentication is required.", StatusCodes.Status401Unauthorized);
 
     public async Task<Company> RequireCompanyAsync(CancellationToken ct = default)
     {

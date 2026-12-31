@@ -13,7 +13,7 @@ const CharterVesselDetail: React.FC<{ as?: 'company' }> = ({ as }) => {
   const { id = '' } = useParams();
   const { data: v, error, loading, reload } = useLoad(() => (as ? companyApi.vessel(id) : publicApi.vessel(id)), [id, as]);
   const [shot, setShot] = useState(0);
-  const { user, hasRole } = useCharterAuth();
+  const { hasRole } = useCharterAuth();
   const { config } = useCharterConfig();
 
   if (loading) return <section className="ch-section"><div className="ch-wrap"><Loading /></div></section>;
@@ -65,7 +65,7 @@ const CharterVesselDetail: React.FC<{ as?: 'company' }> = ({ as }) => {
               <div className="total"><dt>Example: 10 days</dt><dd>{money(total(10), v.currency)}</dd></div>
             </dl>
             <p className="ch-muted" style={{ margin: '10px 0 16px' }}>The company confirms final figures in its quotation.</p>
-            {!as && (!user || hasRole('Client')) && <Link className="ch-btn primary" style={{ width: '100%' }} to="/charter/request/new" state={{ criteria: { area: v.operatingArea ?? '', vesselType: v.vesselType, durationDays: 10, requiredCapacity: Math.min(v.capacity, 500), startDate: '' } }}>
+            {!as && !hasRole('Superuser') && <Link className="ch-btn primary" style={{ width: '100%' }} to="/charter/request/new" state={{ criteria: { area: v.operatingArea ?? '', vesselType: v.vesselType, durationDays: 10, requiredCapacity: Math.min(v.capacity, 500), startDate: '' } }}>
               Request a quote for this type
             </Link>}
           </aside>

@@ -57,6 +57,8 @@ public class CharterQuotationService : ICharterQuotationService
 
         var match = await _db.CharterMatchResults.FirstOrDefaultAsync(m => m.Id == matchResultId && m.CharterRequestId == requestId, ct)
                     ?? throw CharterException.NotFound("The matching result");
+        if (await _db.Companies.AnyAsync(c => c.Id == match.CompanyId && c.OwnerUserId == clientId, ct))
+            throw CharterException.Conflict("This vessel is yours, so you can't request a quotation for it.");
 
         if (await _db.CharterQuotations.AnyAsync(
                 q => q.CharterRequestId == requestId && q.VesselId == match.VesselId
