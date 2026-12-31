@@ -12,8 +12,8 @@ interface Props { vessel: CharterVessel | null; onClose: () => void; onSaved: ()
 const toForm = (v: CharterVessel | null) => ({
   name: v?.name ?? '', imoNumber: v?.imoNumber ?? '', mmsi: v?.mmsi ?? '', vesselType: v?.vesselType ?? 'Supply Boat',
   capacity: v ? String(v.capacity) : '', operatingArea: v?.operatingArea ?? '',
-  dailyRate: v?.dailyRate != null ? String(v.dailyRate) : '', mobilizationCost: String(v?.mobilizationCost ?? 0),
-  demobilizationCost: String(v?.demobilizationCost ?? 0), status: v?.status ?? 'Available',
+  dailyRate: v?.dailyRate != null ? String(v.dailyRate) : '', mobilizationCost: v?.mobilizationCost ? String(v.mobilizationCost) : '',
+  demobilizationCost: v?.demobilizationCost ? String(v.demobilizationCost) : '', status: v?.status ?? 'Available',
   flagCountry: v?.flagCountry ?? '', notes: v?.notes ?? '',
   currentPort: v?.currentPort ?? '', yearBuilt: v?.yearBuilt != null ? String(v.yearBuilt) : '',
   classSociety: v?.classSociety ?? '', crewCount: v?.crewCount != null ? String(v.crewCount) : '',
@@ -110,8 +110,8 @@ const VesselFormModal: React.FC<Props> = ({ vessel, onClose, onSaved }) => {
           <select className="ch-input" value={f.status} onChange={(e) => { set('status', e.target.value); }}>
             <option value="Available">Available</option><option value="Busy">Busy</option><option value="UnderMaintenance">Under maintenance</option><option value="Inactive">Inactive</option>
           </select></label>
-        <label className="ch-field"><span>Mobilization cost ({config?.currency})</span><input className="ch-input" type="number" min={0} step="0.01" value={f.mobilizationCost} onChange={(e) => { set('mobilizationCost', e.target.value); }} /></label>
-        <label className="ch-field"><span>Demobilization cost ({config?.currency})</span><input className="ch-input" type="number" min={0} step="0.01" value={f.demobilizationCost} onChange={(e) => { set('demobilizationCost', e.target.value); }} /></label>
+        <label className="ch-field"><span>Mobilization cost ({config?.currency})</span><input className="ch-input" type="number" min={0} step="0.01" placeholder="0" value={f.mobilizationCost} onChange={(e) => { set('mobilizationCost', e.target.value); }} /></label>
+        <label className="ch-field"><span>Demobilization cost ({config?.currency})</span><input className="ch-input" type="number" min={0} step="0.01" placeholder="0" value={f.demobilizationCost} onChange={(e) => { set('demobilizationCost', e.target.value); }} /></label>
         <CountrySelect label="Flag" value={f.flagCountry} onChange={(iso) => { set('flagCountry', iso); }} />
         <label className="ch-field"><span>Current port</span><input className="ch-input" maxLength={200} value={f.currentPort} onChange={(e) => { set('currentPort', e.target.value); }} /></label>
         <label className="ch-field"><span>Year built</span><input className="ch-input" type="number" min={1900} max={new Date().getFullYear() + 1} value={f.yearBuilt} onChange={(e) => { set('yearBuilt', e.target.value); }} /></label>

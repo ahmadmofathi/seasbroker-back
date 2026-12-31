@@ -5,11 +5,11 @@ interface AdminModalProps {
   footer?: React.ReactNode;
 }
 
+// Clicking outside doesn't close, so selecting text and releasing the mouse out there can't lose a form.
 const AdminModal: React.FC<AdminModalProps> = ({ title, onClose, children, footer }) => (
-  <div className="admin-modal-overlay" onClick={onClose} role="presentation">
+  <div className="admin-modal-overlay" role="presentation">
     <div
       className="admin-modal"
-      onClick={(e) => e.stopPropagation()}
       role="dialog"
       aria-modal="true"
       aria-label={title}

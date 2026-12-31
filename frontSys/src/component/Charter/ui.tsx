@@ -111,9 +111,11 @@ export function Modal({ title, onClose, children, footer }: { title: string; onC
     return () => { window.removeEventListener('keydown', onKey); };
   }, [onClose]);
 
+  // Clicking outside doesn't close: selecting text and releasing the mouse out there counts as
+  // an outside click, and it threw away everything typed in the form.
   return (
-    <div className="ch-modal-overlay" onClick={onClose} role="presentation">
-      <div className="ch-modal" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => { e.stopPropagation(); }}>
+    <div className="ch-modal-overlay" role="presentation">
+      <div className="ch-modal" role="dialog" aria-modal="true" aria-label={title}>
         <div className="ch-modal-head">
           <h3>{title}</h3>
           <button type="button" className="ch-icon-btn" onClick={onClose} aria-label="Close"><i className="ri-close-line" /></button>
