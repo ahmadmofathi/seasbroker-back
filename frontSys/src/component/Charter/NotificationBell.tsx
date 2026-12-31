@@ -9,11 +9,23 @@ import type { NotificationRecord } from '../../api/types';
 /** Where a charter notification leads, from the ids in its payload and the viewer's role. */
 function targetFor(n: NotificationRecord, company: boolean, admin: boolean): string | null {
   try {
-    const d = (JSON.parse(n.payload) as { data?: { requestId?: string; bookingId?: string } }).data ?? {};
+    const d = (JSON.parse(n.payload) as { data?: { requestId?: string; bookingId?: string; quotationId?: string; vesselId?: string; companyId?: string } }).data ?? {};
     if (admin) return '/admin/charter';
     if (d.bookingId) return company ? `/charter/company/bookings/${d.bookingId}` : `/charter/bookings/${d.bookingId}`;
-    if (d.requestId && !company) return `/charter/requests/${d.requestId}`;
-    return company ? '/charter/company' : null;
+    const chat = n.notificationType === 'CharterChatMessage';
+    if (!company) {
+      if (!d.requestId) return null;
+      return `/charter/requests/${d.requestId}${d.quotationId ? `?${chat ? 'chat' : 'quotation'}=${d.quotationId}` : ''}`;
+    }
+    if (d.quotationId) {
+      if (chat) return `/charter/company?tab=quotations&chat=${d.quotationId}`;
+      if (n.notificationType === 'CharterQuotationAccepted') return '/charter/company?tab=bookings';
+      return `/charter/company?tab=quotations&quote=${d.quotationId}`;
+    }
+    if (d.requestId) return '/charter/company?tab=requests';
+    if (d.vesselId) return `/charter/company/vessels/${d.vesselId}`;
+    if (d.companyId) return '/charter/company?tab=profile';
+    return '/charter/company';
   } catch {
     return null;
   }

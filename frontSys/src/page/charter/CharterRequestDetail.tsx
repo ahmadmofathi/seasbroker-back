@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { clientApi } from '../../api/charter';
 import type { CharterQuotation } from '../../api/charter';
 import ChatPanel from '../../component/Charter/ChatPanel';
@@ -21,6 +21,23 @@ const CharterRequestDetail: React.FC = () => {
   const req = useLoad(() => clientApi.request(id), [id]);
   const quotes = useLoad(() => clientApi.quotations(id), [id]);
   const bookings = useLoad(() => clientApi.bookings(1), [id]);
+
+  // Notifications link here with ?chat= or ?quotation=: refresh, open that chat and scroll to it.
+  const [params, setParams] = useSearchParams();
+  const chatId = params.get('chat');
+  const focusId = chatId ?? params.get('quotation');
+  useEffect(() => {
+    if (!focusId) return;
+    if (chatId) setChatOpen(chatId);
+    void Promise.all([req.reload(), quotes.reload()]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs only when a link sets the params
+  }, [chatId, focusId]);
+  useEffect(() => {
+    const card = focusId ? document.getElementById(`quotation-${focusId}`) : null;
+    if (!card) return;
+    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setParams({}, { replace: true });
+  }, [focusId, req.data, quotes.data, setParams]);
 
   const reloadAll = () => Promise.all([req.reload(), quotes.reload(), bookings.reload()]);
 
@@ -133,7 +150,7 @@ const CharterRequestDetail: React.FC = () => {
           {quotations.map((q) => {
             const live = q.status === 'Submitted';
             return (
-              <article key={q.id} className={`ch-panel${cheapest !== null && live && q.costs.estimatedTotalCost === cheapest ? ' cheapest' : ''}`}>
+              <article key={q.id} id={`quotation-${q.id}`} className={`ch-panel${cheapest !== null && live && q.costs.estimatedTotalCost === cheapest ? ' cheapest' : ''}`}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'start' }}>
                   <div><p className="ch-eyebrow">{q.companyName}</p><h3 style={{ margin: 0 }}>{q.vessel?.name}</h3></div>
                   <StatusBadge status={q.status} />

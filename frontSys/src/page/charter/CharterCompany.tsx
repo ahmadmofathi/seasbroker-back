@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link } from 'react-router';
+import { useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router';
 import { companyApi } from '../../api/charter';
 import type { CharterQuotation, CharterVessel } from '../../api/charter';
 import ChatPanel from '../../component/Charter/ChatPanel';
@@ -11,7 +11,8 @@ import { formatApiError } from '../../utils/formatApiError';
 import { countryName, countryByIso, toE164, validatePhone } from '../../data/countries';
 import { CountrySelect, PhoneField } from '../../component/Charter/CountryPhone';
 
-type Tab = 'fleet' | 'requests' | 'quotations' | 'bookings' | 'profile';
+const TABS = ['fleet', 'requests', 'quotations', 'bookings', 'profile'] as const;
+type Tab = typeof TABS[number];
 
 /** Company charter management: fleet, incoming requests, quotations, bookings and profile. */
 const CharterCompany: React.FC = () => {
@@ -26,6 +27,31 @@ const CharterCompany: React.FC = () => {
   const requests = useLoad(() => companyApi.requests(), []);
   const quotations = useLoad(() => companyApi.quotations(), []);
   const bookings = useLoad(() => companyApi.bookings(), []);
+
+  // Notifications link here with ?tab=, plus ?chat= or ?quote= for one quotation. The params are
+  // used once and removed, so clicking the same notification again still works.
+  const [params, setParams] = useSearchParams();
+  useEffect(() => {
+    const to = TABS.find((t) => t === params.get('tab'));
+    const chatId = params.get('chat');
+    const id = chatId ?? params.get('quote');
+    if (!to && !id) return;
+    if (to) setTab(to);
+    if (to === 'requests') void requests.reload();
+    if (to === 'bookings') void Promise.all([bookings.reload(), quotations.reload()]);
+    if (id) {
+      // Fetched fresh: the quotation may be newer than the list on screen.
+      companyApi.quotations().then((list) => {
+        quotations.setData(list);
+        const q = list.items.find((x) => x.id === id);
+        if (!q) alert.info('This quotation is no longer available.');
+        else if (chatId) setChatting(q);
+        else if (q.status === 'Requested') setQuoting(q);
+      }).catch((e: unknown) => { alert.error(formatApiError(e)); });
+    }
+    setParams({}, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs only when a link sets the params
+  }, [params]);
 
   const toAnswer = quotations.data?.items.filter((q) => q.status === 'Requested').length ?? 0;
   const live = bookings.data?.items.filter((b) => ['PendingConfirmation', 'Confirmed', 'InProgress'].includes(b.status)).length ?? 0;
@@ -65,7 +91,7 @@ const CharterCompany: React.FC = () => {
         </div>
 
         <div className="ch-tabs" role="tablist">
-          {(['fleet', 'requests', 'quotations', 'bookings', 'profile'] as Tab[]).map((t) => (
+          {TABS.map((t) => (
             <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? 'active' : ''} onClick={() => { setTab(t); }}>
               {t[0].toUpperCase() + t.slice(1)}{t === 'quotations' && toAnswer > 0 ? ` (${toAnswer})` : ''}
             </button>

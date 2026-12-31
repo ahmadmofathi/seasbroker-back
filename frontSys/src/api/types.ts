@@ -242,6 +242,7 @@ export type NotificationType =
   | 'MatchRejected'
   | 'MatchCancelled'
   | 'MatchCompleted'
+  | 'CharterChatMessage'
   | 'NewChatMessage'
   | 'CharterRequestSubmitted'
   | 'CharterMatchFound'
